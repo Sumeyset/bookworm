@@ -81,11 +81,10 @@
 
                 {{-- A room you can play with --}}
                 <div class="mx-auto mt-12 max-w-6xl px-3 sm:px-8"
-                     x-data="{ season: '{{ $season }}', part: '{{ $part }}' }">
-                    <figure class="landing-room" :class="'landing-room--' + part">
+                     data-landing-room data-view-base="{{ asset('images/shelves/window') }}">
+                    <figure class="landing-room landing-room--{{ $part }}" data-landing-figure>
                         <div class="landing-room__scene" style="--glass-l: {{ $glass['x1'] / $W * 100 }}%; --glass-t: {{ $glass['y1'] / $H * 100 }}%; --glass-w: {{ ($glass['x2'] - $glass['x1']) / $W * 100 }}%; --glass-h: {{ ($glass['y2'] - $glass['y1']) / $H * 100 }}%;">
-                            <img class="landing-room__view" src="{{ \App\Support\StaticAsset::url("images/shelves/window/{$season}-{$part}.webp") }}"
-                                 :src="'{{ asset('images/shelves/window') }}/' + season + '-' + part + '.webp'" alt="" width="1200" height="1200" decoding="async">
+                            <img class="landing-room__view" src="{{ \App\Support\StaticAsset::url("images/shelves/window/{$season}-{$part}.webp") }}" data-landing-view alt="" width="1200" height="1200" decoding="async">
                             <img class="landing-room__img" src="{{ \App\Support\StaticAsset::url($scene['image']) }}" alt="" width="2000" height="1116" decoding="async" fetchpriority="high">
                             <img class="landing-room__sash" src="{{ \App\Support\StaticAsset::url($scene['sash']['image']) }}" alt=""
                                  style="left: {{ $scene['sash']['left'] }}%; top: {{ $scene['sash']['top'] }}%; width: {{ $scene['sash']['width'] }}%; height: {{ $scene['sash']['height'] }}%;">
@@ -108,16 +107,31 @@
                         </div>
                     </figure>
 
-                    <div class="landing-controls" role="group" aria-label="Try the window">
-                        <span class="landing-controls__label">Try the window:</span>
-                        @foreach (['spring' => '🌸 Spring', 'summer' => '☀️ Summer', 'autumn' => '🍂 Autumn', 'winter' => '❄️ Winter'] as $key => $label)
-                            <button type="button" class="landing-pill" :class="season === '{{ $key }}' && 'is-on'" :aria-pressed="season === '{{ $key }}'" @click="season = '{{ $key }}'">{{ $label }}</button>
-                        @endforeach
-                        <span class="landing-controls__sep" aria-hidden="true"></span>
-                        @foreach (['dawn' => 'Dawn', 'day' => 'Day', 'dusk' => 'Dusk', 'night' => 'Night'] as $key => $label)
-                            <button type="button" class="landing-pill" :class="part === '{{ $key }}' && 'is-on'" :aria-pressed="part === '{{ $key }}'" @click="part = '{{ $key }}'">{{ $label }}</button>
-                        @endforeach
-                    </div>
+                    <p class="landing-now"><span data-landing-now>{{ ['spring' => '🌸 Spring', 'summer' => '☀️ Summer', 'autumn' => '🍂 Autumn', 'winter' => '❄️ Winter'][$season] }} · {{ ucfirst($part) }}</span> — the view outside follows your season and time of day.</p>
+                    <script>
+                        // The window shows the visitor's own season and time of day, from their device's clock.
+                        (() => {
+                            const root = document.querySelector('[data-landing-room]');
+                            if (!root) return;
+                            const view = root.querySelector('[data-landing-view]');
+                            const figure = root.querySelector('[data-landing-figure]');
+                            const label = root.querySelector('[data-landing-now]');
+                            const names = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
+                            const update = () => {
+                                const now = new Date();
+                                const month = now.getMonth() + 1;
+                                const hour = now.getHours();
+                                const season = month >= 3 && month <= 5 ? 'spring' : month >= 6 && month <= 8 ? 'summer' : month >= 9 && month <= 11 ? 'autumn' : 'winter';
+                                const part = hour >= 5 && hour < 8 ? 'dawn' : hour >= 8 && hour < 17 ? 'day' : hour >= 17 && hour < 20 ? 'dusk' : 'night';
+                                const src = `${root.dataset.viewBase}/${season}-${part}.webp`;
+                                if (!view.src.endsWith(`/${season}-${part}.webp`)) view.src = src;
+                                figure.className = figure.className.replace(/landing-room--\w+/, `landing-room--${part}`);
+                                label.textContent = `${names[season]} · ${part[0].toUpperCase()}${part.slice(1)}`;
+                            };
+                            update();
+                            setInterval(update, 5 * 60 * 1000);
+                        })();
+                    </script>
                 </div>
             </section>
 
