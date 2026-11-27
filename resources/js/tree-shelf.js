@@ -640,8 +640,17 @@ document.querySelectorAll('[data-window-scene]').forEach((scene) => {
         // A Tree shop theme can hold the view (Starry evening: night; Christmas set: winter).
         const time = scene.dataset.fixedTime || sky.part;
         const season = scene.dataset.fixedSeason || sky.season;
-        if (scene.dataset.time === time && scene.dataset.season === season && view.src) return;
         const src = `${scene.dataset.viewBase}/${season}-${time}.webp${scene.dataset.viewVersion ? `?v=${scene.dataset.viewVersion}` : ''}`;
+        // First time: show the right view straight away, once loaded (no flash of the server's guess).
+        if (!view.classList.contains('is-ready')) {
+            view.onload = () => view.classList.add('is-ready');
+            view.src = src;
+            if (view.complete && view.naturalWidth) view.classList.add('is-ready');
+            scene.dataset.time = time;
+            scene.dataset.season = season;
+            return;
+        }
+        if (scene.dataset.time === time && scene.dataset.season === season) return;
         // Crossfade to the new view once it has loaded.
         next.onload = () => {
             next.classList.remove('is-waiting');

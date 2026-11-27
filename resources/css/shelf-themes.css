@@ -806,6 +806,12 @@
     opacity: 0;
 }
 
+/* Until the reader's own sky is known, the window shows just the soft sky colour behind it. */
+.photo-shelf__view img[data-window-view]:not(.is-ready) {
+    opacity: 0;
+    transition-duration: .5s;
+}
+
 /* Light in the room follows the time of day */
 .photo-shelf__light {
     position: absolute;

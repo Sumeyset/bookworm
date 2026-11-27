@@ -68,10 +68,11 @@ export function skyNow(now = new Date(), place = placeOfVisitor()) {
         const min = 60000;
         const rise = sun.rise.valueOf();
         const set = sun.set.valueOf();
-        if (t < rise - 30 * min) part = 'night';
+        // Twilight: the sky starts to glow well before sunrise and keeps glowing after sunset.
+        if (t < rise - 75 * min) part = 'night';
         else if (t < rise + 60 * min) part = 'dawn';
         else if (t < set - 60 * min) part = 'day';
-        else if (t < set + 30 * min) part = 'dusk';
+        else if (t < set + 75 * min) part = 'dusk';
         else part = 'night';
     }
 

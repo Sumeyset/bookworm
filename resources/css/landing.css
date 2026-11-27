@@ -10,6 +10,7 @@
     background: #9fc0dc;
 }
 .landing-room__view { position: absolute; left: var(--glass-l); top: var(--glass-t); width: var(--glass-w); height: var(--glass-h); object-fit: cover; transition: opacity .4s; }
+.landing-room__view:not(.is-ready) { opacity: 0; }
 .landing-room__img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .landing-room__sash { position: absolute; pointer-events: none; }
 .landing-room__shade { position: absolute; inset: 0; pointer-events: none; transition: background .6s; }

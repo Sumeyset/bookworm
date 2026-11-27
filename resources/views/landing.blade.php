@@ -107,7 +107,7 @@
                         </div>
                     </figure>
 
-                    <p class="landing-now"><span data-landing-now>{{ ['spring' => '🌸 Spring', 'summer' => '☀️ Summer', 'autumn' => '🍂 Autumn', 'winter' => '❄️ Winter'][$season] }} · {{ ucfirst($part) }}</span> — the view outside follows the real sky where you are.</p>
+                    <p class="landing-now"><span data-landing-now></span> — the view outside follows the real sky where you are.</p>
                 </div>
             </section>
 

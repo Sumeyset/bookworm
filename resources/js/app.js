@@ -946,7 +946,12 @@ document.querySelectorAll('[data-landing-room]').forEach((root) => {
     const update = () => {
         const { season, part } = skyNow();
         const file = `${season}-${part}.webp`;
-        if (!view.src.includes(`/${file}`)) view.src = `${root.dataset.viewBase}/${file}`;
+        if (!view.src.includes(`/${file}`) || !view.classList.contains('is-ready')) {
+            // Show the view only once the right picture for this visitor has loaded (no flash of the server's guess).
+            view.onload = () => view.classList.add('is-ready');
+            view.src = `${root.dataset.viewBase}/${file}`;
+            if (view.complete && view.naturalWidth) view.classList.add('is-ready');
+        }
         figure.className = figure.className.replace(/landing-room--\w+/, `landing-room--${part}`);
         if (label) label.textContent = `${names[season]} · ${part[0].toUpperCase()}${part.slice(1)}`;
     };
