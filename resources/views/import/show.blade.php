@@ -1,7 +1,9 @@
 <x-app-layout>
     <x-slot name="title">Import your books · Bookworm</x-slot>
     <x-slot name="header">
-        <x-page-header eyebrow="Bring your library" title="Import your books" subtitle="Move your shelves from Goodreads, StoryGraph, LibraryThing or any spreadsheet — statuses, ratings, reviews and finish dates included. You’ll see a preview before anything changes." />
+        <x-page-header eyebrow="Bring your library" title="Import your books" subtitle="Move your shelves from Goodreads, StoryGraph, LibraryThing or any spreadsheet — statuses, ratings, reviews and finish dates included. You’ll see a preview before anything changes.">
+            <x-slot name="actions"><a href="{{ route('export') }}" class="btn-ghost" data-no-prefetch>⬇ Download my books</a></x-slot>
+        </x-page-header>
     </x-slot>
 
     <div class="page-section grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">

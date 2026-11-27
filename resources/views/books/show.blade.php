@@ -55,7 +55,7 @@
                         </div>
                         <p class="mt-2 text-xs text-tan dark:text-[#c7a491]">
                             @if ($myShelfItem)
-                                It’s on your tree. <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="font-semibold text-burgundy underline underline-offset-2 dark:text-burgundy-dark">Open it there</a> to move your bookmark or write a note.
+                                It’s on your shelf. <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="font-semibold text-burgundy underline underline-offset-2 dark:text-burgundy-dark">Open it there</a> to move your bookmark or write a note.
                             @else
                                 It will appear on a branch of your tree straight away.
                             @endif

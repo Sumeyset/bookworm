@@ -16,7 +16,8 @@
 
         <div>
             <x-input-label for="username" :value="__('Username')" />
-            <x-text-input id="username" class="mt-2 block w-full px-4 py-3" type="text" name="username" :value="old('username')" required autocomplete="username" />
+            <x-text-input id="username" class="mt-2 block w-full px-4 py-3" type="text" name="username" :value="old('username')" required autocomplete="username" aria-describedby="username-hint" autocapitalize="none" spellcheck="false" />
+            <p id="username-hint" class="mt-1.5 text-xs text-tan dark:text-[#c7a491]">Your profile link: {{ preg_replace('~^https?://~', '', url('/users')) }}/<b>username</b> — letters, numbers, - and _.</p>
             <x-input-error :messages="$errors->get('username')" class="mt-2" />
         </div>
 
@@ -28,12 +29,13 @@
 
         <div>
             <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="mt-2 block w-full px-4 py-3" type="password" name="password" required autocomplete="new-password" />
+            <x-text-input id="password" class="mt-2 block w-full px-4 py-3" type="password" name="password" required autocomplete="new-password" minlength="8" aria-describedby="password-hint" />
+            <p id="password-hint" class="mt-1.5 text-xs text-tan dark:text-[#c7a491]">At least 8 characters, with letters and numbers.</p>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
         <div>
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+            <x-input-label for="password_confirmation" :value="__('Confirm password')" />
             <x-text-input id="password_confirmation" class="mt-2 block w-full px-4 py-3" type="password" name="password_confirmation" required autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
@@ -42,6 +44,10 @@
             {{ __('Create account') }}
             <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.69L10.22 5.03a.75.75 0 1 1 1.06-1.06l5.5 5.5a.75.75 0 0 1 0 1.06l-5.5 5.5a.75.75 0 1 1-1.06-1.06l4.22-4.22H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/></svg>
         </button>
+
+        <p class="text-center text-xs leading-5 text-tan dark:text-[#c7a491]">
+            By creating an account you agree to the <a href="{{ route('terms') }}" class="underline underline-offset-2">Terms</a> and <a href="{{ route('privacy') }}" class="underline underline-offset-2">Privacy policy</a>.
+        </p>
 
         <p class="pt-1 text-center text-sm text-walnut dark:text-[#d4c2b9]">
             Already have an account?

@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="title">{{ $isOwnProfile ? 'My book tree' : $profile->name . '’s book tree' }} · Bookworm</x-slot>
+    <x-slot name="title">{{ $isOwnProfile ? 'My shelf' : $profile->name . '’s shelf' }} · Bookworm</x-slot>
 
     <div class="page-section space-y-10">
         @include('users.partials.hero')
@@ -115,7 +115,16 @@
             @endif
 
             @if ($bookshelf->isEmpty())
-                <x-empty-state :title="$isOwnProfile ? 'Nothing here yet' : 'No shared reviews yet'" :message="$isOwnProfile ? 'Try a different search or filter, or add a new book.' : 'Books this reader reviews will appear here.'" />
+                @if ($isOwnProfile && ! $profile->shelfItems()->exists())
+                    <x-empty-state title="Your shelf is empty" message="Search for a book you love, or bring your list from another reading app." >
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <a href="{{ route('books.index') }}" class="btn-primary">Find a book</a>
+                            <a href="{{ route('import.show') }}" class="btn-ghost">Import books</a>
+                        </div>
+                    </x-empty-state>
+                @else
+                    <x-empty-state :title="$isOwnProfile ? 'No books match' : 'No shared reviews yet'" :message="$isOwnProfile ? 'Try a different search or filter.' : 'Books this reader reviews will appear here.'" />
+                @endif
             @else
                 <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                     @foreach ($bookshelf as $item)

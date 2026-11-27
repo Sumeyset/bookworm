@@ -5,11 +5,11 @@
         <div class="pointer-events-none absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-[#7FA35B]/10 blur-3xl" aria-hidden="true"></div>
         <span class="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" aria-hidden="true"></span>
 
-        <div class="relative grid gap-10 px-6 py-12 sm:px-10 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-8 lg:py-14">
-            <div class="max-w-sm">
+        <div class="relative grid grid-cols-2 gap-x-6 gap-y-9 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-8 lg:py-14">
+            <div class="col-span-2 max-w-sm lg:col-span-1">
                 <x-logo variant="full" tone="light" size="lg" />
-                <p class="mt-6 font-serif text-2xl italic leading-snug text-[#FFF8EF]">“A reader lives a thousand lives before he dies.”</p>
-                <p class="mt-2 font-hand text-xl text-[#F2C38B]">— George R. R. Martin</p>
+                <p class="mt-6 font-serif text-xl italic leading-snug text-[#FFF8EF] sm:text-2xl">“There is no Frigate like a Book / To take us Lands away.”</p>
+                <p class="mt-2 font-hand text-xl text-[#F2C38B]">— Emily Dickinson</p>
             </div>
 
             @auth
@@ -24,10 +24,10 @@
                             ['Find readers', route('users.index')],
                         ],
                         'Your shelf' => [
-                            ['My book tree', route('users.show', auth()->user()->username)],
+                            ['My shelf', route('users.show', auth()->user()->username)],
                             [now()->year . ' in books', route('year.show', auth()->user()->username)],
                             ['Import books', route('import.show')],
-                            ['Profile settings', route('profile.edit')],
+                            ['Settings', route('profile.edit')],
                         ],
                     ];
                 @endphp
@@ -35,12 +35,12 @@
                 @php
                     $footerColumns = [
                         'Explore' => [
-                            ['How it works', route('home') . '#how-it-works'],
+                            ['What’s inside', route('home') . '#features'],
                             ['Join Bookworm', route('register')],
                             ['Log in', route('login')],
                         ],
                         'Your shelf' => [
-                            ['Grow a book tree', route('register')],
+                            ['Build your shelf', route('register')],
                             ['Keep private notes', route('register')],
                             ['Save favorite quotes', route('register')],
                         ],
@@ -59,7 +59,7 @@
                 </nav>
             @endforeach
 
-            <div>
+            <div class="col-span-2 lg:col-span-1">
                 <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#F2C38B]/80">Reading tonight?</p>
                 <p class="mt-4 text-sm leading-6 text-[#F4E9E2]/75">Switch to the dark reading room, or head back to the top of the page.</p>
                 <div class="mt-4 flex flex-wrap gap-2">
@@ -77,7 +77,11 @@
 
         <div class="relative flex flex-col gap-2 border-t border-white/10 px-6 py-5 text-xs text-[#F4E9E2]/60 sm:flex-row sm:items-center sm:justify-between sm:px-10">
             <p>&copy; {{ now()->year }} Bookworm · For the love of stories, and the people who pass them along.</p>
-            <p>Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer" class="underline decoration-white/30 underline-offset-2 hover:text-[#FFF8EF]">Open Library</a></p>
+            <p class="flex flex-wrap gap-x-4 gap-y-1">
+                <a href="{{ route('privacy') }}" class="hover:text-[#FFF8EF] hover:underline">Privacy</a>
+                <a href="{{ route('terms') }}" class="hover:text-[#FFF8EF] hover:underline">Terms</a>
+                <span>Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer" class="underline decoration-white/30 underline-offset-2 hover:text-[#FFF8EF]">Open Library</a></span>
+            </p>
         </div>
     </div>
 </footer>

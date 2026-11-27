@@ -3,7 +3,7 @@
     <x-slot name="header">
         <x-page-header eyebrow="Spend what you’ve read" title="Tree shop" subtitle="Every book you read earns acorns. Spend them on decorations for your shelves — they show on every shelf style, and you can switch them on or off any time.">
             <x-slot name="actions">
-                <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="btn-ghost">See my tree &rarr;</a>
+                <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="btn-ghost">See my shelf &rarr;</a>
             </x-slot>
         </x-page-header>
     </x-slot>

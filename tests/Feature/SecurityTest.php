@@ -32,3 +32,23 @@ test('changing your password keeps you signed in on this device', function () {
     $this->put(route('password.update'), ['current_password' => 'password', 'password' => 'new-password1', 'password_confirmation' => 'new-password1'])->assertSessionHasNoErrors();
     $this->get(route('profile.edit'))->assertOk();
 });
+
+test('readers can download their shelf as a CSV, safe for spreadsheets', function () {
+    $user = User::factory()->create();
+    $book = \App\Models\Book::create(['ol_id' => 'OL-EXP', 'title' => '=cmd|calc', 'author_name' => 'Ann Author']);
+    $user->shelfItems()->create(['book_id' => $book->id, 'status' => 'read', 'read_at' => now(), 'note' => 'Loved it']);
+
+    $response = $this->actingAs($user)->get(route('export'))->assertOk();
+    $csv = $response->streamedContent();
+    expect($csv)->toContain('Exclusive Shelf')->toContain("'=cmd|calc")->toContain('Ann Author')->toContain('Loved it')->toContain(',read,');
+    $this->get(route('privacy'))->assertOk()->assertSee('never sell your data');
+    $this->get(route('terms'))->assertOk()->assertSee('Be kind');
+});
+
+test('error pages are friendly and branded', function () {
+    $this->get('/this-page-does-not-exist')->assertNotFound()->assertSee('wandered off the shelf');
+});
+
+test('pages carry link-preview tags', function () {
+    $this->get('/')->assertSee('og:image', false)->assertSee('images/og-image.jpg', false);
+});

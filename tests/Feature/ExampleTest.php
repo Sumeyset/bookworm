@@ -52,7 +52,7 @@ it('shows the daily ZenQuotes quote and attribution to signed-in readers', funct
         ->assertDontSee('Join Bookworm');
 });
 
-it('shows a helpful message when ZenQuotes is unavailable', function () {
+it('shows a built-in reading quote when ZenQuotes is unavailable', function () {
     Cache::flush();
     Http::fake([
         'https://zenquotes.io/api/today' => Http::response([], 503),
@@ -61,7 +61,9 @@ it('shows a helpful message when ZenQuotes is unavailable', function () {
     $this->actingAs(User::factory()->create())
         ->get('/')
         ->assertOk()
-        ->assertSee('Today’s quote couldn’t be loaded just now.');
+        ->assertSee(\App\Support\ReadingQuotes::today()['author'])
+        ->assertDontSee('couldn’t be loaded')
+        ->assertDontSee('ZenQuotes API');
 });
 
 it('shows the books and profile menu to signed-in readers', function () {

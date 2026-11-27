@@ -64,6 +64,6 @@ class ShopController extends Controller
         $decoration = $request->user()->decorations()->where('item', $item)->firstOrFail();
         $decoration->update(['enabled' => ! $decoration->enabled]);
 
-        return back()->with('status', Acorns::ITEMS[$item][0] . ($decoration->enabled ? ' is on your tree.' : ' is put away for now.'));
+        return back()->with('status', Acorns::ITEMS[$item][0] . ($decoration->enabled ? ' is on your shelf.' : ' is put away for now.'));
     }
 }

@@ -37,6 +37,8 @@ use App\Http\Controllers\ReportController;
 
 Route::get('/', WelcomeController::class)->name('home');
 Route::view('/offline', 'offline')->name('offline');
+Route::view('/privacy', 'legal.privacy')->name('privacy');
+Route::view('/terms', 'legal.terms')->name('terms');
 Route::match(['get', 'post'], '/email/unsubscribe/{user}', function (\App\Models\User $user) {
     $user->forceFill(['weekly_email' => false])->save();
 
@@ -142,6 +144,7 @@ Route::middleware('auth')->group(function () {
 
     // Import from Goodreads / StoryGraph
     Route::get('/import', [ImportController::class, 'show'])->name('import.show');
+    Route::get('/export', \App\Http\Controllers\ExportController::class)->middleware('throttle:10,1')->name('export');
     Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:import')->name('import.store');
     Route::get('/import/{token}', [ImportController::class, 'preview'])->name('import.preview');
     Route::post('/import/{token}', [ImportController::class, 'confirm'])->middleware('throttle:import')->name('import.confirm');

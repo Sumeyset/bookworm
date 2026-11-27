@@ -9,7 +9,7 @@
     </x-slot>
 
     <div class="page-section">
-        <div class="bw-card max-w-3xl p-3">
+        <div class="bw-card mx-auto max-w-3xl p-3">
             @forelse ($notifications as $notification)
                 @include('notifications.partials.item')
             @empty

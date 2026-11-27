@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#4A1220">
-    <meta name="description" content="Bookworm gives your books a cosy room of their own. Track your reading, keep a streak, read with friends and get recommendations from Barnaby the bookworm.">
     <title>Bookworm — Your reading life, beautifully shelved</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
         <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Bookworm">
+    @include('layouts.partials.meta', ['title' => 'Bookworm — Your reading life, beautifully shelved'])
     @include('layouts.partials.head-assets')
 </head>
 <body id="top" class="bg-ivory font-sans text-ink antialiased dark:bg-wineblack dark:text-[#F4E9E2]">

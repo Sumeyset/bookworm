@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /messages
+Disallow: /notifications
+Disallow: /profile
+Disallow: /settings
+Disallow: /import
+Disallow: /library
+Disallow: /onboarding
+Disallow: /email/
+Disallow: /stripe/

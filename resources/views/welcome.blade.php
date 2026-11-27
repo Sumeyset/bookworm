@@ -9,14 +9,35 @@
 
     <div>
         <div class="page-section space-y-8">
-            @if (! Auth::user()->onboarding_completed_at)
-                <aside class="bw-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-                    <div>
-                        <p class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">Make this reading nook yours.</p>
-                        <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">Choose a few favorite genres and set a gentle yearly goal.</p>
+            @if ($gettingStartedDone < count($gettingStarted))
+                <section class="bw-card getting-started p-5 sm:p-7" aria-labelledby="getting-started-title"
+                         x-data="{ hidden: false }" x-init="try { hidden = localStorage.getItem('bookworm-hide-start') === '1' } catch (e) {}" x-show="! hidden" x-cloak>
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <p class="eyebrow">Getting started</p>
+                            <h2 id="getting-started-title" class="font-display mt-1 text-3xl font-bold text-ink dark:text-[#F4E9E2]">Make Bookworm yours</h2>
+                            <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ $gettingStartedDone }} of {{ count($gettingStarted) }} done — each step takes a minute.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="getting-started__ring" style="--done: {{ round($gettingStartedDone / count($gettingStarted) * 100) }}%" aria-hidden="true"><span>{{ $gettingStartedDone }}/{{ count($gettingStarted) }}</span></span>
+                            <button type="button" class="text-xs font-semibold text-tan underline underline-offset-4 hover:text-burgundy" @click="hidden = true; try { localStorage.setItem('bookworm-hide-start', '1') } catch (e) {}">Hide</button>
+                        </div>
                     </div>
-                    <a href="{{ route('onboarding.show') }}" class="btn-primary shrink-0">Set my preferences</a>
-                </aside>
+                    <ol class="getting-started__list">
+                        @foreach ($gettingStarted as [$emoji, $label, $hint, $done, $url])
+                            <li>
+                                <a href="{{ $url }}" class="getting-started__step {{ $done ? 'is-done' : '' }}">
+                                    <span class="getting-started__icon" aria-hidden="true">{{ $done ? '✓' : $emoji }}</span>
+                                    <span class="min-w-0">
+                                        <b>{{ $label }}</b>
+                                        <small>{{ $done ? 'Done' : $hint }}</small>
+                                    </span>
+                                    @if ($done)<span class="sr-only">(done)</span>@endif
+                                </a>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
             @endif
 
             <div class="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
@@ -32,10 +53,12 @@
                             <p class="mt-5 font-serif text-2xl italic leading-relaxed text-walnut dark:text-[#d4c2b9]">Today’s quote couldn’t be loaded just now.</p>
                             <p class="mt-2 text-sm text-tan">In the meantime: a good book is always a good idea.</p>
                         @endif
-                        <p class="mt-8 border-t border-warmborder pt-4 text-xs text-tan dark:border-[#4B3035] dark:text-[#c7a491]">
-                            Inspirational quotes provided by
-                            <a href="https://zenquotes.io/" target="_blank" rel="noopener noreferrer" class="font-semibold text-burgundy underline decoration-gold/70 underline-offset-2 hover:text-burgundy-hover dark:text-burgundy-dark">ZenQuotes API</a>
-                        </p>
+                        @if ($quoteFromService)
+                            <p class="mt-8 border-t border-warmborder pt-4 text-xs text-tan dark:border-[#4B3035] dark:text-[#c7a491]">
+                                Inspirational quotes provided by
+                                <a href="https://zenquotes.io/" target="_blank" rel="noopener noreferrer" class="font-semibold text-burgundy underline decoration-gold/70 underline-offset-2 hover:text-burgundy-hover dark:text-burgundy-dark">ZenQuotes API</a>
+                            </p>
+                        @endif
                     </div>
                 </article>
 
@@ -44,9 +67,9 @@
                     <div class="relative">
                         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#EAF2D8]/80">Your living library</p>
                         <p class="font-display mt-3 text-6xl font-bold">{{ $shelfCount }}</p>
-                        <p class="font-hand text-2xl text-[#EAF2D8]">{{ Str::plural('book', $shelfCount) }} on your tree</p>
+                        <p class="font-hand text-2xl text-[#EAF2D8]">{{ Str::plural('book', $shelfCount) }} on your shelf</p>
                     </div>
-                    <span class="relative mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold backdrop-blur">Visit my tree <span aria-hidden="true">&rarr;</span></span>
+                    <span class="relative mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold backdrop-blur">Visit my shelf <span aria-hidden="true">&rarr;</span></span>
                 </a>
             </div>
 
@@ -79,7 +102,7 @@
                     </div>
                 </div>
                 @if ($reading->isEmpty())
-                    <x-empty-state title="No bookmark yet" message="Mark a book as “Reading” on your tree and it will wait for you here." />
+                    <x-empty-state title="No bookmark yet" message="Mark a book as “Reading” on your shelf and it will wait for you here." />
                 @else
                     <ul class="grid gap-4 sm:grid-cols-2">
                         @foreach ($reading as $item)

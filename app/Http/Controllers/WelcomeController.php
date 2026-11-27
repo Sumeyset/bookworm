@@ -45,7 +45,10 @@ class WelcomeController extends Controller
             }
         }
 
-        $quoteError = $quote === null;
+        // Never show an error: fall back to Bookworm's own little shelf of quotes.
+        $quoteFromService = $quote !== null;
+        $quote ??= \App\Support\ReadingQuotes::today();
+        $quoteError = false;
 
         $user = auth()->user();
         $reading = $user->shelfItems()
@@ -58,8 +61,19 @@ class WelcomeController extends Controller
 
         $streak = $user->readingStreak();
         $readToday = $user->readingSessions()->whereDate('read_on', today())->exists();
+        // First steps for new readers; the card disappears once they're all done.
+        $gettingStarted = [
+            ['📚', 'Add your first book', 'Search or import your list.', $shelfCount > 0, route('books.index')],
+            ['🎯', 'Tell us what you like', 'Favourite genres and a yearly goal.', (bool) $user->onboarding_completed_at, route('onboarding.show')],
+            ['🪟', 'Choose your room', 'A tree, a window nook, wall shelves…', (bool) $user->shelf_style, route('users.show', $user->username) . '#bookshelf'],
+            ['👋', 'Follow a reader', 'See what friends are reading.', $user->following()->exists(), route('users.index')],
+            ['🖼️', 'Add a photo or bio', 'Help friends recognise you.', (bool) ($user->profile_photo_path || $user->bio), route('profile.edit')],
+            ['☕', 'Join a club or reading room', 'Read along with others.', $user->bookClubs()->exists(), route('clubs.index')],
+        ];
+        $gettingStartedDone = collect($gettingStarted)->where(3, true)->count();
+
         $recommendations = array_slice(\App\Support\Recommender::for($user, includeGenres: false), 0, 1);
 
-        return view('welcome', compact('quote', 'quoteError', 'reading', 'shelfCount', 'streak', 'readToday', 'recommendations'));
+        return view('welcome', compact('quote', 'quoteError', 'quoteFromService', 'gettingStarted', 'gettingStartedDone', 'reading', 'shelfCount', 'streak', 'readToday', 'recommendations'));
     }
 }

@@ -13,6 +13,7 @@
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Bookworm">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        @include('layouts.partials.meta')
         @include('layouts.partials.head-assets')
     </head>
     <body class="min-h-screen bg-ivory font-sans text-ink antialiased dark:bg-wineblack dark:text-[#F4E9E2]">
