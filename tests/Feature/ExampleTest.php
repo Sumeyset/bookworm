@@ -14,7 +14,7 @@ it('shows the welcome page to signed-out visitors without requesting a quote', f
         ->assertSee('For the love of stories')
         ->assertSee('beautifully shelved.')
         ->assertSee('The Lantern Orchard')
-        ->assertSee('follows your season and time of day')
+        ->assertSee('follows the real sky where you are')
         ->assertSee('Window nook')
         ->assertDontSee('Pride and Prejudice')
         ->assertDontSee('Hobbit')

@@ -1,3 +1,4 @@
+import { skyNow } from './sky.js';
 /**
  * Living book tree: drag books between branches and open a book like a real
  * book to see / edit its details. Loaded only on profile pages.
@@ -626,9 +627,8 @@ if (styleDialog) {
     styleDialog.addEventListener('click', (event) => { if (event.target === styleDialog) styleDialog.close(); });
 }
 
-// Window nook: the view outside follows the visitor's own clock and the season.
-const timeOfDay = (hour) => (hour >= 5 && hour < 8 ? 'dawn' : hour >= 8 && hour < 17 ? 'day' : hour >= 17 && hour < 20 ? 'dusk' : 'night');
-const seasonOf = (month) => (month >= 2 && month <= 4 ? 'spring' : month >= 5 && month <= 7 ? 'summer' : month >= 8 && month <= 10 ? 'autumn' : 'winter');
+// Window nook: the view outside follows the real sky where the visitor lives
+// (sunrise, sunset and the season of their hemisphere).
 
 document.querySelectorAll('[data-window-scene]').forEach((scene) => {
     const view = scene.querySelector('[data-window-view]');
@@ -636,10 +636,10 @@ document.querySelectorAll('[data-window-scene]').forEach((scene) => {
     if (!view || !next) return;
 
     const update = () => {
-        const now = new Date();
+        const sky = skyNow();
         // A Tree shop theme can hold the view (Starry evening: night; Christmas set: winter).
-        const time = scene.dataset.fixedTime || timeOfDay(now.getHours());
-        const season = scene.dataset.fixedSeason || seasonOf(now.getMonth());
+        const time = scene.dataset.fixedTime || sky.part;
+        const season = scene.dataset.fixedSeason || sky.season;
         if (scene.dataset.time === time && scene.dataset.season === season && view.src) return;
         const src = `${scene.dataset.viewBase}/${season}-${time}.webp${scene.dataset.viewVersion ? `?v=${scene.dataset.viewVersion}` : ''}`;
         // Crossfade to the new view once it has loaded.

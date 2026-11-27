@@ -934,3 +934,22 @@ window.addEventListener('pageshow', () => {
         button.removeAttribute('aria-busy');
     });
 });
+
+/* ---------------- welcome page: the window follows the real sky ---------------- */
+import { skyNow } from './sky.js';
+
+document.querySelectorAll('[data-landing-room]').forEach((root) => {
+    const view = root.querySelector('[data-landing-view]');
+    const figure = root.querySelector('[data-landing-figure]');
+    const label = root.querySelector('[data-landing-now]');
+    const names = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
+    const update = () => {
+        const { season, part } = skyNow();
+        const file = `${season}-${part}.webp`;
+        if (!view.src.includes(`/${file}`)) view.src = `${root.dataset.viewBase}/${file}`;
+        figure.className = figure.className.replace(/landing-room--\w+/, `landing-room--${part}`);
+        if (label) label.textContent = `${names[season]} · ${part[0].toUpperCase()}${part.slice(1)}`;
+    };
+    update();
+    setInterval(update, 60 * 1000);
+});

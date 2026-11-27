@@ -107,31 +107,7 @@
                         </div>
                     </figure>
 
-                    <p class="landing-now"><span data-landing-now>{{ ['spring' => '🌸 Spring', 'summer' => '☀️ Summer', 'autumn' => '🍂 Autumn', 'winter' => '❄️ Winter'][$season] }} · {{ ucfirst($part) }}</span> — the view outside follows your season and time of day.</p>
-                    <script>
-                        // The window shows the visitor's own season and time of day, from their device's clock.
-                        (() => {
-                            const root = document.querySelector('[data-landing-room]');
-                            if (!root) return;
-                            const view = root.querySelector('[data-landing-view]');
-                            const figure = root.querySelector('[data-landing-figure]');
-                            const label = root.querySelector('[data-landing-now]');
-                            const names = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
-                            const update = () => {
-                                const now = new Date();
-                                const month = now.getMonth() + 1;
-                                const hour = now.getHours();
-                                const season = month >= 3 && month <= 5 ? 'spring' : month >= 6 && month <= 8 ? 'summer' : month >= 9 && month <= 11 ? 'autumn' : 'winter';
-                                const part = hour >= 5 && hour < 8 ? 'dawn' : hour >= 8 && hour < 17 ? 'day' : hour >= 17 && hour < 20 ? 'dusk' : 'night';
-                                const src = `${root.dataset.viewBase}/${season}-${part}.webp`;
-                                if (!view.src.endsWith(`/${season}-${part}.webp`)) view.src = src;
-                                figure.className = figure.className.replace(/landing-room--\w+/, `landing-room--${part}`);
-                                label.textContent = `${names[season]} · ${part[0].toUpperCase()}${part.slice(1)}`;
-                            };
-                            update();
-                            setInterval(update, 5 * 60 * 1000);
-                        })();
-                    </script>
+                    <p class="landing-now"><span data-landing-now>{{ ['spring' => '🌸 Spring', 'summer' => '☀️ Summer', 'autumn' => '🍂 Autumn', 'winter' => '❄️ Winter'][$season] }} · {{ ucfirst($part) }}</span> — the view outside follows the real sky where you are.</p>
                 </div>
             </section>
 
