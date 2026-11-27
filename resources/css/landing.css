@@ -155,3 +155,12 @@
 .dark .getting-started__step small { color: #c7a491; }
 .dark .getting-started__icon { background: rgba(255, 255, 255, .08); }
 .dark .getting-started__step.is-done b { color: #b9d3a6; }
+
+/* A button whose form is on its way. */
+.is-busy { position: relative; pointer-events: none; opacity: .75; cursor: progress; }
+.is-busy::after {
+    content: ""; display: inline-block; width: .85em; height: .85em; margin-left: .5em; vertical-align: -0.1em;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 999px; animation: bw-spin .7s linear infinite;
+}
+@keyframes bw-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .is-busy::after { animation: none; } }

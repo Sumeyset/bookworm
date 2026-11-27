@@ -899,3 +899,38 @@ document.addEventListener('submit', (event) => {
 });
 
 Alpine.start();
+
+/* ---------------- no double submits ---------------- */
+// A second tap while a normal form is on its way is ignored, and the button shows it's working.
+// Forms that JavaScript sends itself (they cancel the event) are left alone.
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || form.hasAttribute('data-allow-resubmit')) return;
+    if (form.dataset.submitting === '1') {
+        event.preventDefault();
+        return;
+    }
+    setTimeout(() => {
+        if (event.defaultPrevented) return;
+        form.dataset.submitting = '1';
+        const button = event.submitter || form.querySelector('button[type=submit], button:not([type])');
+        if (button) {
+            button.setAttribute('aria-busy', 'true');
+            button.classList.add('is-busy');
+        }
+        // If the page doesn't change (a download, or the network is slow), allow another try.
+        setTimeout(() => {
+            delete form.dataset.submitting;
+            button?.removeAttribute('aria-busy');
+            button?.classList.remove('is-busy');
+        }, 8000);
+    }, 0);
+});
+// Coming back with the browser's Back button: forms are ready again.
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form[data-submitting]').forEach((form) => delete form.dataset.submitting);
+    document.querySelectorAll('.is-busy').forEach((button) => {
+        button.classList.remove('is-busy');
+        button.removeAttribute('aria-busy');
+    });
+});
