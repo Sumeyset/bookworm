@@ -936,7 +936,7 @@ window.addEventListener('pageshow', () => {
 });
 
 /* ---------------- welcome page: the window follows the real sky ---------------- */
-import { skyNow } from './sky.js';
+import { skyNow, showSkyDebug, useMyLocation } from './sky.js';
 
 document.querySelectorAll('[data-landing-room]').forEach((root) => {
     const view = root.querySelector('[data-landing-view]');
@@ -956,5 +956,22 @@ document.querySelectorAll('[data-landing-room]').forEach((root) => {
         if (label) label.textContent = `${names[season]} · ${part[0].toUpperCase()}${part.slice(1)}`;
     };
     update();
+    showSkyDebug();
     setInterval(update, 60 * 1000);
+});
+
+// "Not your sky? Use my location": ask once, then redraw the window.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-sky-locate]');
+    if (!button) return;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Finding your sky…';
+    useMyLocation()
+        .then(() => window.location.reload())
+        .catch(() => {
+            button.disabled = false;
+            button.textContent = label;
+            window.alert('Bookworm couldn’t get your location. You can allow it in your browser’s site settings and try again.');
+        });
 });

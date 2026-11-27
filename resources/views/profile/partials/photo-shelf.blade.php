@@ -142,3 +142,12 @@
         </template>
     @endif
 </div>
+@if ($scene['glass'])
+    <p class="sky-note">
+        @if ($fixedTime || $fixedSeason)
+            🌙 A decoration from the Tree shop is setting the view outside. Switch it off in the <a href="{{ route('shop.index') }}">Tree shop</a> to see the real sky.
+        @else
+            🌤 The view outside follows the real sky where you are. <button type="button" data-sky-locate>Not your sky? Use my location</button>
+        @endif
+    </p>
+@endif

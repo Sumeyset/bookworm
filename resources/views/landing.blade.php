@@ -107,7 +107,7 @@
                         </div>
                     </figure>
 
-                    <p class="landing-now"><span data-landing-now></span> — the view outside follows the real sky where you are.</p>
+                    <p class="landing-now sky-note"><span data-landing-now></span> — the view outside follows the real sky where you are. <button type="button" data-sky-locate>Not your sky? Use my location</button></p>
                 </div>
             </section>
 

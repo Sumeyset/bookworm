@@ -1,4 +1,4 @@
-import { skyNow } from './sky.js';
+import { skyNow, showSkyDebug } from './sky.js';
 /**
  * Living book tree: drag books between branches and open a book like a real
  * book to see / edit its details. Loaded only on profile pages.
@@ -665,6 +665,10 @@ document.querySelectorAll('[data-window-scene]').forEach((scene) => {
     };
 
     update();
+    showSkyDebug([
+        scene.dataset.fixedTime ? 'Note: the Starry evening decoration keeps this window at night.' : '',
+        scene.dataset.fixedSeason ? `Note: a decoration keeps this window in ${scene.dataset.fixedSeason}.` : '',
+    ].filter(Boolean).join('\n'));
     window.setInterval(update, 60 * 1000);
 });
 

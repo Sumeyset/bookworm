@@ -17,8 +17,18 @@ const meanAnomaly = (d) => rad * (357.5291 + 0.98560028 * d);
 const eclipticLongitude = (M) => M + rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) + rad * 102.9372 + Math.PI;
 const transit = (ds, M, L) => J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
 
-/** Where the visitor is, roughly: their time zone's main city. */
+const SAVED_PLACE = 'bookworm-sky-place';
+
+/** Where the visitor is: a place they shared (kept on this device only), else their time zone's main city. */
 export function placeOfVisitor() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SAVED_PLACE) || 'null');
+        if (saved && Number.isFinite(saved.lat) && Number.isFinite(saved.lon)) {
+            return { lat: saved.lat, lon: saved.lon, zone: 'location you shared' };
+        }
+    } catch {
+        // storage blocked
+    }
     let zone = '';
     try {
         zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
@@ -31,6 +41,28 @@ export function placeOfVisitor() {
     }
     // Unknown zone: guess the longitude from the clock's offset, and a middle northern latitude.
     return { lat: 40, lon: -new Date().getTimezoneOffset() / 4, zone };
+}
+
+/**
+ * Ask the browser for the visitor's location once, for the sky only.
+ * Rounded to about 10 km and kept on this device; never sent to Bookworm.
+ */
+export function useMyLocation() {
+    return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+            reject(new Error('unsupported'));
+            return;
+        }
+        navigator.geolocation.getCurrentPosition((position) => {
+            const place = { lat: Math.round(position.coords.latitude * 10) / 10, lon: Math.round(position.coords.longitude * 10) / 10 };
+            try {
+                localStorage.setItem(SAVED_PLACE, JSON.stringify(place));
+            } catch {
+                // storage blocked: use it for this visit only
+            }
+            resolve(place);
+        }, reject, { maximumAge: 24 * 3600 * 1000, timeout: 15000 });
+    });
 }
 
 /** Sunrise and sunset for a day and place; null on polar days and nights. */
@@ -77,4 +109,26 @@ export function skyNow(now = new Date(), place = placeOfVisitor()) {
     }
 
     return { season, part, place };
+}
+
+/** Add ?sky to the address to see how the window decides (for checking what the browser reports). */
+export function showSkyDebug(note = '') {
+    if (!new URLSearchParams(window.location.search).has('sky') || document.querySelector('[data-sky-debug]')) return;
+    const now = new Date();
+    const place = placeOfVisitor();
+    const sun = sunTimes(now, place.lat, place.lon);
+    const sky = skyNow(now, place);
+    const time = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const panel = document.createElement('pre');
+    panel.dataset.skyDebug = '';
+    panel.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:9999;max-width:calc(100vw - 24px);margin:0;padding:12px 14px;border-radius:12px;background:#2a1a1d;color:#fff8ef;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;box-shadow:0 10px 30px rgba(0,0,0,.35)';
+    panel.textContent = [
+        `Time zone / place:  ${place.zone || '(none reported)'}`,
+        `Browser clock:     ${now.toString()}`,
+        `Place used:        ${place.lat}, ${place.lon}${place.zone && place.lat === 40 ? ' (guessed)' : ''}`,
+        sun.polar ? `Sun:               polar ${sun.polar}` : `Sunrise / sunset:  ${time(sun.rise)} / ${time(sun.set)}`,
+        `Window shows:      ${sky.season} · ${sky.part}`,
+        note,
+    ].filter(Boolean).join('\n');
+    document.body.append(panel);
 }

@@ -22,7 +22,7 @@
     </ul>
 
     <h2>Cookies and storage</h2>
-    <p>We use one cookie to keep you signed in and protect forms, and your browser remembers small preferences like dark mode. There are no advertising or tracking cookies.</p>
+    <p>We use one cookie to keep you signed in and protect forms, and your browser remembers small preferences like dark mode. If you choose “Use my location” for the window view, your rough location (about 10 km) is kept only in your browser and never sent to us. There are no advertising or tracking cookies.</p>
 
     <h2>Your choices</h2>
     <ul>

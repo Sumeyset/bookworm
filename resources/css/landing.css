@@ -155,3 +155,10 @@
 }
 @keyframes bw-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .is-busy::after { animation: none; } }
+
+/* Under a window: what sets the view, and a way to fix it. */
+.sky-note { margin-top: .7rem; text-align: center; font-size: .8rem; line-height: 1.5; color: #8a6a55; }
+.sky-note a, .sky-note button { font-weight: 700; color: #8b2a3d; text-decoration: underline; text-underline-offset: 3px; }
+.sky-note button:disabled { opacity: .6; cursor: progress; }
+.dark .sky-note { color: #c7a491; }
+.dark .sky-note a, .dark .sky-note button { color: #F0A8B4; }
