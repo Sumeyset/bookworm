@@ -19,6 +19,8 @@ class CoverController extends Controller
 
         $path = CoverCache::ensure($book);
 
+        abort_if(! $path && CoverCache::isUpload($book), 404);
+
         if (! $path) {
             // Open Library is unreachable right now: fall back to their URL.
             return redirect()->away($book->cover_url)->header('Cache-Control', 'public, max-age=300');

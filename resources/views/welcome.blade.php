@@ -11,7 +11,7 @@
         <div class="page-section space-y-8">
             @if ($gettingStartedDone < count($gettingStarted))
                 <section class="bw-card getting-started p-5 sm:p-7" aria-labelledby="getting-started-title"
-                         x-data="{ hidden: false }" x-init="try { hidden = localStorage.getItem('bookworm-hide-start') === '1' } catch (e) {}" x-show="! hidden" x-cloak>
+                         x-data="{ hidden: (() => { try { return localStorage.getItem('bookworm-hide-start') === '1' } catch (e) { return false } })(), hide() { this.hidden = true; try { localStorage.setItem('bookworm-hide-start', '1') } catch (e) {} } }" x-show="! hidden" x-cloak>
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div>
                             <p class="eyebrow">Getting started</p>
@@ -20,7 +20,7 @@
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="getting-started__ring" style="--done: {{ round($gettingStartedDone / count($gettingStarted) * 100) }}%" aria-hidden="true"><span>{{ $gettingStartedDone }}/{{ count($gettingStarted) }}</span></span>
-                            <button type="button" class="text-xs font-semibold text-tan underline underline-offset-4 hover:text-burgundy" @click="hidden = true; try { localStorage.setItem('bookworm-hide-start', '1') } catch (e) {}">Hide</button>
+                            <button type="button" class="text-xs font-semibold text-tan underline underline-offset-4 hover:text-burgundy" @click="hide()">Hide</button>
                         </div>
                     </div>
                     <ol class="getting-started__list">

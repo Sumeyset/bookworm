@@ -162,3 +162,28 @@
 .sky-note button:disabled { opacity: .6; cursor: progress; }
 .dark .sky-note { color: #c7a491; }
 .dark .sky-note a, .dark .sky-note button { color: #F0A8B4; }
+
+/* ---------- Add a book yourself ---------- */
+.book-entry__cover {
+    position: relative; display: flex; aspect-ratio: 2 / 3; overflow: hidden; cursor: pointer; border-radius: .4rem .9rem .9rem .4rem;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .25), transparent 9%, rgba(255, 255, 255, .08) 12%, transparent 20%), linear-gradient(150deg, #8b2a3d, #4a1220);
+    box-shadow: 0 22px 40px -24px rgba(60, 25, 15, .8), inset 0 0 0 1px rgba(255, 255, 255, .08);
+    transition: transform .2s;
+}
+.book-entry__cover:hover { transform: translateY(-3px) rotate(-1deg); }
+.book-entry__cover:focus-within { outline: 2px solid #b8893b; outline-offset: 3px; }
+.book-entry__cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.book-entry__blank { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; padding: 1.2rem 1rem 1rem 1.4rem; text-align: center; color: #fff8ef; }
+.book-entry__blank b { font-family: theme('fontFamily.serif'); font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+.book-entry__blank small { font-size: .8rem; color: #f1d9c4; }
+.book-entry__blank em { margin-top: auto; font-style: normal; font-size: .75rem; font-weight: 700; padding: .35rem .7rem; border-radius: 999px; background: rgba(255, 255, 255, .14); }
+.book-entry__status span { display: inline-flex; border-radius: 999px; padding: .5rem 1rem; font-size: .85rem; font-weight: 600; cursor: pointer; color: #6b4a3a; border: 1px solid rgba(184, 137, 59, .35); background: rgba(255, 252, 246, .8); transition: background .2s, color .2s; }
+.book-entry__status input:checked + span { background: #6d1a2b; border-color: #6d1a2b; color: #fff8ef; }
+.book-entry__status input:focus-visible + span { outline: 2px solid #b8893b; outline-offset: 2px; }
+.dark .book-entry__status span { background: rgba(255, 255, 255, .05); color: #e3d3ca; border-color: rgba(255, 255, 255, .12); }
+.dark .book-entry__status input:checked + span { background: #c0566a; border-color: #c0566a; color: #fff; }
+.reader-added-badge { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .2rem .6rem; font-size: .72rem; font-weight: 600; color: #6b4a3a; background: rgba(184, 137, 59, .14); }
+.dark .reader-added-badge { color: #e3d3ca; background: rgba(255, 255, 255, .08); }
+@media (max-width: 767px) {
+    .book-entry__cover { width: 10.5rem; margin-left: auto; margin-right: auto; }
+}

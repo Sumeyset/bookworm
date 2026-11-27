@@ -41,7 +41,24 @@ class Book extends Model
         'cover_url',
         'first_publish_year',
         'page_count',
+        'description',
     ];
+
+    /** The reader who added this book themselves (null for books from Open Library). */
+    public function addedBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'added_by');
+    }
+
+    public function isReaderAdded(): bool
+    {
+        return str_starts_with((string) $this->ol_id, 'user:');
+    }
+
+    public function canBeEditedBy(?User $user): bool
+    {
+        return $user && $this->isReaderAdded() && ($user->is_admin || $user->id === $this->added_by);
+    }
 
     /** Cover URL served from our own cache (see CoverController). */
     public function getCoverSrcAttribute(): ?string

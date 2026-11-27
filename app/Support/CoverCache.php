@@ -48,9 +48,36 @@ class CoverCache
         return $path;
     }
 
+    /** A cover a reader uploaded: resize it and keep it where cached covers live. */
+    public static function storeUpload(Book $book, \Illuminate\Http\UploadedFile $file): bool
+    {
+        $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
+        if (! $source) {
+            return false;
+        }
+        $width = min(self::WIDTH * 2, imagesx($source));
+        $height = (int) round(imagesy($source) * $width / imagesx($source));
+        $resized = imagescale($source, $width, $height, IMG_BICUBIC);
+        ob_start();
+        function_exists('imagewebp') ? imagewebp($resized, null, 82) : imagejpeg($resized, null, 85);
+        Storage::disk('local')->put(self::relativePath($book), ob_get_clean());
+        imagedestroy($source);
+        imagedestroy($resized);
+
+        return true;
+    }
+
+    public static function isUpload(Book $book): bool
+    {
+        return str_starts_with((string) $book->cover_url, 'upload:');
+    }
+
     private static function download(Book $book, string $relative): ?string
     {
         $disk = Storage::disk('local');
+        if (self::isUpload($book)) {
+            return null; // an uploaded cover lives only on our disk
+        }
 
         try {
             $response = Http::timeout(6)->connectTimeout(3)->get($book->cover_url);

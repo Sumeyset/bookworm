@@ -89,6 +89,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/quotes/{quote}/share', [QuoteController::class, 'share'])->name('quotes.share');
     Route::delete('/quotes/{quote}', [QuoteController::class, 'destroy'])->name('quotes.destroy');
     Route::post('/books/rating', [BookRatingController::class, 'store'])->name('books.rate');
+    Route::get('/books/new', [\App\Http\Controllers\BookEntryController::class, 'create'])->name('books.create');
+    Route::post('/books/new', [\App\Http\Controllers\BookEntryController::class, 'store'])->middleware('throttle:20,1')->name('books.store');
+    Route::get('/books/{book}/edit', [\App\Http\Controllers\BookEntryController::class, 'edit'])->name('books.edit');
+    Route::put('/books/{book}', [\App\Http\Controllers\BookEntryController::class, 'update'])->middleware('throttle:30,1')->name('books.update');
     Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
     Route::get('/authors/{name}', [\App\Http\Controllers\AuthorController::class, 'show'])->where('name', '.+')->name('authors.show');
     Route::post('/books/{book}/pdfs', [BookPdfController::class, 'store'])->name('books.pdfs.store');

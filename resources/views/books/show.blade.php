@@ -28,6 +28,17 @@
                             <span aria-hidden="true">&middot;</span> {{ $book->first_publish_year }}
                         @endif
                     </p>
+                    @if ($book->isReaderAdded())
+                        <p class="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                            <span class="reader-added-badge">✍️ Added by {{ $book->addedBy ? ($book->addedBy->is(auth()->user()) ? 'you' : $book->addedBy->name) : 'a reader' }}</span>
+                            @if ($book->canBeEditedBy(auth()->user()))
+                                <a href="{{ route('books.edit', $book) }}" class="text-xs font-semibold text-burgundy underline underline-offset-4 dark:text-[#F0A8B4]">Edit details</a>
+                            @endif
+                        </p>
+                    @endif
+                    @if ($book->description)
+                        <p class="mx-auto mt-4 max-w-2xl whitespace-pre-line text-sm leading-6 text-walnut dark:text-[#d4c2b9] sm:mx-0">{{ $book->description }}</p>
+                    @endif
                     <div class="mt-5 inline-flex items-center gap-2 rounded-full bg-paper/80 px-4 py-2 shadow-sm ring-1 ring-warmborder dark:bg-white/5 dark:ring-[#4B3035]">
                         @if ($count)
                             <x-star-display :rating="$average" />
@@ -44,14 +55,14 @@
                     @endif
                     <form method="POST" action="{{ route('books.shelf.update', $book) }}" class="mt-6 max-w-xl rounded-2xl border border-warmborder bg-paper/80 p-4 text-left backdrop-blur dark:border-[#4B3035] dark:bg-[#201317]/70">
                         @csrf
-                        <label for="book-shelf-status" class="block text-xs font-semibold uppercase tracking-wide text-tan dark:text-[#c7a491]">Your tree</label>
+                        <label for="book-shelf-status" class="block text-xs font-semibold uppercase tracking-wide text-tan dark:text-[#c7a491]">Your shelf</label>
                         <div class="mt-2 flex flex-col gap-2 sm:flex-row">
                             <select id="book-shelf-status" name="status" class="bw-input min-h-11 flex-1 text-sm text-ink focus:border-burgundy focus:ring-burgundy/20 dark:border-[#4B3035] dark:bg-[#201317] dark:text-[#F4E9E2]">
                                 @foreach ($shelfStatuses as $key => $label)
                                     <option value="{{ $key }}" @selected(($myShelfItem?->status ?? 'want_to_read') === $key)>{{ $label }}</option>
                                 @endforeach
                             </select>
-                            <button type="submit" class="btn-primary">{{ $myShelfItem ? 'Update on my tree' : 'Add to my tree' }}</button>
+                            <button type="submit" class="btn-primary">{{ $myShelfItem ? 'Update on my shelf' : 'Add to my shelf' }}</button>
                         </div>
                         <p class="mt-2 text-xs text-tan dark:text-[#c7a491]">
                             @if ($myShelfItem)
