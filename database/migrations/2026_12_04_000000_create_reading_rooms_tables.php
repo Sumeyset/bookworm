@@ -13,8 +13,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('host_id')->constrained('users')->cascadeOnDelete();
             $table->string('title', 80);
-            $table->timestamp('starts_at');
-            $table->timestamp('ends_at')->index();
+            $table->dateTime('starts_at');
+            $table->dateTime('ends_at')->index();
             $table->timestamps();
         });
 

@@ -96,7 +96,7 @@ test('audiobook listening is logged in minutes and counts as a reading day', fun
     $item = $me->shelfItems()->first();
     expect($item->format)->toBe('audio')->and($item->audio_position)->toBe(90)->and($item->audio_length)->toBe(600)
         ->and($item->progressPercent())->toBe(15)
-        ->and((int) ReadingSession::where('user_id', $me->id)->sum('minutes'))->toBe(90)
+        ->and((int) ReadingSession::where('user_id', $me->id)->sum('minutes'))->toEqual(90)
         ->and(Streak::current($me))->toBe(1);
     $this->actingAs($me)->get(route('books.show', $book))->assertOk()->assertSee('Log your reading')->assertSee('Audiobook');
 

@@ -107,7 +107,7 @@ test('moving a bookmark forward logs a reading day and builds a streak', functio
     $item->update(['current_page' => 80]);
     $item->update(['current_page' => 90]); // a second move the same day adds up
 
-    expect(ReadingSession::where('user_id', $user->id)->sum('pages_read'))->toBe(80)
+    expect(ReadingSession::where('user_id', $user->id)->sum('pages_read'))->toEqual(80)
         ->and($user->readingStreak())->toBe(3);
 });
 
