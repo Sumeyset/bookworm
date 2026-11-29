@@ -176,3 +176,18 @@ test('the list refreshes, shows "Seen", and attachment files go when a request i
     $this->actingAs($other)->delete(route('messages.destroy', $conversation));
     \Illuminate\Support\Facades\Storage::disk('local')->assertMissing($path);
 });
+
+test('you can only share posts you can see, and never to readers who blocked you', function () {
+    $me = \App\Models\User::factory()->create();
+    $friend = \App\Models\User::factory()->create();
+    $blocker = \App\Models\User::factory()->create();
+    $private = \App\Models\User::factory()->create(['is_private' => true]);
+    $hidden = \App\Models\Post::create(['user_id' => $private->id, 'type' => 'post', 'body' => 'Followers only']);
+    $open = \App\Models\Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'Hello all']);
+    $blocker->blockedUsers()->attach($me->id);
+
+    $this->actingAs($me)->postJson(route('posts.send', $hidden), ['recipients' => [$friend->username]])->assertNotFound();
+    $this->actingAs($me)->postJson(route('posts.send', $open), ['recipients' => [$friend->username, $blocker->username]])
+        ->assertCreated()->assertJsonPath('sent', 1);
+    expect(\App\Models\Message::where('post_id', $open->id)->count())->toBe(1);
+});

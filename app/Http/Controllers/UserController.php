@@ -189,6 +189,8 @@ class UserController extends Controller
             ->with([
                 'book.bookPdfs' => fn ($pdfs) => $pdfs->where('user_id', $user->id)->latest(),
                 'book.reviews' => fn ($reviews) => $reviews->where('user_id', $user->id),
+                // Sticky notes in one query (the owner sees all; a friend only their own).
+                'stickyNotes' => fn ($notes) => $notes->with('author:id,name')->when(! $isOwnProfile, fn ($q) => $q->where('author_id', $viewer->id)),
             ])
             ->get();
 

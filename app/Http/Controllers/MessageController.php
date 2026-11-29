@@ -212,13 +212,17 @@ class MessageController extends Controller
     public function sendPost(Request $request, Post $post): JsonResponse
     {
         $user = $request->user();
+        // Only posts you can see yourself can be shared.
+        abort_unless($post->user?->visibleTo($user) && ! $user->isBlockedWith($post->user), 404);
         $validated = $request->validate([
             'recipients' => ['required', 'array', 'min:1', 'max:15'],
             'recipients.*' => ['string', Rule::exists('users', 'username')],
             'body' => ['nullable', 'string', 'max:2000'],
         ], ['recipients.required' => 'Choose who to send it to.']);
 
-        $recipients = User::whereIn('username', $validated['recipients'])->whereKeyNot($user->id)->get();
+        // Never to readers who blocked you (or whom you blocked).
+        $recipients = User::whereIn('username', $validated['recipients'])->whereKeyNot($user->id)->get()
+            ->reject(fn (User $recipient) => $user->isBlockedWith($recipient));
         foreach ($recipients as $recipient) {
             $conversation = Conversation::between($user, $recipient)->load('users');
             $this->send($conversation, $user, null, $post->id);

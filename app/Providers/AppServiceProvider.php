@@ -24,6 +24,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Catch slow "one query per row" code early: tests fail on it, local development logs it.
+        if (! app()->isProduction()) {
+            \Illuminate\Database\Eloquent\Model::preventLazyLoading();
+            if (! app()->runningUnitTests()) {
+                \Illuminate\Database\Eloquent\Model::handleLazyLoadingViolationUsing(function ($model, $relation) {
+                    logger()->warning('Lazy loading [' . $relation . '] on ' . $model::class . ' — eager-load it to avoid a query per row.');
+                });
+            }
+        }
+
         // Short, stable names for likes/comments instead of class names.
         Relation::morphMap([
             'post' => \App\Models\Post::class,

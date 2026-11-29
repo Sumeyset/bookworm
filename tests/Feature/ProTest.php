@@ -53,3 +53,26 @@ test('pro perks: more acorns, more freezes, a badge', function () {
     $this->artisan('bookworm:pro', ['user' => $me->username, 'days' => 0])->assertSuccessful();
     expect($me->fresh()->isPro())->toBeFalse();
 });
+
+test('deleting a Pro account cancels the Stripe subscription first, and removes the profile photo', function () {
+    config(['services.stripe.secret' => 'sk_test_x', 'services.stripe.price_monthly' => 'price_m', 'services.stripe.webhook_secret' => 'whsec_x']);
+    \Illuminate\Support\Facades\Storage::fake('public');
+    \Illuminate\Support\Facades\Storage::disk('public')->put('profile-photos/me.webp', 'x');
+    \Illuminate\Support\Facades\Http::fake(['api.stripe.com/v1/subscriptions/sub_123' => \Illuminate\Support\Facades\Http::response(['status' => 'canceled'])]);
+    $user = \App\Models\User::factory()->create(['stripe_subscription_id' => 'sub_123', 'pro_until' => now()->addMonth(), 'profile_photo_path' => 'profile-photos/me.webp']);
+
+    $this->actingAs($user)->delete(route('profile.destroy'), ['password' => 'password'])->assertRedirect('/');
+
+    \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/subscriptions/sub_123'));
+    expect(\App\Models\User::find($user->id))->toBeNull();
+    \Illuminate\Support\Facades\Storage::disk('public')->assertMissing('profile-photos/me.webp');
+});
+
+test('if Stripe can’t cancel, the account is kept so nobody is billed for a deleted account', function () {
+    config(['services.stripe.secret' => 'sk_test_x', 'services.stripe.price_monthly' => 'price_m', 'services.stripe.webhook_secret' => 'whsec_x']);
+    \Illuminate\Support\Facades\Http::fake(['api.stripe.com/*' => \Illuminate\Support\Facades\Http::response(['error' => ['message' => 'down']], 500)]);
+    $user = \App\Models\User::factory()->create(['stripe_subscription_id' => 'sub_9']);
+
+    $this->actingAs($user)->from(route('profile.edit'))->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasErrorsIn('userDeletion', 'password');
+    expect(\App\Models\User::find($user->id))->not->toBeNull();
+});

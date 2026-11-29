@@ -65,6 +65,15 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // A Pro subscription must stop billing before the account goes.
+        try {
+            \App\Support\Pro::cancelNow($user);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withErrors(['password' => 'We couldn’t cancel your Bookworm Pro subscription just now, so your account wasn’t deleted. Please try again in a minute.'], 'userDeletion');
+        }
+
         foreach ($user->bookPdfs()->pluck('path') as $path) {
             if (! Storage::disk('local')->delete($path)) {
                 throw new RuntimeException('Failed to remove a private book PDF for the deleted account.');
@@ -75,6 +84,9 @@ class ProfileController extends Controller
         // and files they sent in messages.
         Storage::disk('public')->deleteDirectory('post-photos/' . $user->id);
         Storage::disk('local')->deleteDirectory('message-attachments/' . $user->id);
+        if ($user->profile_photo_path) {
+            Storage::disk('public')->delete($user->profile_photo_path);
+        }
 
         Auth::logout();
 

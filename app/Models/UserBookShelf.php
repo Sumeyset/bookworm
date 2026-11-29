@@ -83,17 +83,20 @@ class UserBookShelf extends Model
 
             // Acorns for reading: finishing a book (also when it's added as already read),
             // and for reading today (the day, a streak and the pages).
-            if ($item->user) {
-                if ($finished || ($item->wasRecentlyCreated && $item->status === 'read')) {
+            // (Only look the reader up when there is something to reward; moving books around doesn't.)
+            $earnsFinish = $finished || ($item->wasRecentlyCreated && $item->status === 'read');
+            $earnsActivity = ($item->wasChanged('current_page') && $pagesForward > 0) || $minutesForward > 0 || $finished;
+            if (($earnsFinish || $earnsActivity) && $item->user) {
+                if ($earnsFinish) {
                     \App\Support\Acorns::finishedBook($item);
                 }
-                if (($item->wasChanged('current_page') && $pagesForward > 0) || $minutesForward > 0 || $finished) {
+                if ($earnsActivity) {
                     \App\Support\Acorns::readingActivity($item->user);
                 }
             }
 
             // Monthly challenges and badges.
-            if ($item->user && ($finished || $pagesForward > 0 || ($item->wasRecentlyCreated && $item->status === 'read'))) {
+            if (($finished || $pagesForward > 0 || ($item->wasRecentlyCreated && $item->status === 'read')) && $item->user) {
                 \App\Support\Challenges::check($item->user);
             }
 

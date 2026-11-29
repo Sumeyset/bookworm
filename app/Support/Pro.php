@@ -82,6 +82,20 @@ class Pro
         return collect($signatures)->contains(fn ($signature) => hash_equals($expected, $signature));
     }
 
+    /** Stop the reader's subscription straight away (used when they delete their account). */
+    public static function cancelNow(User $user): void
+    {
+        if (! self::configured() || ! $user->stripe_subscription_id) {
+            return;
+        }
+        $response = Http::withToken(config('services.stripe.secret'))->timeout(15)
+            ->delete('https://api.stripe.com/v1/subscriptions/' . rawurlencode($user->stripe_subscription_id));
+        // Already cancelled or gone is fine; anything else must not be silently ignored.
+        if (! $response->successful() && $response->status() !== 404) {
+            throw new RuntimeException('Stripe said: ' . ($response->json('error.message') ?? 'the subscription could not be cancelled.'));
+        }
+    }
+
     private static function stripe(string $path, array $params): array
     {
         $response = Http::asForm()->withToken(config('services.stripe.secret'))->timeout(15)->post('https://api.stripe.com/v1/' . $path, $params);
