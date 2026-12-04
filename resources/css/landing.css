@@ -196,3 +196,19 @@
 .dark .find-copy__link { color: #d4c2b9; }
 .dark .find-copy__link:hover { color: #F0A8B4; }
 @media (max-width: 639px) { .find-copy { justify-content: center; } }
+
+/* Keyboard users: jump past the header (shows only when focused). */
+.skip-link { position: fixed; left: 1rem; top: -4rem; z-index: 200; padding: .7rem 1.1rem; border-radius: 999px; background: #fff8ef; color: #4a1220; font-weight: 700; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .5); transition: top .15s; }
+.skip-link:focus { top: 1rem; outline: 2px solid #b8893b; outline-offset: 2px; }
+
+/* Page numbers */
+.bw-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; }
+.bw-pages__numbers { display: flex; flex-wrap: wrap; gap: .3rem; }
+.bw-pages__arrow, .bw-pages__num { display: inline-flex; min-width: 2.4rem; height: 2.4rem; align-items: center; justify-content: center; padding: 0 .85rem; border-radius: 999px; font-size: .85rem; font-weight: 600; color: #6b4a3a; border: 1px solid rgba(184, 137, 59, .3); background: rgba(255, 252, 246, .85); transition: background .2s, color .2s; }
+.bw-pages__num { padding: 0 .5rem; }
+.bw-pages a:hover { border-color: #8b2a3d; color: #8b2a3d; }
+.bw-pages__num.is-current { background: #6d1a2b; border-color: #6d1a2b; color: #fff8ef; }
+.bw-pages__arrow.is-disabled { opacity: .45; }
+.bw-pages__gap { align-self: center; color: #a07a5c; }
+.dark .bw-pages__arrow, .dark .bw-pages__num { color: #e3d3ca; border-color: rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .05); }
+.dark .bw-pages__num.is-current { background: #c0566a; border-color: #c0566a; color: #fff; }

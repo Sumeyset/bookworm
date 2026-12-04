@@ -15,10 +15,11 @@
     @include('layouts.partials.head-assets')
 </head>
 <body id="top" class="bg-ivory font-sans text-ink antialiased dark:bg-wineblack dark:text-[#F4E9E2]">
+    <a href="#main" class="skip-link">Skip to main content</a>
     <div class="paper-grain min-h-screen overflow-x-hidden">
         @include('layouts.navigation')
 
-        <main>
+        <main id="main" tabindex="-1" class="focus:outline-none">
             @php
                 // A demo room: the Window nook with made-up books on its real shelves.
                 $scene = \App\Support\ShelfScene::layout('window', 0);

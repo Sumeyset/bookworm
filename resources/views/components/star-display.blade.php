@@ -1,6 +1,6 @@
 @props(['rating' => 0])
 
-<span class="inline-flex items-center" aria-label="{{ number_format($rating, 1) }} out of 5 stars">
+<span class="inline-flex items-center" role="img" aria-label="{{ number_format($rating, 1) }} out of 5 stars">
     @for ($i = 1; $i <= 5; $i++)
         <span class="relative inline-block h-5 w-5">
             <svg class="absolute inset-0 h-5 w-5 text-[#d8c9b9] dark:text-[#5b4b4a]"

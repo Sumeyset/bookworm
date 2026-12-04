@@ -29,6 +29,7 @@
         @stack('scripts')
     </head>
     <body id="top" class="bg-ivory font-sans text-ink antialiased selection:bg-burgundy/20 dark:bg-wineblack dark:text-[#f4e9e2]">
+        <a href="#main" class="skip-link">Skip to main content</a>
         <div class="paper-grain flex min-h-screen flex-col bg-ivory dark:bg-wineblack">
             {{-- soft page glow behind the header --}}
             <div class="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(60rem_22rem_at_15%_-10%,rgba(109,26,43,0.10),transparent_70%),radial-gradient(40rem_20rem_at_95%_0%,rgba(184,137,59,0.12),transparent_70%)] dark:bg-[radial-gradient(60rem_22rem_at_15%_-10%,rgba(163,50,74,0.18),transparent_70%)]" aria-hidden="true"></div>
@@ -42,7 +43,7 @@
                 </header>
             @endisset
 
-            <main class="relative flex-1">
+            <main id="main" tabindex="-1" class="relative flex-1 focus:outline-none">
                 {{ $slot }}
             </main>
 

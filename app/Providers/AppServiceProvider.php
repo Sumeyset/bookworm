@@ -34,6 +34,10 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
+        // Page numbers everywhere use Bookworm's own accessible style.
+        \Illuminate\Pagination\Paginator::defaultView('vendor.pagination.bookworm');
+        \Illuminate\Pagination\Paginator::defaultSimpleView('vendor.pagination.bookworm');
+
         // Short, stable names for likes/comments instead of class names.
         Relation::morphMap([
             'post' => \App\Models\Post::class,

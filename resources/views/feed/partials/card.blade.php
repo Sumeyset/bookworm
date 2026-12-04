@@ -55,7 +55,7 @@
     @if ($hasPhotos)
         <div class="ig-post__media" data-double-like>
             <div class="ig-carousel ig-ratio--{{ $item->photoRatio() }}" data-carousel>
-                <div class="ig-carousel__track" data-carousel-track>
+                <div class="ig-carousel__track" data-carousel-track tabindex="0" aria-label="Photos — use the arrow keys to scroll">
                     @foreach ($photos as $photo)
                         <div class="ig-carousel__slide">
                             <img src="{{ $photo->url() }}" alt="Photo {{ $loop->iteration }} of {{ $photos->count() }} by {{ $item->user->name }}" class="{{ $photo->filterClass() }}" style="object-position: {{ $photo->focus_x }}% {{ $photo->focus_y }}%" @if ($photo->width && $photo->height) width="{{ $photo->width }}" height="{{ $photo->height }}" @endif loading="lazy" decoding="async" draggable="false">
