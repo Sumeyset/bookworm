@@ -68,3 +68,31 @@ test('the search page offers to add a missing book', function () {
     $this->actingAs(User::factory()->create())->get(route('books.index', ['q' => 'Nowhere Book']))
         ->assertOk()->assertSee('No books found')->assertSee('yourself');
 });
+
+test('readers can report a reader-added book and admins can remove it, files and all', function () {
+    Storage::fake('local');
+    $adder = User::factory()->create();
+    $reader = User::factory()->create();
+    $admin = User::factory()->create(['is_admin' => true]);
+    $this->actingAs($adder)->post(route('books.store'), ['title' => 'Buy My Crypto', 'status' => 'read', 'cover' => UploadedFile::fake()->image('c.jpg', 200, 300)]);
+    $book = Book::where('title', 'Buy My Crypto')->firstOrFail();
+    $coverPath = \App\Support\CoverCache::relativePath($book);
+    Storage::disk('local')->assertExists($coverPath);
+
+    $this->actingAs($reader)->get(route('books.show', $book))->assertSee('data-report="book:' . $book->id . '"', false);
+    $this->actingAs($reader)->postJson(route('reports.store'), ['type' => 'book', 'id' => $book->id, 'reason' => 'spam'])->assertOk();
+    expect(\App\Models\Report::where('reportable_type', 'book')->where('reportable_id', $book->id)->value('reported_user_id'))->toBe($adder->id);
+
+    // Open Library books can't be reported or removed this way.
+    $ol = Book::create(['ol_id' => 'OL-SAFE', 'title' => 'A Real Classic']);
+    $this->actingAs($reader)->postJson(route('reports.store'), ['type' => 'book', 'id' => $ol->id, 'reason' => 'spam'])->assertNotFound();
+    $this->actingAs($admin)->delete(route('admin.books.destroy', $ol))->assertStatus(422);
+
+    $this->actingAs($reader)->delete(route('admin.books.destroy', $book))->assertForbidden();
+    $this->actingAs($admin)->get(route('admin.index'))->assertSee('Books added by readers')->assertSee('Buy My Crypto');
+    $this->actingAs($admin)->delete(route('admin.books.destroy', $book))->assertRedirect();
+    expect(Book::find($book->id))->toBeNull()
+        ->and($adder->shelfItems()->count())->toBe(0)
+        ->and(\App\Models\Report::where('reportable_type', 'book')->value('status'))->toBe('actioned');
+    Storage::disk('local')->assertMissing($coverPath);
+});

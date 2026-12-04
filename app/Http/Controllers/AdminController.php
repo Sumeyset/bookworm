@@ -47,12 +47,25 @@ class AdminController extends Controller
             'chart' => $chart,
             'chartMax' => max(1, $chart->max('signups'), $chart->max('readers')),
             'health' => $this->health(),
+            'readerBooks' => \App\Models\Book::where('ol_id', 'like', 'user:%')->with('addedBy:id,name,username')->withCount('shelfItems')->latest()->take(10)->get(),
             'recentErrors' => \App\Support\RecentErrors::lastDay(),
             'search' => $search,
             'users' => User::query()
                 ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('username', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
                 ->latest()->take(15)->get(),
         ]);
+    }
+
+    /** Remove a book a reader added (fake, spam, or rude). Open Library books can't be removed here. */
+    public function destroyBook(Book $book): RedirectResponse
+    {
+        abort_unless($book->isReaderAdded(), 422);
+        $title = $book->title;
+        \App\Models\Report::where('reportable_type', 'book')->where('reportable_id', $book->id)->where('status', 'open')
+            ->update(['status' => 'actioned', 'resolved_by' => auth()->id(), 'resolved_at' => now()]);
+        $book->delete();
+
+        return back()->with('status', '“' . $title . '” was removed from Bookworm.');
     }
 
     public function suspend(Request $request, User $user): RedirectResponse

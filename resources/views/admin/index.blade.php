@@ -51,6 +51,27 @@
             </section>
         </div>
 
+        @if ($readerBooks->isNotEmpty())
+            <section class="bw-card p-5" aria-labelledby="reader-books-title">
+                <h2 id="reader-books-title" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">Books added by readers</h2>
+                <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">The newest. Remove fake or spam books; they disappear from every shelf.</p>
+                <ul class="mt-3 divide-y divide-warmborder/60 dark:divide-white/10">
+                    @foreach ($readerBooks as $readerBook)
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
+                            <span class="min-w-0">
+                                <a href="{{ route('books.show', $readerBook) }}" class="font-semibold text-burgundy dark:text-[#F0A8B4]">{{ $readerBook->title }}</a>
+                                <span class="text-walnut dark:text-[#d4c2b9]">{{ $readerBook->author_name ? '· ' . $readerBook->author_name : '' }}</span>
+                                <span class="block text-xs text-tan">by {{ $readerBook->addedBy ? '@' . $readerBook->addedBy->username : 'a deleted account' }} · {{ $readerBook->created_at?->diffForHumans() }} · on {{ $readerBook->shelf_items_count }} {{ Str::plural('shelf', $readerBook->shelf_items_count) }}</span>
+                            </span>
+                            <form method="POST" action="{{ route('admin.books.destroy', $readerBook) }}" onsubmit="return confirm('Remove this book from every shelf?')">@csrf @method('DELETE')
+                                <button class="btn-ghost min-h-0 py-1.5 text-xs !text-red-700 dark:!text-red-300">Remove</button>
+                            </form>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @if ($recentErrors)
             <section class="bw-card p-5" aria-labelledby="errors-title">
                 <h2 id="errors-title" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">Recent errors</h2>

@@ -34,6 +34,9 @@
                             @if ($book->canBeEditedBy(auth()->user()))
                                 <a href="{{ route('books.edit', $book) }}" class="text-xs font-semibold text-burgundy underline underline-offset-4 dark:text-[#F0A8B4]">Edit details</a>
                             @endif
+                            @if ($book->added_by !== auth()->id())
+                                <button type="button" data-report="book:{{ $book->id }}" data-report-name="“{{ $book->title }}”" class="text-xs font-semibold text-tan underline underline-offset-4 hover:text-burgundy">Report</button>
+                            @endif
                         </p>
                     @endif
                     @if ($book->description)

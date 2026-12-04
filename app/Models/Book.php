@@ -9,6 +9,16 @@ class Book extends Model
 {
     protected static function booted(): void
     {
+        // A removed book takes its files with it: readers' PDFs/EPUBs and a cached or uploaded cover.
+        static::deleting(function (Book $book): void {
+            foreach ($book->bookPdfs()->pluck('path') as $path) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete($path);
+            }
+            if ($book->cover_url) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete(\App\Support\CoverCache::relativePath($book));
+            }
+        });
+
         // A new cover means new spine colours (worked out again from the cover).
         static::saving(function (Book $book): void {
             if ($book->isDirty('cover_url')) {

@@ -28,6 +28,7 @@ class ReportController extends Controller
         'message' => Message::class,
         'club_post' => BookClubPost::class,
         'user' => User::class,
+        'book' => \App\Models\Book::class, // only books readers added themselves
     ];
 
     public function store(Request $request): JsonResponse|RedirectResponse
@@ -40,7 +41,14 @@ class ReportController extends Controller
         ]);
         $me = $request->user();
         $item = self::TYPES[$validated['type']]::findOrFail($validated['id']);
-        $owner = $item instanceof User ? $item : $item->user;
+        if ($item instanceof \App\Models\Book) {
+            abort_unless($item->isReaderAdded(), 404);
+        }
+        $owner = match (true) {
+            $item instanceof User => $item,
+            $item instanceof \App\Models\Book => $item->addedBy,
+            default => $item->user,
+        };
         abort_if($owner && $owner->is($me), 422, 'You can’t report yourself.');
 
         // Messages can only be reported by someone in the chat.
@@ -117,6 +125,7 @@ class ReportController extends Controller
             $item instanceof User => '@' . $item->username . ' — ' . $item->name . ($item->bio ? ': ' . $item->bio : ''),
             $item instanceof Post => trim(($item->quote_text ? '“' . $item->quote_text . '” ' : '') . ($item->body ?? '')) ?: '(photo post)',
             $item instanceof Message => $item->body ?? '(attachment)',
+            $item instanceof \App\Models\Book => '📚 ' . $item->title . ($item->author_name ? ' — ' . $item->author_name : '') . ($item->description ? ': ' . $item->description : ''),
             default => (string) ($item->body ?? ''),
         };
     }

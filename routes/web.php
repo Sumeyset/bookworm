@@ -68,6 +68,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware(\App\Http\Middleware\EnsureAdmin::class)->group(function () {
         Route::get('/admin', [\App\Http\Controllers\AdminController::class, 'index'])->name('admin.index');
         Route::post('/admin/users/{user}/suspend', [\App\Http\Controllers\AdminController::class, 'suspend'])->name('admin.users.suspend');
+        Route::delete('/admin/books/{book}', [\App\Http\Controllers\AdminController::class, 'destroyBook'])->name('admin.books.destroy');
     });
     Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports');
     Route::post('/admin/reports/{report}', [ReportController::class, 'resolve'])->name('admin.reports.resolve');
