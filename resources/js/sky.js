@@ -132,3 +132,10 @@ export function showSkyDebug(note = '') {
     ].filter(Boolean).join('\n');
     document.body.append(panel);
 }
+
+/** The window-view file for this element: a 640px version when it is shown small (most phones). */
+export function viewFile(season, part, element) {
+    const shown = (element?.getBoundingClientRect().width || 0) * (window.devicePixelRatio || 1);
+
+    return `${season}-${part}${shown && shown <= 640 ? '-sm' : ''}.webp`;
+}

@@ -936,29 +936,33 @@ window.addEventListener('pageshow', () => {
 });
 
 /* ---------------- welcome page: the window follows the real sky ---------------- */
-import { skyNow, showSkyDebug, useMyLocation } from './sky.js';
-
-document.querySelectorAll('[data-landing-room]').forEach((root) => {
-    const view = root.querySelector('[data-landing-view]');
-    const figure = root.querySelector('[data-landing-figure]');
-    const label = root.querySelector('[data-landing-now]');
-    const names = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
-    const update = () => {
-        const { season, part } = skyNow();
-        const file = `${season}-${part}.webp`;
-        if (!view.src.includes(`/${file}`) || !view.classList.contains('is-ready')) {
-            // Show the view only once the right picture for this visitor has loaded (no flash of the server's guess).
-            view.onload = () => view.classList.add('is-ready');
-            view.src = `${root.dataset.viewBase}/${file}`;
-            if (view.complete && view.naturalWidth) view.classList.add('is-ready');
-        }
-        figure.className = figure.className.replace(/landing-room--\w+/, `landing-room--${part}`);
-        if (label) label.textContent = `${names[season]} · ${part[0].toUpperCase()}${part.slice(1)}`;
-    };
-    update();
-    showSkyDebug();
-    setInterval(update, 60 * 1000);
-});
+// The sun maths (and its time-zone list) loads only on pages with a window.
+const skyRoots = document.querySelectorAll('[data-landing-room]');
+if (skyRoots.length || new URLSearchParams(window.location.search).has('sky')) {
+    import('./sky.js').then(({ skyNow, showSkyDebug, viewFile }) => {
+        skyRoots.forEach((root) => {
+            const view = root.querySelector('[data-landing-view]');
+            const figure = root.querySelector('[data-landing-figure]');
+            const label = root.querySelector('[data-landing-now]');
+            const names = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
+            const update = () => {
+                const { season, part } = skyNow();
+                const file = viewFile(season, part, view);
+                if (!view.src.includes(`/${file}`) || !view.classList.contains('is-ready')) {
+                    // Show the view only once the right picture for this visitor has loaded (no flash of the server's guess).
+                    view.onload = () => view.classList.add('is-ready');
+                    view.src = `${root.dataset.viewBase}/${file}`;
+                    if (view.complete && view.naturalWidth) view.classList.add('is-ready');
+                }
+                figure.className = figure.className.replace(/landing-room--\w+/, `landing-room--${part}`);
+                if (label) label.textContent = `${names[season]} · ${part[0].toUpperCase()}${part.slice(1)}`;
+            };
+            update();
+            setInterval(update, 60 * 1000);
+        });
+        if (skyRoots.length) showSkyDebug();
+    });
+}
 
 // "Not your sky? Use my location": ask once, then redraw the window.
 document.addEventListener('click', (event) => {
@@ -967,7 +971,7 @@ document.addEventListener('click', (event) => {
     const label = button.textContent;
     button.disabled = true;
     button.textContent = 'Finding your sky…';
-    useMyLocation()
+    import('./sky.js').then(({ useMyLocation }) => useMyLocation())
         .then(() => window.location.reload())
         .catch(() => {
             button.disabled = false;

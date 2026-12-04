@@ -1,4 +1,4 @@
-import { skyNow, showSkyDebug } from './sky.js';
+import { skyNow, showSkyDebug, viewFile } from './sky.js';
 /**
  * Living book tree: drag books between branches and open a book like a real
  * book to see / edit its details. Loaded only on profile pages.
@@ -640,7 +640,7 @@ document.querySelectorAll('[data-window-scene]').forEach((scene) => {
         // A Tree shop theme can hold the view (Starry evening: night; Christmas set: winter).
         const time = scene.dataset.fixedTime || sky.part;
         const season = scene.dataset.fixedSeason || sky.season;
-        const src = `${scene.dataset.viewBase}/${season}-${time}.webp${scene.dataset.viewVersion ? `?v=${scene.dataset.viewVersion}` : ''}`;
+        const src = `${scene.dataset.viewBase}/${viewFile(season, time, view.parentElement)}${scene.dataset.viewVersion ? `?v=${scene.dataset.viewVersion}` : ''}`;
         // First time: show the right view straight away, once loaded (no flash of the server's guess).
         if (!view.classList.contains('is-ready')) {
             view.onload = () => view.classList.add('is-ready');

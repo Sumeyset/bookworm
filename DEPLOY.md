@@ -39,7 +39,18 @@ Let PHP accept book uploads (PDF/EPUB up to 20 MB):
 
 ```bash
 sudo sed -i 's/^upload_max_filesize.*/upload_max_filesize = 25M/; s/^post_max_size.*/post_max_size = 30M/' /etc/php/8.3/fpm/php.ini
-sudo sed -i 's/^;\?opcache.enable=.*/opcache.enable=1/' /etc/php/8.3/fpm/php.ini
+sudo tee /etc/php/8.3/fpm/conf.d/99-bookworm.ini >/dev/null <<'INI'
+; Speed: keep compiled PHP in memory (reloaded on every deploy, see "Updating").
+opcache.enable=1
+opcache.memory_consumption=192
+opcache.interned_strings_buffer=16
+opcache.max_accelerated_files=20000
+opcache.validate_timestamps=0
+realpath_cache_size=4096K
+realpath_cache_ttl=600
+; Security: don't announce the PHP version.
+expose_php=Off
+INI
 sudo systemctl restart php8.3-fpm
 ```
 
@@ -56,7 +67,7 @@ GRANT ALL ON bookworm.* TO 'bookworm'@'localhost';"
 ```bash
 sudo mkdir -p /var/www && sudo chown $USER /var/www && cd /var/www
 git clone https://github.com/Sumeyset/bookworm.git && cd bookworm
-composer install --no-dev --optimize-autoloader
+composer install --no-dev --classmap-authoritative
 npm ci && npm run build
 cp .env.example .env && php artisan key:generate
 ```
@@ -131,16 +142,31 @@ server {
     root /var/www/bookworm/public;
     index index.php;
     client_max_body_size 30M;
+    server_tokens off;   # don't announce the nginx version
+
+    # Speed: compress text (pages shrink about 5×).
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 512;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_types text/css application/javascript application/json image/svg+xml text/plain application/xml application/manifest+json;
 
     location / { try_files $uri $uri/ /index.php?$query_string; }
     location ~ \.php$ {
         include snippets/fastcgi-php.conf;
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
     }
-    location ~* \.(css|js|webp|png|jpg|svg|woff2?)$ { expires 30d; access_log off; try_files $uri /index.php?$query_string; }
+    # Built CSS/JS have a fingerprint in their name: browsers may keep them for a year.
+    location /build/ { expires 1y; add_header Cache-Control "public, immutable"; access_log off; try_files $uri =404; }
+    # Images and fonts change name (or ?v=) when they change.
+    location ~* \.(webp|png|jpg|jpeg|svg|ico|woff2?)$ { expires 30d; add_header Cache-Control "public"; access_log off; try_files $uri /index.php?$query_string; }
     location ~ /\.(?!well-known) { deny all; }
 }
 ```
+
+Turn on HTTP/2 for faster loading after certbot has added HTTPS: in the `listen 443 ssl;` line certbot wrote,
+change it to `listen 443 ssl http2;` (or add `http2 on;` on nginx 1.25+), then `sudo systemctl reload nginx`.
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/bookworm /etc/nginx/sites-enabled/
@@ -192,10 +218,11 @@ To restore: import the newest `bookworm_*.sql` with `mysql bookworm < file.sql`,
 cd /var/www/bookworm
 php artisan down
 git pull
-composer install --no-dev --optimize-autoloader
+composer install --no-dev --classmap-authoritative
 npm ci && npm run build
 php artisan migrate --force
 php artisan optimize
+sudo systemctl reload php8.3-fpm   # clears PHP's code cache so the new version is used
 php artisan up
 ```
 

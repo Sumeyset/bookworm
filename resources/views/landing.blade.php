@@ -85,7 +85,7 @@
                      data-landing-room data-view-base="{{ asset('images/shelves/window') }}">
                     <figure class="landing-room landing-room--{{ $part }}" data-landing-figure>
                         <div class="landing-room__scene" style="--glass-l: {{ $glass['x1'] / $W * 100 }}%; --glass-t: {{ $glass['y1'] / $H * 100 }}%; --glass-w: {{ ($glass['x2'] - $glass['x1']) / $W * 100 }}%; --glass-h: {{ ($glass['y2'] - $glass['y1']) / $H * 100 }}%;">
-                            <img class="landing-room__view" src="{{ \App\Support\StaticAsset::url("images/shelves/window/{$season}-{$part}.webp") }}" data-landing-view alt="" width="1200" height="1200" decoding="async">
+                            <img class="landing-room__view" data-landing-view alt="" width="1200" height="1200" decoding="async">
                             <img class="landing-room__img" src="{{ \App\Support\StaticAsset::url($scene['image']) }}" alt="" width="2000" height="1116" decoding="async" fetchpriority="high">
                             <img class="landing-room__sash" src="{{ \App\Support\StaticAsset::url($scene['sash']['image']) }}" alt=""
                                  style="left: {{ $scene['sash']['left'] }}%; top: {{ $scene['sash']['top'] }}%; width: {{ $scene['sash']['width'] }}%; height: {{ $scene['sash']['height'] }}%;">
@@ -154,7 +154,7 @@
                             'christmas' => ['images/shelves/christmas-tree-shelf.webp', '50% 45%'],
                         ] as $key => [$image, $position])
                             <figure class="landing-style">
-                                <img src="{{ \App\Support\StaticAsset::url($image) }}" alt="" loading="lazy" decoding="async" style="object-position: {{ $position }};@if ($key === 'window') background: url('{{ \App\Support\StaticAsset::url('images/shelves/window/summer-day.webp') }}') 50% 40% / 46% 88% no-repeat, #9fc0dc;@endif">
+                                <img src="{{ \App\Support\StaticAsset::url($image) }}" alt="" loading="lazy" decoding="async" style="object-position: {{ $position }};@if ($key === 'window') background: url('{{ \App\Support\StaticAsset::url('images/shelves/window/summer-day-sm.webp') }}') 50% 40% / 46% 88% no-repeat, #9fc0dc;@endif">
                                 <figcaption>
                                     <b>{{ \App\Support\ShelfStyle::STYLES[$key][0] }}</b>
                                     <span>{{ \App\Support\ShelfStyle::STYLES[$key][1] }}</span>

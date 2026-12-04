@@ -320,7 +320,7 @@ class MessageController extends Controller
         };
 
         foreach ($request->file('photos', []) as $photo) {
-            [$width, $height] = @getimagesize($photo->getRealPath()) ?: [null, null];
+            [$width, $height] = \App\Support\ImageSanitizer::clean($photo) ?? [null, null]; // smaller, no hidden location data
             $store($photo, 'image', ['width' => $width, 'height' => $height]);
         }
         if ($voice = $request->file('voice')) {

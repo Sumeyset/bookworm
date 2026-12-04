@@ -91,11 +91,12 @@ class PostController extends Controller
             $post->save();
 
             foreach (array_values($photos) as $position => $file) {
+                // Re-save on the server: smaller, and without hidden location data.
+                [$width, $height] = \App\Support\ImageSanitizer::clean($file) ?? [null, null];
                 $path = $file->store('post-photos/' . $user->id, 'public');
                 if ($path === false) {
                     throw new RuntimeException('Failed to store an uploaded photo.');
                 }
-                [$width, $height] = @getimagesize($file->getRealPath()) ?: [null, null];
                 $meta = $validated['photo_meta'][$position] ?? [];
 
                 $post->photos()->create([

@@ -33,7 +33,7 @@
             @if ($scene['glass'])
                 {{-- The view outside, behind the glass --}}
                 <div class="photo-shelf__view" style="left: {{ $scene['glass']['left'] }}%; top: {{ $scene['glass']['top'] }}%; width: {{ $scene['glass']['width'] }}%; height: {{ $scene['glass']['height'] }}%;" aria-hidden="true">
-                    <img src="{{ \App\Support\StaticAsset::url("images/shelves/window/{$season}-{$part}.webp") }}" alt="" data-window-view>
+                    <img alt="" data-window-view>
                     <img alt="" data-window-view-next class="is-waiting">
                 </div>
             @endif
