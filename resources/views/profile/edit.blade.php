@@ -15,6 +15,7 @@
             ['privacy-form', __('Privacy & safety'), __('Who sees your reading life, what followers are told, and readers you blocked.'), 'M10 2 4 4.5v4.8c0 4 2.6 6.9 6 8.7 3.4-1.8 6-4.7 6-8.7V4.5L10 2Z'],
             ['update-password-form', __('Password'), __('Use a long, unique password to keep your shelf safe.'), 'M6 9V6a4 4 0 1 1 8 0v3M5 9h10v8H5z'],
             ['export-data', __('Your data'), __('Download everything on your shelves, or bring books in from another app.'), 'M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 14v2h12v-2'],
+            ['two-factor-form', __('Two-step sign-in'), __('A code from your phone as well as your password, so nobody else can get in.'), 'M6 9V6a4 4 0 1 1 8 0v3M5 9h10v8H5zM10 12v2'],
             ['other-devices-form', __('Signed-in devices'), __('Sign out of Bookworm on every other phone and computer.'), 'M3 4h14v9H3zM7 17h6M10 13v4'],
             ['delete-user-form', __('Delete account'), __('Permanently remove your account, shelf, notes and PDFs.'), 'M4 6h12M8 6V4h4v2m-6 0 1 11h6l1-11'],
         ] as [$partial, $heading, $copy, $icon])

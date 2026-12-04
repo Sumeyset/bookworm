@@ -42,6 +42,9 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'known_devices',
     ];
 
     /**
@@ -66,6 +69,10 @@ class User extends Authenticatable implements MustVerifyEmail
             'weekly_email' => 'boolean',
             'muted_notifications' => 'array',
             'muted_words' => 'array',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
+            'known_devices' => 'array',
             'last_digest_at' => 'datetime',
             'hide_activity' => 'boolean',
             'is_admin' => 'boolean',

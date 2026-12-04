@@ -48,6 +48,7 @@ class AdminController extends Controller
             'chartMax' => max(1, $chart->max('signups'), $chart->max('readers')),
             'health' => $this->health(),
             'readerBooks' => \App\Models\Book::where('ol_id', 'like', 'user:%')->with('addedBy:id,name,username')->withCount('shelfItems')->latest()->take(10)->get(),
+            'adminActions' => \Illuminate\Support\Facades\DB::table('admin_actions')->leftJoin('users', 'users.id', '=', 'admin_actions.admin_id')->orderByDesc('admin_actions.id')->limit(12)->get(['admin_actions.*', 'users.username']),
             'recentErrors' => \App\Support\RecentErrors::lastDay(),
             'search' => $search,
             'users' => User::query()
@@ -64,6 +65,7 @@ class AdminController extends Controller
         \App\Models\Report::where('reportable_type', 'book')->where('reportable_id', $book->id)->where('status', 'open')
             ->update(['status' => 'actioned', 'resolved_by' => auth()->id(), 'resolved_at' => now()]);
         $book->delete();
+        \App\Support\AdminLog::record('remove book', $title);
 
         return back()->with('status', '“' . $title . '” was removed from Bookworm.');
     }
@@ -73,10 +75,12 @@ class AdminController extends Controller
         abort_if($user->is_admin || $user->is($request->user()), 422);
         if ($user->suspended_at) {
             \App\Support\Moderation::unsuspend($user);
+            \App\Support\AdminLog::record('unsuspend', '@' . $user->username);
         } else {
             // Never silent: the reader is told why (and how to appeal).
             $reason = trim((string) $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']], ['reason.required' => 'Write the reason — the reader will see it.'])['reason']);
             \App\Support\Moderation::suspend($user, $reason);
+            \App\Support\AdminLog::record('suspend', '@' . $user->username, $reason);
         }
 
         return back()->with('status', $user->suspended_at ? "@{$user->username} is suspended." : "@{$user->username} can sign in again.");

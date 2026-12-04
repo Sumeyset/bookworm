@@ -72,6 +72,17 @@
             </section>
         @endif
 
+        @if ($adminActions->isNotEmpty())
+            <section class="bw-card p-5" aria-labelledby="actions-title">
+                <h2 id="actions-title" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">Admin activity</h2>
+                <ul class="mt-3 space-y-1.5 text-sm text-walnut dark:text-[#d4c2b9]">
+                    @foreach ($adminActions as $a)
+                        <li><span class="text-tan">{{ \Illuminate\Support\Carbon::parse($a->created_at)->diffForHumans() }}</span> · <b>{{ '@' . ($a->username ?? 'deleted') }}</b> {{ $a->action }} {{ $a->target }}@if ($a->details) — <span class="italic">{{ \Illuminate\Support\Str::limit($a->details, 90) }}</span>@endif</li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         @if ($recentErrors)
             <section class="bw-card p-5" aria-labelledby="errors-title">
                 <h2 id="errors-title" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">Recent errors</h2>

@@ -998,3 +998,8 @@ document.addEventListener('click', (event) => {
         body: JSON.stringify({ timezone: zone }),
     }).then((r) => r.ok && (meta.content = zone)).catch(() => {});
 })();
+
+/* ---------------- two-step sign-in: draw the QR code (loaded only on that screen) ---------------- */
+document.querySelectorAll('canvas[data-qr]').forEach((canvas) => {
+    import('qrcode').then(({ default: QRCode }) => QRCode.toCanvas(canvas, canvas.dataset.qr, { width: 180, margin: 1 })).catch(() => {});
+});

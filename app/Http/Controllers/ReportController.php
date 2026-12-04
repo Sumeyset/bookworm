@@ -109,6 +109,8 @@ class ReportController extends Controller
                 : 'No account.',
         };
 
+        \App\Support\AdminLog::record('report: ' . $validated['action'], $report->reportable_type . ' #' . $report->reportable_id, $note);
+
         // Close every open report about the same thing.
         Report::where('reportable_type', $report->reportable_type)->where('reportable_id', $report->reportable_id)->where('status', 'open')
             ->update(['status' => $validated['action'] === 'dismiss' ? 'dismissed' : 'actioned', 'resolved_by' => $admin->id, 'resolved_at' => now()]);

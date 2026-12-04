@@ -76,6 +76,7 @@ class SupportController extends Controller
         if ($request->boolean('unsuspend') && $ticket->user?->suspended_at) {
             Moderation::unsuspend($ticket->user);
         }
+        \App\Support\AdminLog::record('help reply', 'ticket #' . $ticket->id, trim(($request->boolean('unsuspend') ? 'lifted suspension · ' : '') . ($request->boolean('close') ? 'closed' : '')) ?: null);
         if ($request->boolean('close')) {
             $ticket->forceFill(['status' => 'closed'])->save();
         }

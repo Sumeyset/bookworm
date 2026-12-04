@@ -115,6 +115,9 @@ return [
     // New readers must confirm their email before using Bookworm. Turn on once email sending works.
     'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', false),
 
+    // Admins must turn on two-step sign-in before they can open the admin pages (on by default in production).
+    'admin_requires_two_factor' => (bool) env('ADMIN_REQUIRES_TWO_FACTOR', env('APP_ENV') === 'production'),
+
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];

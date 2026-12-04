@@ -37,7 +37,8 @@ class BookshopController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Bookshop::create($this->validated($request));
+        $shop = Bookshop::create($this->validated($request));
+        \App\Support\AdminLog::record('add shop', $shop->name);
 
         return back()->with('status', 'Shop added.');
     }
@@ -45,6 +46,7 @@ class BookshopController extends Controller
     public function update(Request $request, Bookshop $bookshop): RedirectResponse
     {
         $bookshop->update($this->validated($request));
+        \App\Support\AdminLog::record('edit shop', $bookshop->name);
 
         return back()->with('status', '“' . $bookshop->name . '” saved.');
     }
@@ -52,6 +54,7 @@ class BookshopController extends Controller
     public function destroy(Bookshop $bookshop): RedirectResponse
     {
         $bookshop->delete();
+        \App\Support\AdminLog::record('remove shop', $bookshop->name);
 
         return back()->with('status', 'Shop removed.');
     }
