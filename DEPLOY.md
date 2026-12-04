@@ -103,9 +103,11 @@ GROQ_API_KEY=...
 
 Push notifications: run `php artisan webpush:keys` and paste the two keys it prints into `.env`.
 
-Bookworm Pro (optional): set `STRIPE_SECRET`, `STRIPE_PRICE_MONTHLY` (and `STRIPE_PRICE_YEARLY`), then in Stripe
-add a webhook to `https://your-domain.com/stripe/webhook` for the `checkout.session.completed`,
-`customer.subscription.created`, `customer.subscription.updated` and `customer.subscription.deleted` events and put its secret in `STRIPE_WEBHOOK_SECRET`.
+Bookworm Pro (optional): use **Paddle** (works from Azerbaijan and handles VAT) — the step-by-step is in
+`BUSINESS.md` → *Taking payments from Azerbaijan*. In short: set the `PADDLE_*` keys and prices in `.env` and add a
+webhook to `https://your-domain.com/paddle/webhook` for the `subscription.*` events.
+Only if you have a company in a Stripe country: set the `STRIPE_*` keys instead and add a webhook to
+`https://your-domain.com/stripe/webhook` for `checkout.session.completed` and `customer.subscription.*`.
 Until these are set, Pro stays hidden.
 
 Then:
