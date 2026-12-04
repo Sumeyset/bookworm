@@ -208,6 +208,20 @@ class MessageController extends Controller
         return to_route('messages.index', ['tab' => 'requests'])->with('status', 'Request deleted.');
     }
 
+    /** Unsend one of your own messages (text, photos, voice or files) — it's removed for everyone. */
+    public function unsend(Request $request, \App\Models\Message $message): RedirectResponse|JsonResponse
+    {
+        abort_unless($message->user_id === $request->user()->id, 403);
+        $conversation = $message->conversation;
+        $message->attachments->each->delete(); // removes the files too
+        $message->delete();
+        $conversation->forceFill(['last_message_at' => $conversation->messages()->max('created_at') ?? $conversation->created_at])->save();
+
+        return $request->expectsJson()
+            ? response()->json(['unsent' => true])
+            : to_route('messages.show', $conversation)->with('status', 'Message unsent.');
+    }
+
     /** The send (paper plane) button on a post: share it with one or more readers. */
     public function sendPost(Request $request, Post $post): JsonResponse
     {

@@ -87,3 +87,50 @@ test('following someone and reviewing a book they want to read sends notificatio
     $this->actingAs($critic)->post(route('reviews.store', $book), ['rating' => 5, 'body' => 'Wonderful.']);
     expect($reader->notifications()->first()->data['message'])->toContain('Wanted Book');
 });
+
+test('a calmer feed: show only posts about books or quotes, and mute words', function () {
+    $me = \App\Models\User::factory()->create();
+    $friend = \App\Models\User::factory()->create();
+    $me->following()->attach($friend->id);
+    $book = \App\Models\Book::create(['ol_id' => 'OL-FEED', 'title' => 'Feed Book']);
+    \App\Models\Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'My lunch today']);
+    \App\Models\Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'Loving this chapter', 'book_id' => $book->id]);
+    \App\Models\Post::create(['user_id' => $friend->id, 'type' => 'quote', 'quote_text' => 'The ending twist was wild', 'book_id' => $book->id]);
+
+    $this->actingAs($me)->get(route('feed.index'))->assertSee('My lunch today')->assertSee('Loving this chapter');
+    $this->actingAs($me)->get(route('feed.index', ['kind' => 'books']))->assertDontSee('My lunch today')->assertSee('Loving this chapter');
+    $this->actingAs($me)->get(route('feed.index', ['kind' => 'quotes']))->assertDontSee('Loving this chapter')->assertSee('The ending twist was wild');
+
+    $this->actingAs($me)->patch(route('settings.privacy'), ['muted_words' => 'Ending, lunch'])->assertSessionHasNoErrors();
+    expect($me->fresh()->muted_words)->toBe(['ending', 'lunch']);
+    $this->actingAs($me->fresh())->get(route('feed.index'))->assertDontSee('My lunch today')->assertDontSee('The ending twist was wild')->assertSee('Loving this chapter')->assertSee('2 muted words');
+});
+
+test('follower lists page through everyone, and respect private accounts', function () {
+    $star = \App\Models\User::factory()->create();
+    $fans = \App\Models\User::factory()->count(35)->create();
+    $star->followers()->attach($fans->pluck('id'));
+    $viewer = $fans->first();
+
+    $this->actingAs($viewer)->get(route('users.followers', $star->username))->assertOk()->assertSee('Followers')->assertSee('?page=2', false);
+    $this->actingAs($viewer)->get(route('users.followers', ['user' => $star->username, 'page' => 2]))->assertOk();
+
+    $private = \App\Models\User::factory()->create(['is_private' => true]);
+    $this->actingAs($viewer)->get(route('users.following', $private->username))->assertForbidden();
+});
+
+test('you can unsend your own messages (voice and files too), but not other people’s', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $a = \App\Models\User::factory()->create();
+    $b = \App\Models\User::factory()->create();
+    $conversation = \App\Models\Conversation::between($a, $b);
+    $mine = $conversation->messages()->create(['user_id' => $a->id, 'body' => null]);
+    \Illuminate\Support\Facades\Storage::disk('local')->put('message-attachments/' . $a->id . '/v.webm', 'voice');
+    $mine->attachments()->create(['type' => 'audio', 'path' => 'message-attachments/' . $a->id . '/v.webm', 'original_name' => 'v.webm', 'mime' => 'audio/webm', 'size' => 5, 'duration' => 3]);
+    $theirs = $conversation->messages()->create(['user_id' => $b->id, 'body' => 'hi']);
+
+    $this->actingAs($a)->delete(route('messages.unsend', $theirs))->assertForbidden();
+    $this->actingAs($a)->delete(route('messages.unsend', $mine))->assertRedirect(route('messages.show', $conversation));
+    expect(\App\Models\Message::find($mine->id))->toBeNull();
+    \Illuminate\Support\Facades\Storage::disk('local')->assertMissing('message-attachments/' . $a->id . '/v.webm');
+});

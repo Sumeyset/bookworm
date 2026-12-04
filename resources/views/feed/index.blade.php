@@ -37,10 +37,20 @@
             {{-- Scope tabs --}}
             <nav class="flex items-center gap-2" aria-label="Feed filter">
                 @foreach (['following' => 'Following', 'everyone' => 'Everyone'] as $key => $label)
-                    <a href="{{ route('feed.index', $key === 'everyone' ? ['scope' => 'everyone'] : []) }}" @if ($scope === $key) aria-current="page" @endif
+                    <a href="{{ route('feed.index', array_filter(['scope' => $key === 'everyone' ? 'everyone' : null, 'kind' => $kind !== 'all' ? $kind : null])) }}" @if ($scope === $key) aria-current="page" @endif
                        class="{{ $scope === $key ? 'border-burgundy bg-burgundy text-[#FFF8EF] dark:border-burgundy-dark dark:bg-burgundy-dark' : 'border-warmborder text-walnut hover:border-burgundy/40 dark:border-[#4B3035] dark:text-[#e3d3ca]' }} focus-ring rounded-full border px-4 py-2 text-sm font-semibold transition">{{ $label }}</a>
                 @endforeach
+                <span class="mx-1 h-6 w-px bg-warmborder dark:bg-[#4B3035]" aria-hidden="true"></span>
+                <label for="feed-kind" class="sr-only">Show</label>
+                <select id="feed-kind" class="bw-input min-h-0 w-auto py-2 text-sm" onchange="location.href = this.value">
+                    @foreach (['all' => 'Everything', 'books' => '📚 About books', 'quotes' => '❝ Quotes'] as $key => $label)
+                        <option value="{{ route('feed.index', array_filter(['scope' => $scope === 'everyone' ? 'everyone' : null, 'kind' => $key !== 'all' ? $key : null])) }}" @selected($kind === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </nav>
+            @if ($mutedCount)
+                <p class="-mt-3 text-xs text-tan">🔇 Hiding posts with your {{ $mutedCount }} muted {{ Str::plural('word', $mutedCount) }} · <a href="{{ route('profile.edit') }}#muted_words" class="underline">Edit</a></p>
+            @endif
 
             @forelse ($items as $item)
                 @include('feed.partials.card', ['item' => $item])
@@ -52,7 +62,7 @@
 
             @if ($nextBefore)
                 <div class="text-center">
-                    <a href="{{ route('feed.index', array_filter(['scope' => $scope === 'everyone' ? 'everyone' : null, 'before' => $nextBefore])) }}" class="btn-ghost">Load older posts</a>
+                    <a href="{{ route('feed.index', array_filter(['scope' => $scope === 'everyone' ? 'everyone' : null, 'kind' => $kind !== 'all' ? $kind : null, 'before' => $nextBefore])) }}" class="btn-ghost">Load older posts</a>
                 </div>
             @endif
         </div>

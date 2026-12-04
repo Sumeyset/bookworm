@@ -53,9 +53,9 @@
                     @endif
                 </div>
                 <dl class="grid grid-cols-3 gap-2 text-center">
-                    @foreach (['Posts' => $profile->posts_count, 'Followers' => $profile->followers_count, 'Following' => $profile->following_count] as $label => $value)
-                        <div class="rounded-2xl bg-parchment/70 px-4 py-2.5 dark:bg-white/5">
-                            <dd class="font-display text-3xl text-ink dark:text-[#f4e9e2] font-bold">{{ $value }}</dd>
+                    @foreach (['Posts' => [$profile->posts_count, null], 'Followers' => [$profile->followers_count, route('users.followers', $profile->username)], 'Following' => [$profile->following_count, route('users.following', $profile->username)]] as $label => [$value, $link])
+                        <div class="relative rounded-2xl bg-parchment/70 px-4 py-2.5 dark:bg-white/5 {{ $link ? 'transition hover:bg-parchment dark:hover:bg-white/10' : '' }}">
+                            <dd class="font-display text-3xl text-ink dark:text-[#f4e9e2] font-bold">@if ($link)<a href="{{ $link }}" class="after:absolute after:inset-0 after:rounded-2xl">{{ $value }}</a>@else{{ $value }}@endif</dd>
                             <dt class="font-hand text-lg leading-none text-tan">{{ $label }}</dt>
                         </div>
                     @endforeach

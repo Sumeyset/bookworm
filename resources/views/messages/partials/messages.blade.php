@@ -67,6 +67,12 @@
             @if (filled($message->body))
                 <p class="dm-bubble" title="{{ $message->created_at->format('j M Y, H:i') }}">{{ $message->body }}</p>
             @endif
+            @if ($mine)
+                <form method="POST" action="{{ route('messages.unsend', $message) }}" class="dm-unsend" onsubmit="return confirm('Unsend this message? It’s removed for everyone.')">
+                    @csrf @method('DELETE')
+                    <button type="submit">Unsend</button>
+                </form>
+            @endif
         </div>
     </div>
 @endforeach

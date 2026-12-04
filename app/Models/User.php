@@ -65,6 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'pro_cancels_at' => 'datetime',
             'weekly_email' => 'boolean',
             'muted_notifications' => 'array',
+            'muted_words' => 'array',
             'last_digest_at' => 'datetime',
             'hide_activity' => 'boolean',
             'is_admin' => 'boolean',

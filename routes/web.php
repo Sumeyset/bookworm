@@ -139,6 +139,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/messages/{conversation}/poll', [MessageController::class, 'poll'])->whereNumber('conversation')->middleware('throttle:120,1')->name('messages.poll');
     Route::post('/messages/{conversation}/accept', [MessageController::class, 'accept'])->whereNumber('conversation')->name('messages.accept');
     Route::delete('/messages/{conversation}', [MessageController::class, 'destroy'])->whereNumber('conversation')->name('messages.destroy');
+    Route::delete('/messages/sent/{message}', [MessageController::class, 'unsend'])->whereNumber('message')->middleware('throttle:60,1')->name('messages.unsend');
     Route::post('/posts/{post}/send', [MessageController::class, 'sendPost'])->middleware('throttle:30,1')->name('posts.send');
 
     // Posts, likes and replies
@@ -222,6 +223,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/buddy-reads/{buddyRead}/invite', [BuddyReadController::class, 'invite'])->middleware('throttle:posting')->name('buddy.invite');
     Route::post('/buddy-reads/{buddyRead}/comments', [BuddyReadController::class, 'comment'])->middleware('throttle:posting')->name('buddy.comment');
     Route::get('/users/{user:username}',[UserController::class,'show'])->name('users.show');
+    Route::get('/users/{user:username}/followers', [UserController::class, 'connections'])->defaults('list', 'followers')->name('users.followers');
+    Route::get('/users/{user:username}/following', [UserController::class, 'connections'])->defaults('list', 'following')->name('users.following');
     Route::post('/users/{user:username}/follow', [FollowController::class, 'store'])->name('users.follow');
     Route::delete('/users/{user:username}/follow', [FollowController::class, 'destroy'])->name('users.unfollow');
 });

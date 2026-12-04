@@ -19,6 +19,11 @@
             <span class="block text-sm text-walnut dark:text-[#d4c2b9]">Followers won’t be told when you start, finish, rate or review a book.</span>
         </span>
     </label>
+    <div>
+        <label for="muted_words" class="block font-semibold text-ink dark:text-[#F4E9E2]">🔇 Muted words</label>
+        <span class="block text-sm text-walnut dark:text-[#d4c2b9]">Posts containing these words or topics won’t show in your feed — handy for spoilers, politics or anything you’d rather skip. Separate them with commas.</span>
+        <textarea id="muted_words" name="muted_words" rows="2" maxlength="1000" class="bw-input mt-2 w-full text-sm" placeholder="e.g. ending spoilers, politics">{{ implode(', ', $user->muted_words ?? []) }}</textarea>
+    </div>
     <div class="flex items-center gap-4">
         <button class="btn-primary">Save privacy</button>
         @if (session('status') === 'privacy-updated')<p class="text-sm text-tan">Saved.</p>@endif

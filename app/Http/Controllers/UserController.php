@@ -59,6 +59,22 @@ class UserController extends Controller
         ]));
     }
 
+    /** Followers / following, 30 at a time (so long lists always load). */
+    public function connections(Request $request, User $user, string $list): View
+    {
+        $viewer = $request->user();
+        abort_if($viewer->isBlockedWith($user) || ($user->suspended_at && ! $viewer->is_admin), 404);
+        abort_unless($user->visibleTo($viewer), 403);
+
+        $people = ($list === 'followers' ? $user->followers() : $user->following())
+            ->whereNull('suspended_at')
+            ->whereNotIn('users.id', $viewer->blockedWithIds())
+            ->orderBy('name')
+            ->paginate(30);
+
+        return view('users.connections', ['profile' => $user, 'list' => $list, 'people' => $people, 'myFollowing' => $viewer->following()->pluck('users.id')]);
+    }
+
     public function show(Request $request, User $user): View
     {
         $viewer = $request->user();

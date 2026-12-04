@@ -19,6 +19,9 @@ class FeedController extends Controller
     {
         $user = $request->user();
         $scope = $request->query('scope') === 'everyone' ? 'everyone' : 'following';
+        // Calm the feed down: only posts about books, or only quotes.
+        $kind = in_array($request->query('kind'), ['books', 'quotes'], true) ? $request->query('kind') : 'all';
+        $muted = $user->muted_words ?? [];
         $before = $request->filled('before') ? Carbon::parse((string) $request->query('before')) : null;
 
         $authorIds = $scope === 'following'
@@ -33,6 +36,15 @@ class FeedController extends Controller
             ->whereNotIn('user_id', $user->blockedWithIds())
             ->whereHas('user', fn ($authors) => $authors->whereNull('suspended_at')->where(fn ($a) => $a->where('is_private', false)->orWhereIn('users.id', $followingIds)))
             ->when($before, fn ($q) => $q->where('created_at', '<', $before))
+            ->when($kind === 'books', fn ($q) => $q->where(fn ($q) => $q->whereNotNull('book_id')->orWhere('type', 'quote')))
+            ->when($kind === 'quotes', fn ($q) => $q->where('type', 'quote'))
+            ->when($muted, fn ($q) => $q->where(function ($q) use ($muted) {
+                foreach ($muted as $word) {
+                    $like = '%' . $word . '%';
+                    $q->where(fn ($q) => $q->whereNull('body')->orWhereRaw('LOWER(body) NOT LIKE ?', [$like]))
+                        ->where(fn ($q) => $q->whereNull('quote_text')->orWhereRaw('LOWER(quote_text) NOT LIKE ?', [$like]));
+                }
+            }))
             ->latest()
             ->latest('id')
             ->take(self::PAGE + 1)
@@ -46,6 +58,8 @@ class FeedController extends Controller
         return view('feed.index', [
             'items' => $items,
             'scope' => $scope,
+            'kind' => $kind,
+            'mutedCount' => count($muted),
             'nextBefore' => $nextBefore,
             'following' => $user->following()->withCount('reviews')->orderBy('name')->take(8)->get(),
             'shelfBooks' => $user->shelfItems()->with('book:id,title,author_name')->latest('updated_at')->get()->pluck('book')->filter()->unique('id')->values(),

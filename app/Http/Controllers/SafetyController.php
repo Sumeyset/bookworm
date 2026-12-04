@@ -64,8 +64,13 @@ class SafetyController extends Controller
     public function privacy(Request $request): RedirectResponse
     {
         $me = $request->user();
+        $request->validate(['muted_words' => ['nullable', 'string', 'max:1000']]);
         $wasPrivate = $me->is_private;
+        // Words and topics to hide from the feed (comma or line separated, up to 30).
+        $muted = collect(preg_split('/[,\n]+/', (string) $request->input('muted_words')))
+            ->map(fn ($w) => mb_strtolower(trim($w)))->filter(fn ($w) => mb_strlen($w) >= 2)->unique()->take(30)->values()->all();
         $me->forceFill([
+            'muted_words' => $muted ?: null,
             'is_private' => $request->boolean('is_private'),
             'hide_activity' => $request->boolean('hide_activity'),
             // A private account doesn't keep a public link.
