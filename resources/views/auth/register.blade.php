@@ -1,8 +1,8 @@
 <x-guest-layout>
     <div class="mb-6">
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-tan dark:text-[#c7a491]">Your story starts here</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-tan dark:text-[#c7a491]">{{ __('Your story starts here') }}</p>
         <h1 class="font-display mt-2 text-3xl text-ink dark:text-[#F4E9E2] font-bold">{{ __('Create your account') }}</h1>
-        <p class="mt-2 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">Join readers sharing the books they love.</p>
+        <p class="mt-2 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">{{ __('Join readers sharing the books they love.') }}</p>
     </div>
 
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
@@ -17,7 +17,7 @@
         <div>
             <x-input-label for="username" :value="__('Username')" />
             <x-text-input id="username" class="mt-2 block w-full px-4 py-3" type="text" name="username" :value="old('username')" required autocomplete="username" aria-describedby="username-hint" autocapitalize="none" spellcheck="false" />
-            <p id="username-hint" class="mt-1.5 text-xs text-tan dark:text-[#c7a491]">Your profile link: {{ preg_replace('~^https?://~', '', url('/users')) }}/<b>username</b> — letters, numbers, - and _.</p>
+            <p id="username-hint" class="mt-1.5 text-xs text-tan dark:text-[#c7a491]">Your profile link: {{ preg_replace('~^https?://~', '', url('/users')) }}/<b>{{ __('username') }}</b> {{ __('— letters, numbers, - and _.') }}</p>
             <x-input-error :messages="$errors->get('username')" class="mt-2" />
         </div>
 
@@ -30,7 +30,7 @@
         <div>
             <x-input-label for="password" :value="__('Password')" />
             <x-text-input id="password" class="mt-2 block w-full px-4 py-3" type="password" name="password" required autocomplete="new-password" minlength="8" aria-describedby="password-hint" />
-            <p id="password-hint" class="mt-1.5 text-xs text-tan dark:text-[#c7a491]">At least 8 characters, with letters and numbers.</p>
+            <p id="password-hint" class="mt-1.5 text-xs text-tan dark:text-[#c7a491]">{{ __('At least 8 characters, with letters and numbers.') }}</p>
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
@@ -46,12 +46,12 @@
         </button>
 
         <p class="text-center text-xs leading-5 text-tan dark:text-[#c7a491]">
-            By creating an account you agree to the <a href="{{ route('terms') }}" class="underline underline-offset-2">Terms</a> and <a href="{{ route('privacy') }}" class="underline underline-offset-2">Privacy policy</a>.
+            {{ __('By creating an account you agree to the') }} <a href="{{ route('terms') }}" class="underline underline-offset-2">{{ __('Terms') }}</a> {{ __('and') }} <a href="{{ route('privacy') }}" class="underline underline-offset-2">{{ __('Privacy policy') }}</a>.
         </p>
 
         <p class="pt-1 text-center text-sm text-walnut dark:text-[#d4c2b9]">
-            Already have an account?
-            <a href="{{ route('login') }}" class="font-semibold text-burgundy underline decoration-gold underline-offset-4 transition hover:text-burgundy-hover dark:text-burgundy-dark">Log in</a>
+            {{ __('Already have an account?') }}
+            <a href="{{ route('login') }}" class="font-semibold text-burgundy underline decoration-gold underline-offset-4 transition hover:text-burgundy-hover dark:text-burgundy-dark">{{ __('Log in') }}</a>
         </p>
     </form>
 </x-guest-layout>

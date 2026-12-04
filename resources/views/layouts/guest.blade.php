@@ -44,6 +44,7 @@
                 <section class="flex items-center px-6 py-9 sm:px-10 sm:py-12 lg:px-14">
                     <div class="mx-auto w-full max-w-md">
                         {{ $slot }}
+                        <x-language-switcher class="mt-8 flex justify-center text-tan dark:text-[#c7a491]" />
                     </div>
                 </section>
             </section>

@@ -28,7 +28,7 @@ class AdminController extends Controller
             ->get(['read_on', 'user_id'])->groupBy(fn ($s) => Carbon::parse($s->read_on)->toDateString())->map(fn ($g) => $g->pluck('user_id')->unique()->count());
 
         $chart = $days->map(fn (Carbon $day) => [
-            'label' => $day->format('D j'),
+            'label' => $day->translatedFormat('D j'),
             'signups' => (int) ($signups[$day->toDateString()] ?? 0),
             'readers' => (int) ($readers[$day->toDateString()] ?? 0),
         ]);

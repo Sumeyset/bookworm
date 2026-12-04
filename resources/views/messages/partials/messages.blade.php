@@ -65,7 +65,7 @@
                 </a>
             @endforeach
             @if (filled($message->body))
-                <p class="dm-bubble" title="{{ $message->created_at->format('j M Y, H:i') }}">{{ $message->body }}</p>
+                <p class="dm-bubble" title="{{ $message->created_at->translatedFormat('j M Y, H:i') }}">{{ $message->body }}</p>
             @endif
             @if ($mine)
                 <form method="POST" action="{{ route('messages.unsend', $message) }}" class="dm-unsend" onsubmit="return confirm('Unsend this message? It’s removed for everyone.')">

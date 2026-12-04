@@ -39,6 +39,7 @@ Route::get('/', WelcomeController::class)->name('home');
 Route::view('/offline', 'offline')->name('offline');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
+Route::post('/locale', \App\Http\Controllers\LocaleController::class)->middleware('throttle:30,1')->name('locale.switch');
 Route::get('/help', [\App\Http\Controllers\SupportController::class, 'show'])->name('help.show');
 Route::post('/help', [\App\Http\Controllers\SupportController::class, 'store'])->middleware('throttle:5,10')->name('help.store');
 Route::match(['get', 'post'], '/email/unsubscribe/{user}', function (\App\Models\User $user) {

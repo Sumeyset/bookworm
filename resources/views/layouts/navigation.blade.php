@@ -24,22 +24,22 @@
 
         <div class="relative flex items-center justify-between gap-3 px-3 transition-all duration-500 sm:px-4"
              :class="scrolled ? 'py-1.5' : 'py-2.5'">
-            <a href="{{ route('home') }}" aria-label="Bookworm home" class="focus-ring group/logo shrink-0 rounded-2xl">
+            <a href="{{ route('home') }}" aria-label="{{ __('Bookworm home') }}" class="focus-ring group/logo shrink-0 rounded-2xl">
                 <x-logo variant="full" tone="light" class="bw-header__logo" />
             </a>
 
             @auth
                 @php
                     $navigationItems = [
-                        ['label' => 'Books', 'url' => route('books.index'), 'active' => request()->routeIs('books.*'), 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v17H7.75A2.75 2.75 0 0 0 5 21.75v-17Z"/><path stroke-linecap="round" d="M5 18.5A2.5 2.5 0 0 1 7.5 16H20"/>'],
-                        ['label' => 'My shelf', 'url' => route('users.show', Auth::user()->username), 'active' => request()->routeIs('users.show') && Auth::user()->username === request()->route('user')?->username, 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-7m0 0c-3.9 0-7-2.7-7-6.2C5 4.6 8.1 2 12 2s7 2.6 7 5.8c0 3.5-3.1 6.2-7 6.2Zm0 0-3-3m3 3 3-3"/>'],
-                        ['label' => 'Feed', 'url' => route('feed.index'), 'active' => request()->routeIs('feed.*'), 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M5 5.5h14M5 12h10M5 18.5h7"/><circle cx="18" cy="17" r="3"/>'],
-                        ['label' => 'Readers', 'url' => route('users.index'), 'active' => request()->routeIs('users.index'), 'icon' => '<circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19a5.5 5.5 0 0 1 11 0m2-8.5a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 4.5"/>'],
+                        ['label' => __('Books'), 'url' => route('books.index'), 'active' => request()->routeIs('books.*'), 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v17H7.75A2.75 2.75 0 0 0 5 21.75v-17Z"/><path stroke-linecap="round" d="M5 18.5A2.5 2.5 0 0 1 7.5 16H20"/>'],
+                        ['label' => __('My shelf'), 'url' => route('users.show', Auth::user()->username), 'active' => request()->routeIs('users.show') && Auth::user()->username === request()->route('user')?->username, 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-7m0 0c-3.9 0-7-2.7-7-6.2C5 4.6 8.1 2 12 2s7 2.6 7 5.8c0 3.5-3.1 6.2-7 6.2Zm0 0-3-3m3 3 3-3"/>'],
+                        ['label' => __('Feed'), 'url' => route('feed.index'), 'active' => request()->routeIs('feed.*'), 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M5 5.5h14M5 12h10M5 18.5h7"/><circle cx="18" cy="17" r="3"/>'],
+                        ['label' => __('Readers'), 'url' => route('users.index'), 'active' => request()->routeIs('users.index'), 'icon' => '<circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19a5.5 5.5 0 0 1 11 0m2-8.5a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 4.5"/>'],
                     ];
                 @endphp
 
                 {{-- Nav with a highlight that glides to the hovered link --}}
-                <nav class="relative hidden items-center rounded-full bg-black/20 p-1 ring-1 ring-inset ring-white/10 md:flex" aria-label="Main navigation"
+                <nav class="relative hidden items-center rounded-full bg-black/20 p-1 ring-1 ring-inset ring-white/10 md:flex" aria-label="{{ __('Main navigation') }}"
                      x-data="{ x: 0, w: 0, ready: false, move(el) { if (!el) return; this.x = el.offsetLeft; this.w = el.offsetWidth; this.ready = true; }, home() { this.move($el.querySelector('[aria-current=page]')); if (!$el.querySelector('[aria-current=page]')) this.w = 0; } }"
                      x-init="$nextTick(() => home())" @mouseleave="home()" @resize.window.debounce.100ms="home()">
                     <span class="bw-nav__pill" :class="ready ? 'opacity-100' : 'opacity-0'" :style="`transform: translateX(${x}px); width: ${w}px`" aria-hidden="true"></span>
@@ -56,10 +56,10 @@
 
                 <div class="flex shrink-0 items-center gap-1.5">
                     {{-- Search palette trigger --}}
-                    <button type="button" data-open-palette class="focus-ring group/search inline-flex h-10 items-center gap-2 rounded-full bg-white/10 pl-3 pr-3 text-sm text-[#FFF8EF]/80 ring-1 ring-inset ring-white/15 transition hover:bg-white/15 hover:text-[#FFF8EF] xl:w-48 xl:pr-2" aria-label="Search and jump (Ctrl K)">
+                    <button type="button" data-open-palette class="focus-ring group/search inline-flex h-10 items-center gap-2 rounded-full bg-white/10 pl-3 pr-3 text-sm text-[#FFF8EF]/80 ring-1 ring-inset ring-white/15 transition hover:bg-white/15 hover:text-[#FFF8EF] xl:w-48 xl:pr-2" aria-label="{{ __('Search and jump (Ctrl K)') }}">
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 3a5.5 5.5 0 1 0 3.46 9.78l3.63 3.63a.75.75 0 1 0 1.06-1.06l-3.63-3.63A5.5 5.5 0 0 0 8.5 3ZM4.5 8.5a4 4 0 1 1 8 0 4 4 0 0 1-8 0Z" clip-rule="evenodd"/></svg>
-                        <span class="hidden flex-1 text-left xl:inline">Search…</span>
-                        <kbd class="hidden rounded-md bg-black/25 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#F1D9C4] xl:inline" data-kbd-hint>Ctrl K</kbd>
+                        <span class="hidden flex-1 text-left xl:inline">{{ __('Search…') }}</span>
+                        <kbd class="hidden rounded-md bg-black/25 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#F1D9C4] xl:inline" data-kbd-hint>{{ __('Ctrl K') }}</kbd>
                     </button>
 
                     {{-- Now reading --}}
@@ -85,11 +85,11 @@
 
                     <a href="{{ route('books.index') }}" class="focus-ring hidden h-10 items-center gap-1.5 rounded-full bg-[#FFF8EF] px-4 text-sm font-semibold text-burgundy-deep shadow-[0_8px_20px_-10px_rgba(0,0,0,0.6)] transition hover:-translate-y-0.5 hover:bg-white lg:inline-flex">
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 4a1 1 0 0 1 1 1v4h4a1 1 0 1 1 0 2h-4v4a1 1 0 1 1-2 0v-4H5a1 1 0 1 1 0-2h4V5a1 1 0 0 1 1-1Z"/></svg>
-                        Add a book
+                        {{ __('Add a book') }}
                     </a>
 
                     {{-- Messages --}}
-                    <a href="{{ route('messages.index') }}" class="focus-ring relative flex h-10 w-10 items-center justify-center rounded-full text-[#fff8ef] transition hover:bg-white/10" aria-label="Messages{{ $unreadMessages ? ' (' . $unreadMessages . ' unread)' : '' }}" title="Messages">
+                    <a href="{{ route('messages.index') }}" class="focus-ring relative flex h-10 w-10 items-center justify-center rounded-full text-[#fff8ef] transition hover:bg-white/10" aria-label="Messages{{ $unreadMessages ? ' (' . $unreadMessages . ' unread)' : '' }}" title="{{ __('Messages') }}">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3.5 10.6 13.4M21.5 3.5 14.6 21l-4-7.6-7.6-4 18.5-5.9Z"/></svg>
                         <span data-dm-badge @if (! $unreadMessages) hidden @endif class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F2C38B] px-1 text-[10px] font-bold text-burgundy-deep ring-2 ring-burgundy-deep">{{ $unreadMessages > 9 ? '9+' : $unreadMessages }}</span>
                     </a>
@@ -104,17 +104,17 @@
                         </summary>
                         <div class="absolute right-0 z-[100] mt-3 w-[22rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl border border-warmborder bg-paper p-2 text-ink shadow-[0_24px_60px_-20px_rgba(26,15,18,0.55)] dark:border-[#4B3035] dark:bg-raised dark:text-[#F4E9E2]">
                             <div class="flex items-center justify-between px-3 py-2">
-                                <p class="font-display text-2xl font-bold">Notifications</p>
+                                <p class="font-display text-2xl font-bold">{{ __('Notifications') }}</p>
                                 @if ($unreadCount)
-                                    <form method="POST" action="{{ route('notifications.readAll') }}">@csrf<button class="text-xs font-semibold text-burgundy underline dark:text-[#E9A2AE]">Mark all read</button></form>
+                                    <form method="POST" action="{{ route('notifications.readAll') }}">@csrf<button class="text-xs font-semibold text-burgundy underline dark:text-[#E9A2AE]">{{ __('Mark all read') }}</button></form>
                                 @endif
                             </div>
                             @forelse ($recentNotifications as $notification)
                                 @include('notifications.partials.item')
                             @empty
-                                <p class="px-3 py-6 text-center text-sm text-tan">Nothing new yet.</p>
+                                <p class="px-3 py-6 text-center text-sm text-tan">{{ __('Nothing new yet.') }}</p>
                             @endforelse
-                            <a href="{{ route('notifications.index') }}" class="mt-1 block rounded-xl px-3 py-2 text-center text-sm font-semibold text-burgundy hover:bg-parchment dark:text-[#E9A2AE] dark:hover:bg-white/5">See all</a>
+                            <a href="{{ route('notifications.index') }}" class="mt-1 block rounded-xl px-3 py-2 text-center text-sm font-semibold text-burgundy hover:bg-parchment dark:text-[#E9A2AE] dark:hover:bg-white/5">{{ __('See all') }}</a>
                         </div>
                     </details>
 
@@ -122,7 +122,7 @@
                     <span class="hidden sm:inline-flex">@include('layouts.partials.theme-toggle')</span>
 
                     <details class="group relative">
-                        <summary aria-label="Your account menu" class="focus-ring flex cursor-pointer list-none items-center gap-1.5 rounded-full p-0.5 pr-1.5 text-sm font-medium text-[#fff8ef] transition hover:bg-white/10 [&::-webkit-details-marker]:hidden">
+                        <summary aria-label="{{ __('Your account menu') }}" class="focus-ring flex cursor-pointer list-none items-center gap-1.5 rounded-full p-0.5 pr-1.5 text-sm font-medium text-[#fff8ef] transition hover:bg-white/10 [&::-webkit-details-marker]:hidden">
                             <x-avatar :src="Auth::user()->profile_photo_url" :name="Auth::user()->name" size="sm" tone="light" />
                             <svg class="hidden h-4 w-4 text-gold transition group-open:rotate-180 sm:block" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/></svg>
                         </summary>
@@ -138,32 +138,32 @@
                                 </div>
                             </div>
                             @foreach ([
-                                ['My shelf', route('users.show', Auth::user()->username)],
+                                [__('My shelf'), route('users.show', Auth::user()->username)],
                                 [now()->year . ' in books', route('year.show', Auth::user()->username)],
                                 ['🌰 ' . number_format(Auth::user()->acorns) . ' acorns · Tree shop', route('shop.index')],
-                                ['🎯 Reading challenges', route('challenges.index')],
-                                ['📊 Reading insights', route('insights.show')],
-                                [Auth::user()->isPro() ? '✦ Your Pro' : '✦ Bookworm Pro', route('pro.show')],
-                                ['📚 Book clubs', route('clubs.index')],
-                                ['🕯️ Reading rooms', route('rooms.index')],
-                                ['Buddy reads', route('buddy.index')],
-                                ['Quote wall', route('quotes.index')],
-                                ['Import books', route('import.show')],
-                                ['Reading preferences', route('onboarding.show')],
-                                ['Profile settings', route('profile.edit')],
+                                [__('🎯 Reading challenges'), route('challenges.index')],
+                                [__('📊 Reading insights'), route('insights.show')],
+                                [Auth::user()->isPro() ? __('✦ Your Pro') : __('✦ Bookworm Pro'), route('pro.show')],
+                                [__('📚 Book clubs'), route('clubs.index')],
+                                [__('🕯️ Reading rooms'), route('rooms.index')],
+                                [__('Buddy reads'), route('buddy.index')],
+                                [__('Quote wall'), route('quotes.index')],
+                                [__('Import books'), route('import.show')],
+                                [__('Reading preferences'), route('onboarding.show')],
+                                [__('Profile settings'), route('profile.edit')],
                                 ...(Auth::user()->is_private ? [['🔒 Follow requests', route('follow-requests.index')]] : []),
-                                ['💬 Help & feedback', route('help.show')],
+                                [__('💬 Help & feedback'), route('help.show')],
                                 ...(Auth::user()->is_admin ? [['🛡️ Admin dashboard', route('admin.index')], ['🛡️ Reports (admin)', route('admin.reports')]] : []),
                             ] as [$label, $url])
                                 <a href="{{ $url }}" class="focus-ring group/item mt-1 flex items-center justify-between rounded-xl px-3 py-2.5 text-sm text-walnut transition hover:bg-parchment hover:text-burgundy dark:text-[#e3d3ca] dark:hover:bg-[#382329] dark:hover:text-[#F4E9E2]">{{ $label }} <span aria-hidden="true" class="text-tan transition group-hover/item:translate-x-0.5">&rarr;</span></a>
                             @endforeach
                             <button type="button" data-theme-toggle class="focus-ring mt-1 flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-walnut transition hover:bg-parchment hover:text-burgundy dark:text-[#e3d3ca] dark:hover:bg-[#382329] dark:hover:text-[#F4E9E2] sm:hidden">
-                                <span class="dark:hidden">Dark mode</span><span class="hidden dark:inline">Light mode</span>
+                                <span class="dark:hidden">{{ __('Dark mode') }}</span><span class="hidden dark:inline">{{ __('Light mode') }}</span>
                                 <span aria-hidden="true">🌙</span>
                             </button>
                             <form method="POST" action="{{ route('logout') }}" class="mt-1 border-t border-warmborder pt-1 dark:border-[#4B3035]">
                                 @csrf
-                                <button type="submit" class="focus-ring block w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-burgundy transition hover:bg-rosetint dark:text-[#e7a8b2] dark:hover:bg-[#382329]">Log out</button>
+                                <button type="submit" class="focus-ring block w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-burgundy transition hover:bg-rosetint dark:text-[#e7a8b2] dark:hover:bg-[#382329]">{{ __('Log out') }}</button>
                             </form>
                         </div>
                     </details>
@@ -171,8 +171,8 @@
             @else
                 <div class="flex items-center gap-1.5">
                     @include('layouts.partials.theme-toggle')
-                    <a href="{{ route('login') }}" class="focus-ring hidden rounded-full px-4 py-2 text-sm font-semibold text-[#fff8ef] transition hover:bg-white/10 sm:inline-flex">Log in</a>
-                    <a href="{{ route('register') }}" class="focus-ring rounded-full bg-[#fff8ef] px-4 py-2 text-sm font-semibold text-burgundy-deep shadow-sm transition hover:-translate-y-0.5 hover:bg-white">Join Bookworm</a>
+                    <a href="{{ route('login') }}" class="focus-ring hidden rounded-full px-4 py-2 text-sm font-semibold text-[#fff8ef] transition hover:bg-white/10 sm:inline-flex">{{ __('Log in') }}</a>
+                    <a href="{{ route('register') }}" class="focus-ring rounded-full bg-[#fff8ef] px-4 py-2 text-sm font-semibold text-burgundy-deep shadow-sm transition hover:-translate-y-0.5 hover:bg-white">{{ __('Join Bookworm') }}</a>
                 </div>
             @endauth
         </div>
@@ -184,12 +184,12 @@
 
 @auth
     {{-- Search palette --}}
-    <dialog id="command-palette" class="bw-palette" aria-label="Search and jump">
+    <dialog id="command-palette" class="bw-palette" aria-label="{{ __('Search and jump') }}">
         <form method="GET" action="{{ route('books.index') }}" class="bw-palette__search" data-palette-form>
             <x-barnaby-avatar class="bw-palette__worm" />
-            <label for="palette-input" class="sr-only">Search readers and books, or jump to a page</label>
-            <input id="palette-input" name="q" type="search" autocomplete="off" placeholder="Find a book, a reader or a page…" class="bw-palette__input" data-palette-input>
-            <kbd class="bw-palette__key">Esc</kbd>
+            <label for="palette-input" class="sr-only">{{ __('Search readers and books, or jump to a page') }}</label>
+            <input id="palette-input" name="q" type="search" autocomplete="off" placeholder="{{ __('Find a book, a reader or a page…') }}" class="bw-palette__input" data-palette-input>
+            <kbd class="bw-palette__key">{{ __('Esc') }}</kbd>
         </form>
         @php
             $paletteGroups = [
@@ -222,20 +222,20 @@
             <li data-palette-search hidden>
                 <button type="button" class="bw-palette__item" data-palette-submit>
                     <span class="bw-palette__icon bw-palette__icon--blue">⌕</span>
-                    <span class="min-w-0 truncate">Search books for “<b data-palette-query></b>”</span>
+                    <span class="min-w-0 truncate">{{ __('Search books for “') }}<b data-palette-query></b>”</span>
                     <span class="bw-palette__go" aria-hidden="true">↵</span>
                 </button>
             </li>
             <li data-palette-ask hidden>
                 <button type="button" class="bw-palette__item" data-ask-barnaby="" data-palette-ask-button>
                     <x-barnaby-avatar class="bw-palette__icon bw-palette__icon--worm" />
-                    <span class="min-w-0 truncate">Ask Barnaby: “<b data-palette-ask-query></b>”</span>
+                    <span class="min-w-0 truncate">{{ __('Ask Barnaby: “') }}<b data-palette-ask-query></b>”</span>
                     <span class="bw-palette__go" aria-hidden="true">↵</span>
                 </button>
             </li>
             <li data-palette-readers hidden></li>
             @if ($readingNow)
-                <li class="bw-palette__group" data-palette-heading>Pick up where you left off</li>
+                <li class="bw-palette__group" data-palette-heading>{{ __('Pick up where you left off') }}</li>
                 <li data-palette-entry data-keywords="{{ Str::lower('continue reading now ' . $readingNow->book->title) }}">
                     <a href="{{ route('books.show', $readingNow->book) }}" class="bw-palette__item bw-palette__item--continue">
                         <span class="bw-palette__icon bw-palette__icon--gold">🔖</span>
@@ -251,16 +251,16 @@
                 <li class="bw-palette__group" data-palette-heading>{{ $group }}</li>
                 @foreach ($links as [$label, $url, $emoji, $keywords, $tone])
                     <li data-palette-entry data-keywords="{{ Str::lower($label . ' ' . $keywords) }}">
-                        <a href="{{ $url }}" class="bw-palette__item"><span class="bw-palette__icon bw-palette__icon--{{ $tone }}">{{ $emoji }}</span><span class="min-w-0 truncate">{{ $label }}</span><span class="bw-palette__go" aria-hidden="true">Jump ↵</span></a>
+                        <a href="{{ $url }}" class="bw-palette__item"><span class="bw-palette__icon bw-palette__icon--{{ $tone }}">{{ $emoji }}</span><span class="min-w-0 truncate">{{ $label }}</span><span class="bw-palette__go" aria-hidden="true">{{ __('Jump ↵') }}</span></a>
                     </li>
                 @endforeach
             @endforeach
         </ul>
         <p class="bw-palette__foot">
-            <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
-            <span><kbd>↵</kbd> open</span>
-            <span><kbd>Esc</kbd> close</span>
-            <span class="ml-auto">Open anywhere with <kbd>/</kbd> or <kbd data-kbd-hint>Ctrl K</kbd></span>
+            <span><kbd>↑</kbd><kbd>↓</kbd> {{ __('move') }}</span>
+            <span><kbd>↵</kbd> {{ __('open') }}</span>
+            <span><kbd>{{ __('Esc') }}</kbd> {{ __('close') }}</span>
+            <span class="ml-auto">{{ __('Open anywhere with') }} <kbd>/</kbd> {{ __('or') }} <kbd data-kbd-hint>{{ __('Ctrl K') }}</kbd></span>
         </p>
     </dialog>
 @endauth

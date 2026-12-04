@@ -1,8 +1,8 @@
 <x-guest-layout>
     <div class="mb-7">
-        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-tan dark:text-[#c7a491]">Welcome back</p>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-tan dark:text-[#c7a491]">{{ __('Welcome back') }}</p>
         <h1 class="font-display mt-2 text-3xl text-ink dark:text-[#F4E9E2] font-bold">{{ __('Log in to Bookworm') }}</h1>
-        <p class="mt-2 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">Pick up where your last chapter left off.</p>
+        <p class="mt-2 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">{{ __('Pick up where your last chapter left off.') }}</p>
     </div>
 
     <x-auth-session-status class="mb-5" :status="session('status')" />
@@ -39,9 +39,9 @@
         </button>
 
         <p class="mt-6 text-center text-sm text-walnut dark:text-[#d4c2b9]">
-            New to Bookworm?
-            <a href="{{ route('register') }}" class="font-semibold text-burgundy underline decoration-gold underline-offset-4 transition hover:text-burgundy-hover dark:text-burgundy-dark">Create an account</a>
+            {{ __('New to Bookworm?') }}
+            <a href="{{ route('register') }}" class="font-semibold text-burgundy underline decoration-gold underline-offset-4 transition hover:text-burgundy-hover dark:text-burgundy-dark">{{ __('Create an account') }}</a>
         </p>
-        <p class="mt-2 text-center text-xs text-tan dark:text-[#c7a491]">Can’t get in? <a href="{{ route('help.show', ['topic' => 'account']) }}" class="underline underline-offset-4">Get help</a></p>
+        <p class="mt-2 text-center text-xs text-tan dark:text-[#c7a491]">{{ __('Can’t get in?') }} <a href="{{ route('help.show', ['topic' => 'account']) }}" class="underline underline-offset-4">{{ __('Get help') }}</a></p>
     </form>
 </x-guest-layout>

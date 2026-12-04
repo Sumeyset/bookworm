@@ -1,7 +1,7 @@
 <x-app-layout>
-    <x-slot name="title">Reading challenges · Bookworm</x-slot>
+    <x-slot name="title">{{ __('Reading challenges · Bookworm') }}</x-slot>
     <x-slot name="header">
-        <x-page-header eyebrow="{{ now()->format('F Y') }}" title="Reading challenges" subtitle="Four new challenges every month. Finish one to earn acorns and a badge for your profile.">
+        <x-page-header eyebrow="{{ now()->translatedFormat('F Y') }}" :title="__('Reading challenges')" :subtitle="__('Four new challenges every month. Finish one to earn acorns and a badge for your profile.')">
             <x-slot name="actions">
                 <a href="{{ route('shop.index') }}" class="btn-ghost">🌰 {{ number_format(auth()->user()->acorns) }} acorns · Tree shop</a>
             </x-slot>
@@ -11,7 +11,7 @@
     <div class="page-section space-y-10">
         <section aria-labelledby="this-month">
             <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id="this-month" class="font-display text-3xl font-bold text-ink dark:text-[#f4e9e2]">This month</h2>
+                <h2 id="this-month" class="font-display text-3xl font-bold text-ink dark:text-[#f4e9e2]">{{ __('This month') }}</h2>
                 <p class="text-sm text-tan">{{ $daysLeft }} {{ Str::plural('day', $daysLeft) }} left</p>
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
@@ -45,29 +45,29 @@
         </section>
 
         <section aria-labelledby="milestones">
-            <h2 id="milestones" class="mb-4 font-display text-3xl font-bold text-ink dark:text-[#f4e9e2]">Milestones</h2>
+            <h2 id="milestones" class="mb-4 font-display text-3xl font-bold text-ink dark:text-[#f4e9e2]">{{ __('Milestones') }}</h2>
             <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 @foreach ($milestones as $m)
                     <li class="badge-tile {{ $m['earned'] ? '' : 'is-locked' }}" title="{{ $m['description'] }}">
                         <span class="badge-tile__emoji" aria-hidden="true">{{ $m['emoji'] }}</span>
                         <span class="badge-tile__name">{{ $m['name'] }}</span>
-                        <span class="badge-tile__desc">{{ $m['earned'] ? $m['description'] : 'Locked · ' . $m['description'] }}</span>
+                        <span class="badge-tile__desc">{{ $m['earned'] ? $m['description'] : __('Locked · ') . $m['description'] }}</span>
                     </li>
                 @endforeach
             </ul>
         </section>
 
         <section aria-labelledby="past">
-            <h2 id="past" class="mb-4 font-display text-3xl font-bold text-ink dark:text-[#f4e9e2]">Challenge badges</h2>
+            <h2 id="past" class="mb-4 font-display text-3xl font-bold text-ink dark:text-[#f4e9e2]">{{ __('Challenge badges') }}</h2>
             @if ($badges->isEmpty())
-                <p class="text-walnut dark:text-[#d4c2b9]">Your challenge badges will collect here. Start with one from this month!</p>
+                <p class="text-walnut dark:text-[#d4c2b9]">{{ __('Your challenge badges will collect here. Start with one from this month!') }}</p>
             @else
                 <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                     @foreach ($badges as $b)
                         <li class="badge-tile" title="{{ $b->description }}">
                             <span class="badge-tile__emoji" aria-hidden="true">{{ $b->emoji }}</span>
                             <span class="badge-tile__name">{{ $b->name }}</span>
-                            <span class="badge-tile__desc">{{ $b->created_at->format('F Y') }}</span>
+                            <span class="badge-tile__desc">{{ $b->created_at->translatedFormat('F Y') }}</span>
                         </li>
                     @endforeach
                 </ul>

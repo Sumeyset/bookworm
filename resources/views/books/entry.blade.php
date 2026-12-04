@@ -1,6 +1,6 @@
 @php($editing = $book->exists)
 <x-app-layout>
-    <x-slot name="title">{{ $editing ? 'Edit “' . $book->title . '”' : 'Add a book yourself' }} · Bookworm</x-slot>
+    <x-slot name="title">{{ $editing ? __('Edit “') . $book->title . '”' : __('Add a book yourself') }} · Bookworm</x-slot>
     <x-slot name="header">
         <x-page-header :eyebrow="$editing ? 'A book you added' : 'Not in the search?'" :title="$editing ? 'Edit book details' : 'Add a book yourself'"
             :subtitle="$editing ? 'Fix a typo, add a cover or more details. Changes show for every reader.' : 'Self-published, very new, or a local edition? Add it here and it joins Bookworm for every reader.'" />
@@ -15,21 +15,21 @@
 
             {{-- Cover --}}
             <div>
-                <p class="text-sm font-semibold text-ink dark:text-[#F4E9E2]">Cover</p>
+                <p class="text-sm font-semibold text-ink dark:text-[#F4E9E2]">{{ __('Cover') }}</p>
                 <label class="book-entry__cover mt-2" :class="preview && ! removed ? 'has-image' : ''">
                     <img x-show="preview && ! removed" :src="preview" alt="Cover preview" x-cloak>
                     <span class="book-entry__blank" x-show="! preview || removed">
                         <b x-text="title || 'Your book'"></b>
                         <small x-text="author || ''"></small>
-                        <em>📷 Add a cover photo</em>
+                        <em>{{ __('📷 Add a cover photo') }}</em>
                     </span>
                     <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" class="sr-only"
                            @change="const f = $event.target.files[0]; if (f) { preview = URL.createObjectURL(f); removed = false; }">
                 </label>
-                <p class="mt-2 text-xs text-tan dark:text-[#c7a491]">Optional. A photo of the front cover, JPG, PNG or WebP, up to 5 MB.</p>
+                <p class="mt-2 text-xs text-tan dark:text-[#c7a491]">{{ __('Optional. A photo of the front cover, JPG, PNG or WebP, up to 5 MB.') }}</p>
                 @if ($editing && $book->cover_url)
                     <label class="mt-2 flex items-center gap-2 text-xs text-walnut dark:text-[#d4c2b9]">
-                        <input type="checkbox" name="remove_cover" value="1" x-model="removed" class="rounded border-warmborder text-burgundy focus:ring-burgundy"> Remove the cover
+                        <input type="checkbox" name="remove_cover" value="1" x-model="removed" class="rounded border-warmborder text-burgundy focus:ring-burgundy"> {{ __('Remove the cover') }}
                     </label>
                 @endif
                 <x-input-error :messages="$errors->get('cover')" class="mt-2" />
@@ -72,7 +72,7 @@
 
                 @unless ($editing)
                     <fieldset>
-                        <legend class="text-sm font-semibold text-ink dark:text-[#F4E9E2]">Put it on my shelf as</legend>
+                        <legend class="text-sm font-semibold text-ink dark:text-[#F4E9E2]">{{ __('Put it on my shelf as') }}</legend>
                         <div class="mt-2 flex flex-wrap gap-2">
                             @foreach ($statuses as $key => $label)
                                 <label class="book-entry__status">
@@ -86,10 +86,10 @@
                 @endunless
 
                 <div class="flex flex-wrap items-center gap-3 border-t border-warmborder/60 pt-5 dark:border-white/10">
-                    <button class="btn-primary">{{ $editing ? 'Save changes' : 'Add the book' }}</button>
-                    <a href="{{ $editing ? route('books.show', $book) : route('books.index') }}" class="btn-ghost">Cancel</a>
+                    <button class="btn-primary">{{ $editing ? __('Save changes') : __('Add the book') }}</button>
+                    <a href="{{ $editing ? route('books.show', $book) : route('books.index') }}" class="btn-ghost">{{ __('Cancel') }}</a>
                     @unless ($editing)
-                        <p class="w-full text-xs text-tan dark:text-[#c7a491]">Please add real books only. If it’s already on Bookworm, we’ll put that one on your shelf instead of making a copy.</p>
+                        <p class="w-full text-xs text-tan dark:text-[#c7a491]">{{ __('Please add real books only. If it’s already on Bookworm, we’ll put that one on your shelf instead of making a copy.') }}</p>
                     @endunless
                 </div>
             </div>

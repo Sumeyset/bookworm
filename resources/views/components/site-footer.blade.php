@@ -8,8 +8,8 @@
         <div class="relative grid grid-cols-2 gap-x-6 gap-y-9 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-8 lg:py-14">
             <div class="col-span-2 max-w-sm lg:col-span-1">
                 <x-logo variant="full" tone="light" size="lg" />
-                <p class="mt-6 font-serif text-xl italic leading-snug text-[#FFF8EF] sm:text-2xl">“There is no Frigate like a Book / To take us Lands away.”</p>
-                <p class="mt-2 font-hand text-xl text-[#F2C38B]">— Emily Dickinson</p>
+                <p class="mt-6 font-serif text-xl italic leading-snug text-[#FFF8EF] sm:text-2xl">{{ __('“There is no Frigate like a Book / To take us Lands away.”') }}</p>
+                <p class="mt-2 font-hand text-xl text-[#F2C38B]">{{ __('— Emily Dickinson') }}</p>
             </div>
 
             @auth
@@ -60,28 +60,28 @@
             @endforeach
 
             <div class="col-span-2 lg:col-span-1">
-                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#F2C38B]/80">Reading tonight?</p>
-                <p class="mt-4 text-sm leading-6 text-[#F4E9E2]/75">Switch to the dark reading room, or head back to the top of the page.</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#F2C38B]/80">{{ __('Reading tonight?') }}</p>
+                <p class="mt-4 text-sm leading-6 text-[#F4E9E2]/75">{{ __('Switch to the dark reading room, or head back to the top of the page.') }}</p>
                 <div class="mt-4 flex flex-wrap gap-2">
-                    <button type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark theme" class="focus-ring inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-[#FFF8EF] ring-1 ring-inset ring-white/15 transition hover:bg-white/15">
+                    <button type="button" data-theme-toggle aria-pressed="false" aria-label="{{ __('Switch to dark theme') }}" class="focus-ring inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-[#FFF8EF] ring-1 ring-inset ring-white/15 transition hover:bg-white/15">
                         <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.5 8.5 0 1 0 20.4 15.2Z"/></svg>
                         <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-                        <span class="dark:hidden">Dark mode</span><span class="hidden dark:inline">Light mode</span>
+                        <span class="dark:hidden">{{ __('Dark mode') }}</span><span class="hidden dark:inline">{{ __('Light mode') }}</span>
                     </button>
                     <a href="#top" class="focus-ring inline-flex items-center gap-2 rounded-full bg-[#FFF8EF] px-4 py-2 text-sm font-semibold text-burgundy-deep transition hover:-translate-y-0.5">
-                        <span aria-hidden="true">&uarr;</span> Back to top
+                        <span aria-hidden="true">&uarr;</span> {{ __('Back to top') }}
                     </a>
                 </div>
             </div>
         </div>
 
         <div class="relative flex flex-col gap-2 border-t border-white/10 px-6 py-5 text-xs text-[#F4E9E2]/60 sm:flex-row sm:items-center sm:justify-between sm:px-10">
-            <p>&copy; {{ now()->year }} Bookworm · For the love of stories, and the people who pass them along.</p>
+            <p>&copy; {{ now()->year }} Bookworm · {{ __('For the love of stories, and the people who pass them along.') }}</p>
             <p class="flex flex-wrap gap-x-4 gap-y-1">
-                <a href="{{ route('help.show') }}" class="hover:text-[#FFF8EF] hover:underline">Help</a>
-                <a href="{{ route('privacy') }}" class="hover:text-[#FFF8EF] hover:underline">Privacy</a>
-                <a href="{{ route('terms') }}" class="hover:text-[#FFF8EF] hover:underline">Terms</a>
-                <span>Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer" class="underline decoration-white/30 underline-offset-2 hover:text-[#FFF8EF]">Open Library</a></span>
+                <a href="{{ route('help.show') }}" class="hover:text-[#FFF8EF] hover:underline">{{ __('Help') }}</a>
+                <a href="{{ route('privacy') }}" class="hover:text-[#FFF8EF] hover:underline">{{ __('Privacy') }}</a>
+                <a href="{{ route('terms') }}" class="hover:text-[#FFF8EF] hover:underline">{{ __('Terms') }}</a>
+                <span>{{ __('Book data from') }} <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer" class="underline decoration-white/30 underline-offset-2 hover:text-[#FFF8EF]">{{ __('Open Library') }}</a></span>
             </p>
         </div>
     </div>

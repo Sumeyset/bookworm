@@ -32,7 +32,7 @@ class ReadingInsights
             $month = $today->copy()->startOfMonth()->subMonths($ago);
             $rows = $sessions->filter(fn ($row) => $row->read_on && $row->read_on->isSameMonth($month));
 
-            return ['label' => $month->format('M'), 'value' => (int) $rows->sum('pages_read') + (int) $rows->sum('minutes')];
+            return ['label' => $month->translatedFormat('M'), 'value' => (int) $rows->sum('pages_read') + (int) $rows->sum('minutes')];
         });
 
         $days = $sessions->pluck('read_on')->filter()->map->toDateString()->unique()->sort()->values();
@@ -45,7 +45,7 @@ class ReadingInsights
             $previous = $day;
         }
 
-        $weekdays = $days->countBy(fn ($day) => Carbon::parse($day)->format('l'))->sortDesc();
+        $weekdays = $days->countBy(fn ($day) => Carbon::parse($day)->translatedFormat('l'))->sortDesc();
         $durations = $finished->filter(fn ($i) => $i->started_at && $i->read_at->gte($i->started_at))
             ->map(fn ($i) => max(1, $i->started_at->diffInDays($i->read_at)));
         $ratings = Review::where('user_id', $user->id)->whereNotNull('rating')->pluck('rating');

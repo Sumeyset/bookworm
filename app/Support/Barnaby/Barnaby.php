@@ -73,7 +73,9 @@ TXT;
     public function chat(User $user, string $message, array $history = [], ?Book $book = null, ?int $page = null): array
     {
         $shelf = $this->shelfSummary($user);
+        $language = config('app.locales')[app()->getLocale()] ?? 'English';
         $system = self::PERSONA . "\n\nThe reader's name is {$this->firstName($user)}.\n"
+            . "Bookworm is shown to them in {$language}: reply in {$language} unless they write to you in another language — then use theirs. Keep book titles as they are.\n"
             . ($shelf !== '' ? "Their Bookworm shelf (title — author [status, their rating]):\n{$shelf}\n" : "Their shelf is empty so far.\n")
             . ($book ? "They are looking at **{$book->title}**" . ($book->author_name ? " by {$book->author_name}" : '') . ($page ? ", and are on page {$page} — no spoilers past it" : '') . ".\n" : '')
             . <<<'TXT'

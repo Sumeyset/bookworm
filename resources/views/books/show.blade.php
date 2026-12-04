@@ -4,7 +4,7 @@
     @endpush
     <x-slot name="header">
         <a href="{{ route('books.index') }}" class="focus-ring inline-flex items-center gap-2 rounded-full border border-warmborder bg-paper/70 px-4 py-2 text-sm font-semibold text-burgundy transition hover:-translate-x-0.5 hover:border-burgundy/40 dark:border-[#4B3035] dark:bg-white/5 dark:text-[#E9A2AE]">
-            <span aria-hidden="true">&larr;</span> Search books
+            <span aria-hidden="true">&larr;</span> {{ __('Search books') }}
         </a>
     </x-slot>
 
@@ -20,7 +20,7 @@
                 @endif
 
                 <div class="flex-1 self-center text-center sm:text-left">
-                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">Book details</p>
+                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Book details') }}</p>
                     <h1 class="font-display mt-2 text-4xl leading-none sm:text-6xl text-ink dark:text-[#f4e9e2] font-bold">{{ $book->title }}</h1>
                     <p class="mt-3 text-lg text-walnut dark:text-[#d4c2b9]">
                         @if ($book->author_name)<a href="{{ route('authors.show', rawurlencode($book->author_name)) }}" class="hover:text-burgundy hover:underline dark:hover:text-[#F0A8B4]">{{ $book->author_name }}</a>@else Unknown author @endif
@@ -32,10 +32,10 @@
                         <p class="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                             <span class="reader-added-badge">✍️ Added by {{ $book->addedBy ? ($book->addedBy->is(auth()->user()) ? 'you' : $book->addedBy->name) : 'a reader' }}</span>
                             @if ($book->canBeEditedBy(auth()->user()))
-                                <a href="{{ route('books.edit', $book) }}" class="text-xs font-semibold text-burgundy underline underline-offset-4 dark:text-[#F0A8B4]">Edit details</a>
+                                <a href="{{ route('books.edit', $book) }}" class="text-xs font-semibold text-burgundy underline underline-offset-4 dark:text-[#F0A8B4]">{{ __('Edit details') }}</a>
                             @endif
                             @if ($book->added_by !== auth()->id())
-                                <button type="button" data-report="book:{{ $book->id }}" data-report-name="“{{ $book->title }}”" class="text-xs font-semibold text-tan underline underline-offset-4 hover:text-burgundy">Report</button>
+                                <button type="button" data-report="book:{{ $book->id }}" data-report-name="“{{ $book->title }}”" class="text-xs font-semibold text-tan underline underline-offset-4 hover:text-burgundy">{{ __('Report') }}</button>
                             @endif
                         </p>
                     @endif
@@ -48,7 +48,7 @@
                             <span class="font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ number_format($average, 1) }}</span>
                             <span class="text-xs text-tan dark:text-[#c1aaa0]">{{ $count }} {{ Str::plural('review', $count) }}</span>
                         @else
-                            <span class="text-sm text-[#8a7065] dark:text-[#c1aaa0]">No reviews yet</span>
+                            <span class="text-sm text-[#8a7065] dark:text-[#c1aaa0]">{{ __('No reviews yet') }}</span>
                         @endif
                     </div>
                     @if ($myShelfItem?->status === 'reading' && $myShelfItem->progressPercent() !== null)
@@ -58,18 +58,18 @@
                     @endif
                     <form method="POST" action="{{ route('books.shelf.update', $book) }}" class="mt-6 max-w-xl rounded-2xl border border-warmborder bg-paper/80 p-4 text-left backdrop-blur dark:border-[#4B3035] dark:bg-[#201317]/70">
                         @csrf
-                        <label for="book-shelf-status" class="block text-xs font-semibold uppercase tracking-wide text-tan dark:text-[#c7a491]">Your shelf</label>
+                        <label for="book-shelf-status" class="block text-xs font-semibold uppercase tracking-wide text-tan dark:text-[#c7a491]">{{ __('Your shelf') }}</label>
                         <div class="mt-2 flex flex-col gap-2 sm:flex-row">
                             <select id="book-shelf-status" name="status" class="bw-input min-h-11 flex-1 text-sm text-ink focus:border-burgundy focus:ring-burgundy/20 dark:border-[#4B3035] dark:bg-[#201317] dark:text-[#F4E9E2]">
                                 @foreach ($shelfStatuses as $key => $label)
                                     <option value="{{ $key }}" @selected(($myShelfItem?->status ?? 'want_to_read') === $key)>{{ $label }}</option>
                                 @endforeach
                             </select>
-                            <button type="submit" class="btn-primary">{{ $myShelfItem ? 'Update on my shelf' : 'Add to my shelf' }}</button>
+                            <button type="submit" class="btn-primary">{{ $myShelfItem ? __('Update on my shelf') : __('Add to my shelf') }}</button>
                         </div>
                         <p class="mt-2 text-xs text-tan dark:text-[#c7a491]">
                             @if ($myShelfItem)
-                                It’s on your shelf. <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="font-semibold text-burgundy underline underline-offset-2 dark:text-burgundy-dark">Open it there</a> to move your bookmark or write a note.
+                                It’s on your shelf. <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="font-semibold text-burgundy underline underline-offset-2 dark:text-burgundy-dark">{{ __('Open it there') }}</a> to move your bookmark or write a note.
                             @else
                                 It will appear on a branch of your tree straight away.
                             @endif
@@ -82,47 +82,47 @@
                         <form method="POST" action="{{ route('books.log', $book) }}" class="reading-log mt-4" x-data="{ format: '{{ $fmt }}' }">
                             @csrf
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <p class="text-xs font-semibold uppercase tracking-wide text-tan dark:text-[#c7a491]">Log your reading</p>
-                                <div class="reading-log__formats" role="radiogroup" aria-label="How you're reading it">
+                                <p class="text-xs font-semibold uppercase tracking-wide text-tan dark:text-[#c7a491]">{{ __('Log your reading') }}</p>
+                                <div class="reading-log__formats" role="radiogroup" aria-label="{{ __('How you\'re reading it') }}">
                                     @foreach (\App\Models\UserBookShelf::FORMATS as $key => $label)
                                         <label :class="format === '{{ $key }}' && 'is-on'"><input type="radio" name="format" value="{{ $key }}" x-model="format" class="sr-only">{{ $label }}</label>
                                     @endforeach
                                 </div>
                             </div>
                             <div class="mt-3 flex flex-wrap items-end gap-2" x-show="format !== 'audio'">
-                                <label class="reading-log__field">Page<input type="number" name="current_page" min="0" value="{{ $myShelfItem->current_page }}" class="bw-input"></label>
-                                <span class="pb-2.5 text-sm text-tan">of</span>
-                                <label class="reading-log__field">Pages<input type="number" name="total_pages" min="1" value="{{ $myShelfItem->total_pages ?: $book->page_count }}" class="bw-input"></label>
-                                <button class="btn-primary min-h-0 py-2.5">Save</button>
+                                <label class="reading-log__field">{{ __('Page') }}<input type="number" name="current_page" min="0" value="{{ $myShelfItem->current_page }}" class="bw-input"></label>
+                                <span class="pb-2.5 text-sm text-tan">{{ __('of') }}</span>
+                                <label class="reading-log__field">{{ __('Pages') }}<input type="number" name="total_pages" min="1" value="{{ $myShelfItem->total_pages ?: $book->page_count }}" class="bw-input"></label>
+                                <button class="btn-primary min-h-0 py-2.5">{{ __('Save') }}</button>
                             </div>
                             <div class="mt-3 flex flex-wrap items-end gap-2" x-show="format === 'audio'" x-cloak>
-                                <span class="pb-2.5 text-sm text-tan">I’m at</span>
+                                <span class="pb-2.5 text-sm text-tan">{{ __('I’m at') }}</span>
                                 <label class="reading-log__field reading-log__field--short">h<input type="number" name="position_h" min="0" value="{{ intdiv($pos, 60) }}" class="bw-input"></label>
-                                <label class="reading-log__field reading-log__field--short">min<input type="number" name="position_m" min="0" max="59" value="{{ $pos % 60 }}" class="bw-input"></label>
-                                <span class="pb-2.5 text-sm text-tan">of</span>
+                                <label class="reading-log__field reading-log__field--short">{{ __('min') }}<input type="number" name="position_m" min="0" max="59" value="{{ $pos % 60 }}" class="bw-input"></label>
+                                <span class="pb-2.5 text-sm text-tan">{{ __('of') }}</span>
                                 <label class="reading-log__field reading-log__field--short">h<input type="number" name="length_h" min="0" value="{{ $len ? intdiv($len, 60) : '' }}" class="bw-input"></label>
-                                <label class="reading-log__field reading-log__field--short">min<input type="number" name="length_m" min="0" max="59" value="{{ $len ? $len % 60 : '' }}" class="bw-input"></label>
-                                <button class="btn-primary min-h-0 py-2.5">Save</button>
+                                <label class="reading-log__field reading-log__field--short">{{ __('min') }}<input type="number" name="length_m" min="0" max="59" value="{{ $len ? $len % 60 : '' }}" class="bw-input"></label>
+                                <button class="btn-primary min-h-0 py-2.5">{{ __('Save') }}</button>
                             </div>
-                            <p class="mt-2 text-xs text-tan" x-show="format === 'audio'" x-cloak>Listening counts for your reading days, streaks and acorns (a minute counts like a page).</p>
+                            <p class="mt-2 text-xs text-tan" x-show="format === 'audio'" x-cloak>{{ __('Listening counts for your reading days, streaks and acorns (a minute counts like a page).') }}</p>
                         </form>
                     @endif
                     <div class="mt-4 flex flex-wrap gap-2">
-                        <a href="{{ route('buddy.index', ['book' => $book->id]) }}" class="bw-chip">🤝 Start a buddy read</a>
+                        <a href="{{ route('buddy.index', ['book' => $book->id]) }}" class="bw-chip">{{ __('🤝 Start a buddy read') }}</a>
                         <button type="button" class="bw-chip" data-ask-barnaby="Would I enjoy “{{ $book->title }}”{{ $book->author_name ? ' by ' . $book->author_name : '' }}? Tell me a little about it, spoiler-free, and how it fits my shelf.">
-                            <x-barnaby-avatar class="h-5 w-5" /> Ask Barnaby
+                            <x-barnaby-avatar class="h-5 w-5" /> {{ __('Ask Barnaby') }}
                         </button>
-                        <a href="{{ route('feed.index') }}#composer" class="bw-chip">❝ Share a quote</a>
+                        <a href="{{ route('feed.index') }}#composer" class="bw-chip">{{ __('❝ Share a quote') }}</a>
                     </div>
-                    <div class="find-copy mt-4" aria-label="Find a copy">
-                        <span class="find-copy__label">Find a copy:</span>
+                    <div class="find-copy mt-4" aria-label="{{ __('Find a copy') }}">
+                        <span class="find-copy__label">{{ __('Find a copy:') }}</span>
                         @php($shops = \App\Models\Bookshop::forReader(auth()->user()))
                         @foreach ($shops as $shop)
-                            <a href="{{ route('bookshops.go', [$shop, $book]) }}" target="_blank" rel="noopener nofollow sponsored" class="find-copy__link {{ $shop->is_partner ? 'is-partner' : '' }}" data-no-prefetch><span aria-hidden="true">{{ $shop->emoji }}</span> {{ $shop->name }}@if ($shop->is_partner)<span class="find-copy__partner">Partner</span>@endif<span class="sr-only"> (opens in a new tab)</span></a>
+                            <a href="{{ route('bookshops.go', [$shop, $book]) }}" target="_blank" rel="noopener nofollow sponsored" class="find-copy__link {{ $shop->is_partner ? 'is-partner' : '' }}" data-no-prefetch><span aria-hidden="true">{{ $shop->emoji }}</span> {{ $shop->name }}@if ($shop->is_partner)<span class="find-copy__partner">{{ __('Partner') }}</span>@endif<span class="sr-only"> {{ __('(opens in a new tab)') }}</span></a>
                         @endforeach
                     </div>
                     @if ($shops->contains(fn ($s) => filled($s->affiliate_code) || $s->is_partner))
-                        <p class="mt-1 text-[11px] text-tan dark:text-[#c7a491]">Some of these links earn Bookworm a small commission, at no extra cost to you. It helps keep Bookworm free and ad-free.</p>
+                        <p class="mt-1 text-[11px] text-tan dark:text-[#c7a491]">{{ __('Some of these links earn Bookworm a small commission, at no extra cost to you. It helps keep Bookworm free and ad-free.') }}</p>
                     @endif
                 </div>
             </section>
@@ -130,9 +130,9 @@
             <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 <div class="min-w-0 space-y-8">
             <section class="bw-card p-6 sm:p-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">Your review</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Your review') }}</p>
                 <h2 class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">
-                    {{ $myReview ? 'Edit your review' : 'Rate this book' }}
+                    {{ $myReview ? __('Edit your review') : __('Rate this book') }}
                 </h2>
                 <form method="POST" action="{{ route('reviews.store', $book) }}" class="mt-4 space-y-4">
                     @csrf
@@ -149,7 +149,7 @@
                     </div>
                     @php($myMoods = old('moods', $myReview->moods ?? []))
                     <fieldset>
-                        <legend class="text-sm font-semibold text-ink dark:text-[#f4e9e2]">How did it feel? <span class="font-normal text-tan">(up to 3)</span></legend>
+                        <legend class="text-sm font-semibold text-ink dark:text-[#f4e9e2]">{{ __('How did it feel?') }} <span class="font-normal text-tan">{{ __('(up to 3)') }}</span></legend>
                         <div class="mt-2 flex flex-wrap gap-1.5" x-data="{ picked: @js(array_values((array) $myMoods)) }">
                             @foreach (\App\Support\BookInsights::MOODS as $key => $label)
                                 <label class="mood-chip" :class="picked.includes('{{ $key }}') && 'is-on'">
@@ -160,32 +160,32 @@
                         <x-input-error :messages="$errors->get('moods')" class="mt-2" />
                     </fieldset>
                     <fieldset>
-                        <legend class="text-sm font-semibold text-ink dark:text-[#f4e9e2]">Pace</legend>
+                        <legend class="text-sm font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Pace') }}</legend>
                         <div class="mt-2 flex flex-wrap gap-1.5" x-data="{ pace: @js(old('pace', $myReview->pace ?? '')) }">
                             @foreach (\App\Support\BookInsights::PACES as $key => $label)
                                 <label class="mood-chip" :class="pace === '{{ $key }}' && 'is-on'"><input type="radio" name="pace" value="{{ $key }}" class="sr-only" x-model="pace">{{ $label }}</label>
                             @endforeach
                         </div>
                     </fieldset>
-                    <x-primary-button>{{ $myReview ? 'Update review' : 'Save review' }}</x-primary-button>
+                    <x-primary-button>{{ $myReview ? __('Update review') : __('Save review') }}</x-primary-button>
                 </form>
                 @if ($myReview)
                     <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-3" onsubmit="return confirm('Delete your review?')">
                         @csrf
                         @method('DELETE')
-                        <button class="text-sm text-red-600 underline">Delete my review</button>
+                        <button class="text-sm text-red-600 underline">{{ __('Delete my review') }}</button>
                     </form>
                 @endif
             </section>
             <section aria-labelledby="book-quotes-heading" class="bw-card p-6 sm:p-8">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">Passages worth keeping</p>
-                        <h2 id="book-quotes-heading" class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">Quotes from this book</h2>
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Passages worth keeping') }}</p>
+                        <h2 id="book-quotes-heading" class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">{{ __('Quotes from this book') }}</h2>
                     </div>
                     <span class="text-sm text-tan dark:text-[#c1aaa0]">{{ $quotes->total() }} {{ Str::plural('quote', $quotes->total()) }}</span>
                 </div>
-                <p class="mt-2 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">Your saved passages stay private unless you turn on sharing. Quotes shared by other readers appear here too.</p>
+                <p class="mt-2 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">{{ __('Your saved passages stay private unless you turn on sharing. Quotes shared by other readers appear here too.') }}</p>
                 @if ($quotes->isNotEmpty())
                     <div class="mt-5 grid gap-4 md:grid-cols-2">
                         @foreach ($quotes as $quote)
@@ -194,24 +194,24 @@
                                 <blockquote class="flex-1 font-serif text-lg italic leading-7 text-ink dark:text-[#F4E9E2]">“{{ $highlight->text }}”</blockquote>
                                 <p class="mt-3 text-xs text-tan dark:text-[#c7a491]">Page {{ $highlight->page_number }} · Kept by {{ $quote->user->name }}</p>
                                 <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-warmborder pt-3 dark:border-[#4B3035]">
-                                    <button type="button" class="focus-ring rounded-full border border-burgundy/30 px-3 py-2 text-xs font-semibold text-burgundy hover:bg-rosetint dark:text-burgundy-dark" data-download-quote data-quote="{{ $highlight->text }}" data-title="{{ $book->title }}" data-author="{{ $book->author_name ?? '' }}" data-reader="{{ $quote->user->name }}" data-page="{{ $highlight->page_number }}">Download card</button>
+                                    <button type="button" class="focus-ring rounded-full border border-burgundy/30 px-3 py-2 text-xs font-semibold text-burgundy hover:bg-rosetint dark:text-burgundy-dark" data-download-quote data-quote="{{ $highlight->text }}" data-title="{{ $book->title }}" data-author="{{ $book->author_name ?? '' }}" data-reader="{{ $quote->user->name }}" data-page="{{ $highlight->page_number }}">{{ __('Download card') }}</button>
                                     @if ($quote->user_id === auth()->id())
                                         <form method="POST" action="{{ route('quotes.share', $quote) }}">
                                             @csrf
                                             <button type="submit" class="focus-ring rounded-full px-3 py-2 text-xs font-semibold {{ $quote->shared_at ? 'bg-burgundy text-white' : 'bg-parchment text-walnut dark:bg-[#382329] dark:text-[#F4E9E2]' }}">
-                                                {{ $quote->shared_at ? 'Sharing on · turn off' : 'Share quote' }}
+                                                {{ $quote->shared_at ? __('Sharing on · turn off') : __('Share quote') }}
                                             </button>
                                         </form>
                                         @if ($quote->shared_at)
-                                            <button type="button" class="focus-ring rounded-full px-2 py-2 text-xs font-semibold text-burgundy underline dark:text-burgundy-dark" data-copy-link="{{ route('quotes.public', $quote->share_token) }}">Copy link</button>
+                                            <button type="button" class="focus-ring rounded-full px-2 py-2 text-xs font-semibold text-burgundy underline dark:text-burgundy-dark" data-copy-link="{{ route('quotes.public', $quote->share_token) }}">{{ __('Copy link') }}</button>
                                         @endif
                                         <form method="POST" action="{{ route('quotes.destroy', $quote) }}" class="ml-auto">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="focus-ring rounded-full px-2 py-2 text-xs font-semibold text-red-700 underline dark:text-red-300">Remove</button>
+                                            <button type="submit" class="focus-ring rounded-full px-2 py-2 text-xs font-semibold text-red-700 underline dark:text-red-300">{{ __('Remove') }}</button>
                                         </form>
                                     @elseif ($quote->shared_at)
-                                        <span class="rounded-full bg-rosetint px-3 py-1.5 text-xs font-semibold text-burgundy dark:bg-[#382329] dark:text-burgundy-dark">Shared quote</span>
+                                        <span class="rounded-full bg-rosetint px-3 py-1.5 text-xs font-semibold text-burgundy dark:bg-[#382329] dark:text-burgundy-dark">{{ __('Shared quote') }}</span>
                                     @endif
                                 </div>
                             </article>
@@ -222,16 +222,16 @@
                     @endif
                 @else
                     <div class="mt-5 rounded-xl border border-dashed border-warmborder bg-parchment/50 px-4 py-6 text-center dark:border-[#4B3035] dark:bg-[#201317]">
-                        <p class="font-serif text-lg font-semibold text-ink dark:text-[#F4E9E2]">No saved passages from this title yet.</p>
-                        <p class="mt-1 text-sm text-tan dark:text-[#c7a491]">Read a private PDF, highlight a line, and save it as a quote to keep it here.</p>
+                        <p class="font-serif text-lg font-semibold text-ink dark:text-[#F4E9E2]">{{ __('No saved passages from this title yet.') }}</p>
+                        <p class="mt-1 text-sm text-tan dark:text-[#c7a491]">{{ __('Read a private PDF, highlight a line, and save it as a quote to keep it here.') }}</p>
                     </div>
                 @endif
             </section>
             <section class="bw-card p-6 sm:p-8">
                 <div class="flex items-baseline justify-between gap-3">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">Reader conversation</p>
-                        <h2 class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">Reader reviews</h2>
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Reader conversation') }}</p>
+                        <h2 class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">{{ __('Reader reviews') }}</h2>
                     </div>
                     <span class="text-sm text-tan dark:text-[#c1aaa0]">{{ $count }} {{ Str::plural('review', $count) }}</span>
                 </div>
@@ -251,7 +251,7 @@
                             @endif
                         </article>
                     @empty
-                        <p class="py-5 text-sm text-[#8a7065] dark:text-[#c1aaa0]">Be the first to review this book.</p>
+                        <p class="py-5 text-sm text-[#8a7065] dark:text-[#c1aaa0]">{{ __('Be the first to review this book.') }}</p>
                     @endforelse
                 </div>
                 @if ($reviews->hasPages())
@@ -262,7 +262,7 @@
                 <aside class="space-y-8 lg:sticky lg:top-28 lg:self-start">
             <section class="bw-card p-5" aria-labelledby="series-heading" x-data="{ edit: false }">
                 <div class="flex items-start justify-between gap-2">
-                    <h2 id="series-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $book->series_name ?: 'Part of a series?' }}</h2>
+                    <h2 id="series-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $book->series_name ?: __('Part of a series?') }}</h2>
                     @if ($myShelfItem || auth()->user()?->is_admin)
                         <button type="button" class="text-xs font-semibold text-burgundy underline underline-offset-2 dark:text-[#F0A8B4]" @click="edit = !edit">{{ $book->series_name ? 'Edit' : 'Add series' }}</button>
                     @endif
@@ -286,22 +286,22 @@
                 @elseif ($book->series_name)
                     <p class="mt-1 text-sm text-tan">Book {{ $book->series_number !== null ? rtrim(rtrim((string) $book->series_number, '0'), '.') : '?' }}. Other books in this series show up here once readers add them.</p>
                 @else
-                    <p class="mt-1 text-sm text-tan">Tell Bookworm which series this belongs to, and readers can follow it in order.</p>
+                    <p class="mt-1 text-sm text-tan">{{ __('Tell Bookworm which series this belongs to, and readers can follow it in order.') }}</p>
                 @endif
                 @if ($myShelfItem || auth()->user()?->is_admin)
                 <form method="POST" action="{{ route('books.series', $book) }}" class="mt-3 space-y-2" x-show="edit" x-cloak>
                     @csrf
-                    <input name="series_name" value="{{ $book->series_name }}" maxlength="120" placeholder="Series name" class="bw-input w-full py-2" aria-label="Series name">
+                    <input name="series_name" value="{{ $book->series_name }}" maxlength="120" placeholder="{{ __('Series name') }}" class="bw-input w-full py-2" aria-label="{{ __('Series name') }}">
                     <div class="flex gap-2">
-                        <input name="series_number" type="number" step="0.5" min="0" value="{{ $book->series_number !== null ? rtrim(rtrim((string) $book->series_number, '0'), '.') : '' }}" placeholder="Book #" class="bw-input w-24 py-2" aria-label="Book number">
-                        <button class="btn-primary min-h-0 flex-1 py-2">Save</button>
+                        <input name="series_number" type="number" step="0.5" min="0" value="{{ $book->series_number !== null ? rtrim(rtrim((string) $book->series_number, '0'), '.') : '' }}" placeholder="{{ __('Book #') }}" class="bw-input w-24 py-2" aria-label="{{ __('Book number') }}">
+                        <button class="btn-primary min-h-0 flex-1 py-2">{{ __('Save') }}</button>
                     </div>
                 </form>
                 @endif
             </section>
             @if ($feel['voters'] > 0)
                 <section class="bw-card p-5" aria-labelledby="feel-heading">
-                    <h2 id="feel-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">Readers say it’s…</h2>
+                    <h2 id="feel-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Readers say it’s…') }}</h2>
                     <div class="mt-3 flex flex-wrap gap-1.5">
                         @foreach ($feel['moods'] as $mood => $votes)
                             <span class="mood-chip is-on" title="{{ $votes }} {{ Str::plural('reader', $votes) }}">{{ \App\Support\BookInsights::MOODS[$mood] }} <b class="ml-1 opacity-60">{{ $votes }}</b></span>
@@ -309,8 +309,8 @@
                     </div>
                     @if ($feel['pace']->isNotEmpty())
                         @php($paceTotal = max(1, $feel['pace']->sum()))
-                        <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-tan">Pace</p>
-                        <div class="pace-bar mt-1.5" aria-label="Pace">
+                        <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-tan">{{ __('Pace') }}</p>
+                        <div class="pace-bar mt-1.5" aria-label="{{ __('Pace') }}">
                             @foreach (\App\Support\BookInsights::PACES as $key => $label)
                                 @if ($feel['pace'][$key] ?? 0)
                                     <span class="pace-bar__{{ $key }}" style="width: {{ round($feel['pace'][$key] / $paceTotal * 100) }}%">{{ $label }}</span>
@@ -325,7 +325,7 @@
                 <div class="p-5 pb-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h2 id="private-pdfs-heading" class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">Your book files</h2>
+                            <h2 id="private-pdfs-heading" class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Your book files') }}</h2>
                             <p class="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-tan">
                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
                                 Private — only you can see these
@@ -337,7 +337,7 @@
                     </div>
 
                     @if ($myPdfs->isNotEmpty())
-                        <ul class="mt-4 space-y-2" aria-label="Your private PDF files">
+                        <ul class="mt-4 space-y-2" aria-label="{{ __('Your private PDF files') }}">
                             @foreach ($myPdfs as $pdf)
                                 <li class="group flex items-center gap-3 rounded-2xl border border-warmborder bg-paper p-2.5 transition hover:border-burgundy/30 dark:border-[#4B3035] dark:bg-white/[0.03]" x-data="{ menu: false }">
                                     <a href="{{ route('books.pdfs.reader', [$book, $pdf]) }}" class="flex h-12 w-10 shrink-0 flex-col items-center justify-center rounded-lg bg-gradient-to-b {{ $pdf->isEpub() ? 'from-[#3f7d5b] to-[#245a41]' : 'from-[#b4232c] to-[#7d1820]' }} text-[9px] font-bold tracking-wide text-white shadow-sm" aria-hidden="true" tabindex="-1">
@@ -349,18 +349,18 @@
                                         <p class="truncate text-xs text-tan">{{ collect([$pdf->sizeLabel(), 'added ' . $pdf->created_at->diffForHumans()])->filter()->implode(' · ') }}</p>
                                     </div>
                                     <a href="{{ route('books.pdfs.reader', [$book, $pdf]) }}" class="btn-primary min-h-0 shrink-0 px-4 py-1.5 text-xs">
-                                        Read<span class="sr-only"> {{ $pdf->original_name }}</span>
+                                        {{ __('Read') }}<span class="sr-only"> {{ $pdf->original_name }}</span>
                                     </a>
                                     <div class="relative shrink-0">
                                         <button type="button" @click="menu = !menu" @click.outside="menu = false" class="ig-icon !h-8 !w-8" :aria-expanded="menu" aria-label="More options for {{ $pdf->original_name }}">
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
                                         </button>
                                         <div x-show="menu" x-cloak x-transition.origin.top.right class="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-2xl border border-warmborder bg-paper py-1 text-sm shadow-xl dark:border-[#4B3035] dark:bg-raised">
-                                            <a href="{{ route('books.pdfs.download', [$book, $pdf]) }}" class="block px-4 py-2.5 hover:bg-parchment dark:hover:bg-white/5">Download<span class="sr-only"> {{ $pdf->original_name }}</span></a>
+                                            <a href="{{ route('books.pdfs.download', [$book, $pdf]) }}" class="block px-4 py-2.5 hover:bg-parchment dark:hover:bg-white/5">{{ __('Download') }}<span class="sr-only"> {{ $pdf->original_name }}</span></a>
                                             <form method="POST" action="{{ route('books.pdfs.destroy', [$book, $pdf]) }}" onsubmit="return confirm('Delete “{{ addslashes($pdf->original_name) }}”? Its highlights will be deleted too.')">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="block w-full px-4 py-2.5 text-left font-semibold text-red-700 hover:bg-parchment dark:text-red-300 dark:hover:bg-white/5">Delete<span class="sr-only"> {{ $pdf->original_name }}</span></button>
+                                                <button type="submit" class="block w-full px-4 py-2.5 text-left font-semibold text-red-700 hover:bg-parchment dark:text-red-300 dark:hover:bg-white/5">{{ __('Delete') }}<span class="sr-only"> {{ $pdf->original_name }}</span></button>
                                             </form>
                                         </div>
                                     </div>
@@ -384,16 +384,16 @@
                         <span class="flex h-12 w-12 items-center justify-center rounded-full bg-parchment text-burgundy dark:bg-white/10 dark:text-[#E9A2AE]" aria-hidden="true">
                             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
                         </span>
-                        <span class="text-sm font-semibold text-ink dark:text-[#f4e9e2]">{{ $myPdfs->isEmpty() ? 'Add a PDF or EPUB of this book' : 'Add another file' }}</span>
-                        <span class="text-xs text-tan">Drop it here or <span class="font-semibold text-burgundy underline dark:text-[#E9A2AE]">browse</span></span>
+                        <span class="text-sm font-semibold text-ink dark:text-[#f4e9e2]">{{ $myPdfs->isEmpty() ? __('Add a PDF or EPUB of this book') : __('Add another file') }}</span>
+                        <span class="text-xs text-tan">{{ __('Drop it here or') }} <span class="font-semibold text-burgundy underline dark:text-[#E9A2AE]">{{ __('browse') }}</span></span>
                     </label>
-                    <p id="book-pdf-help" class="mt-2 text-center text-xs text-tan" x-show="!files.length">Up to 5 files at once, 20 MB each.</p>
+                    <p id="book-pdf-help" class="mt-2 text-center text-xs text-tan" x-show="!files.length">{{ __('Up to 5 files at once, 20 MB each.') }}</p>
 
                     {{-- Chosen files, checked before upload --}}
                     <ul x-show="files.length" x-cloak class="space-y-2">
                         <template x-for="(entry, index) in files" :key="entry.id">
                             <li class="flex items-center gap-3 rounded-xl bg-paper px-3 py-2 dark:bg-white/5" :class="entry.error && 'ring-1 ring-red-300 dark:ring-red-800'">
-                                <span class="flex h-8 w-7 shrink-0 items-center justify-center rounded text-[7px] font-bold text-white" :class="/\.epub$/i.test(entry.file.name) ? 'bg-[#3f7d5b]' : 'bg-[#b4232c]'" aria-hidden="true" x-text="/\.epub$/i.test(entry.file.name) ? 'EPUB' : 'PDF'">PDF</span>
+                                <span class="flex h-8 w-7 shrink-0 items-center justify-center rounded text-[7px] font-bold text-white" :class="/\.epub$/i.test(entry.file.name) ? 'bg-[#3f7d5b]' : 'bg-[#b4232c]'" aria-hidden="true" x-text="/\.epub$/i.test(entry.file.name) ? 'EPUB' : 'PDF'">{{ __('PDF') }}</span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-semibold text-ink dark:text-[#f4e9e2]" x-text="entry.file.name"></span>
                                     <span class="block text-xs" :class="entry.error ? 'text-red-600 dark:text-red-400' : 'text-tan'" x-text="entry.error || size(entry.file.size)"></span>
@@ -403,7 +403,7 @@
                         </template>
                     </ul>
 
-                    <div x-show="uploading" x-cloak class="mt-3" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
+                    <div x-show="uploading" x-cloak class="mt-3" role="progressbar" aria-label="{{ __('Upload progress') }}" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
                         <div class="h-2 overflow-hidden rounded-full bg-paper dark:bg-white/10"><div class="h-full rounded-full bg-burgundy transition-all dark:bg-burgundy-dark" :style="`width: ${progress}%`"></div></div>
                         <p class="mt-1 text-xs text-tan" x-text="progress < 100 ? `Uploading… ${progress}%` : 'Finishing up…'"></p>
                     </div>
@@ -423,11 +423,11 @@
                     </div>
 
                     <div x-show="files.length" x-cloak class="mt-3 flex items-center gap-2">
-                        <label for="book-pdfs" x-show="!uploading && files.length < maxFiles" class="btn-ghost min-h-0 cursor-pointer py-2 text-xs">+ Add more</label>
+                        <label for="book-pdfs" x-show="!uploading && files.length < maxFiles" class="btn-ghost min-h-0 cursor-pointer py-2 text-xs">{{ __('+ Add more') }}</label>
                         <button type="submit" class="btn-primary ml-auto min-h-0 py-2" :disabled="uploading || !validFiles().length"
-                                x-text="uploading ? 'Uploading…' : `Upload ${validFiles().length} ${validFiles().length === 1 ? 'PDF' : 'PDFs'}`">Upload PDFs</button>
+                                x-text="uploading ? 'Uploading…' : `Upload ${validFiles().length} ${validFiles().length === 1 ? 'PDF' : 'PDFs'}`">{{ __('Upload PDFs') }}</button>
                     </div>
-                    <noscript><button type="submit" class="btn-primary mt-3">Upload PDFs</button></noscript>
+                    <noscript><button type="submit" class="btn-primary mt-3">{{ __('Upload PDFs') }}</button></noscript>
                 </form>
             </section>
                 </aside>
@@ -436,8 +436,8 @@
             @if ($alsoLoved->isNotEmpty())
                 <section aria-labelledby="also-loved-heading" class="space-y-4">
                     <div>
-                        <h2 id="also-loved-heading" class="font-display text-4xl font-bold leading-none text-ink dark:text-[#F4E9E2]">Readers who loved this also loved</h2>
-                        <p class="mt-1 text-sm text-tan">From the shelves of Bookworm readers who gave it 4★ or more.</p>
+                        <h2 id="also-loved-heading" class="font-display text-4xl font-bold leading-none text-ink dark:text-[#F4E9E2]">{{ __('Readers who loved this also loved') }}</h2>
+                        <p class="mt-1 text-sm text-tan">{{ __('From the shelves of Bookworm readers who gave it 4★ or more.') }}</p>
                     </div>
                     <div class="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
                         @foreach ($alsoLoved as $other)

@@ -37,12 +37,12 @@
                         <div class="flex gap-5">
                             <x-book-cover :book="$round->book" class="w-24 shrink-0 sm:w-28" />
                             <div class="min-w-0 flex-1">
-                                <p class="eyebrow">Reading now · since {{ $round->starts_on->format('M j') }}</p>
+                                <p class="eyebrow">Reading now · since {{ $round->starts_on->translatedFormat('M j') }}</p>
                                 <h2 id="now-reading" class="mt-1 font-display text-4xl font-bold leading-none text-ink dark:text-[#F4E9E2]">{{ $round->book->title }}</h2>
                                 <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ $round->book->author_name }}</p>
                                 @if ($currentSection)
                                     <p class="mt-3 inline-flex rounded-full bg-parchment px-3 py-1 text-sm font-semibold text-walnut dark:bg-white/10 dark:text-[#e3d3ca]">
-                                        This week: pages {{ $currentSection->from_page }}–{{ $currentSection->to_page }} by {{ $currentSection->due_on->format('D, M j') }}
+                                        This week: pages {{ $currentSection->from_page }}–{{ $currentSection->to_page }} by {{ $currentSection->due_on->translatedFormat('D, M j') }}
                                     </p>
                                 @endif
                             </div>
@@ -78,7 +78,7 @@
                                     <span class="min-w-0 flex-1 text-left">
                                         <span class="block font-serif text-lg font-semibold text-ink dark:text-[#F4E9E2]">{{ $section->title }} · pages {{ $section->from_page }}–{{ $section->to_page }}</span>
                                         <span class="block text-xs text-tan">
-                                            {{ $state === 'past' ? 'Was due' : 'Due' }} {{ $section->due_on->format('D, M j') }}
+                                            {{ $state === 'past' ? 'Was due' : 'Due' }} {{ $section->due_on->translatedFormat('D, M j') }}
                                             · {{ $section->posts->count() }} {{ Str::plural('message', $section->posts->count()) }}
                                             · {{ $members->where('joined', true)->filter(fn ($m) => $m->page >= $section->to_page)->count() }}/{{ $members->where('joined', true)->count() }} there
                                         </span>

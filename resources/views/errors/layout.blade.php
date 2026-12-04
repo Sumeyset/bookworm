@@ -13,7 +13,7 @@
 <body class="min-h-screen bg-ivory font-sans text-ink antialiased dark:bg-wineblack dark:text-[#F4E9E2]">
     <main class="paper-grain flex min-h-screen items-center justify-center px-5 py-12">
         <section class="error-card bw-card w-full max-w-xl px-7 py-10 text-center sm:px-12 sm:py-12">
-            <a href="{{ url('/') }}" aria-label="Bookworm home" class="focus-ring mx-auto inline-flex rounded-full">
+            <a href="{{ url('/') }}" aria-label="{{ __('Bookworm home') }}" class="focus-ring mx-auto inline-flex rounded-full">
                 <x-barnaby-avatar class="h-20 w-20 drop-shadow-lg" />
             </a>
             <p class="error-card__code" aria-hidden="true">@yield('code')</p>
@@ -23,11 +23,11 @@
                 @hasSection('actions')
                     @yield('actions')
                 @else
-                    <a href="{{ url('/') }}" class="btn-primary">Back to Bookworm</a>
-                    <button type="button" onclick="history.length > 1 ? history.back() : location.assign('/')" class="btn-ghost">Go back</button>
+                    <a href="{{ url('/') }}" class="btn-primary">{{ __('Back to Bookworm') }}</a>
+                    <button type="button" onclick="history.length > 1 ? history.back() : location.assign('/')" class="btn-ghost">{{ __('Go back') }}</button>
                 @endif
             </div>
-            <p class="mt-8 text-xs text-tan dark:text-[#c7a491]">Error @yield('code') · If this keeps happening, try again in a few minutes.</p>
+            <p class="mt-8 text-xs text-tan dark:text-[#c7a491]">{{ __('Error') }} @yield('code') · {{ __('If this keeps happening, try again in a few minutes.') }}</p>
         </section>
     </main>
 </body>

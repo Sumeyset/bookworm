@@ -2,7 +2,7 @@
 <div class="barnaby" data-barnaby data-chat-url="{{ route('barnaby.chat') }}" data-user="{{ auth()->id() }}" data-name="{{ Str::before(auth()->user()->name, ' ') }}">
     <button type="button" class="barnaby-fab" data-barnaby-open aria-label="Ask Barnaby, your reading worm" aria-expanded="false" aria-controls="barnaby-panel">
         <x-barnaby-avatar class="barnaby-fab__avatar" />
-        <span class="barnaby-fab__label">Ask Barnaby</span>
+        <span class="barnaby-fab__label">{{ __('Ask Barnaby') }}</span>
     </button>
 
     <section id="barnaby-panel" class="barnaby-panel" data-barnaby-panel hidden role="dialog" aria-labelledby="barnaby-title">

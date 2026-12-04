@@ -56,7 +56,7 @@
             <p class="year-story__kicker">Month by month</p>
             <div class="year-story__months" aria-label="Books finished each month">
                 @foreach ($recap['months'] as $i => $count)
-                    <span style="--h: {{ $count ? max(6, $count / $maxMonth * 100) : 2 }}%"><b>{{ $count ?: '' }}</b><i>{{ \Carbon\Carbon::create()->month($i + 1)->format('M')[0] }}</i></span>
+                    <span style="--h: {{ $count ? max(6, $count / $maxMonth * 100) : 2 }}%"><b>{{ $count ?: '' }}</b><i>{{ \Carbon\Carbon::create()->month($i + 1)->translatedFormat('M')[0] }}</i></span>
                 @endforeach
             </div>
             @if ($recap['busiest_month'])

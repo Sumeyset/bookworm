@@ -1,9 +1,9 @@
 <x-app-layout>
-    <x-slot name="title">Tree shop · Bookworm</x-slot>
+    <x-slot name="title">{{ __('Tree shop · Bookworm') }}</x-slot>
     <x-slot name="header">
-        <x-page-header eyebrow="Spend what you’ve read" title="Tree shop" subtitle="Every book you read earns acorns. Spend them on decorations for your shelves — they show on every shelf style, and you can switch them on or off any time.">
+        <x-page-header :eyebrow="__('Spend what you’ve read')" :title="__('Tree shop')" :subtitle="__('Every book you read earns acorns. Spend them on decorations for your shelves — they show on every shelf style, and you can switch them on or off any time.')">
             <x-slot name="actions">
-                <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="btn-ghost">See my shelf &rarr;</a>
+                <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="btn-ghost">{{ __('See my shelf') }} &rarr;</a>
             </x-slot>
         </x-page-header>
     </x-slot>
@@ -25,7 +25,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <h2 class="font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ $name }}</h2>
                             @if ($window)
-                                <span class="shrink-0 rounded-full bg-[#fff1d6] px-2 py-0.5 text-[11px] font-semibold text-[#8a5a12] dark:bg-white/10 dark:text-[#f2c38b]">{{ $sale ? 'Seasonal' : 'Out of season' }}</span>
+                                <span class="shrink-0 rounded-full bg-[#fff1d6] px-2 py-0.5 text-[11px] font-semibold text-[#8a5a12] dark:bg-white/10 dark:text-[#f2c38b]">{{ $sale ? __('Seasonal') : __('Out of season') }}</span>
                             @endif
                         </div>
                         <p class="mt-1 flex-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ $description }}</p>
@@ -35,7 +35,7 @@
                                 @csrf
                                 <button class="shop-toggle" role="switch" aria-checked="{{ $on ? 'true' : 'false' }}">
                                     <span class="shop-toggle__track"><span class="shop-toggle__dot"></span></span>
-                                    {{ $on ? 'On your tree' : 'Put away' }}
+                                    {{ $on ? __('On your tree') : __('Put away') }}
                                 </button>
                             </form>
                         @elseif (! $sale)
@@ -44,7 +44,7 @@
                             <form method="POST" action="{{ route('shop.buy', $key) }}" class="mt-4">
                                 @csrf
                                 <button class="btn-primary w-full min-h-0 py-2" @disabled($short > 0)>
-                                    {{ $short > 0 ? $short . ' more acorns needed' : 'Buy for 🌰 ' . $price }}
+                                    {{ $short > 0 ? $short . ' more acorns needed' : __('Buy for 🌰 ') . $price }}
                                 </button>
                             </form>
                         @endif
@@ -53,12 +53,12 @@
                         @endif
                         @if ($sale && $friends->isNotEmpty())
                             <details class="shop-gift mt-3">
-                                <summary>🎁 Gift to a friend</summary>
+                                <summary>{{ __('🎁 Gift to a friend') }}</summary>
                                 <form method="POST" action="{{ route('shop.gift', $key) }}" class="mt-2 flex gap-2">
                                     @csrf
-                                    <label for="gift-{{ $key }}" class="sr-only">Friend</label>
+                                    <label for="gift-{{ $key }}" class="sr-only">{{ __('Friend') }}</label>
                                     <select id="gift-{{ $key }}" name="friend_id" required class="bw-input min-w-0 flex-1 py-1.5 text-sm">
-                                        <option value="">Choose a friend…</option>
+                                        <option value="">{{ __('Choose a friend…') }}</option>
                                         @foreach ($friends as $friend)
                                             <option value="{{ $friend->id }}">{{ $friend->name }}</option>
                                         @endforeach
@@ -74,16 +74,16 @@
 
         <aside class="space-y-5 lg:sticky lg:top-28 lg:self-start">
             <div class="rounded-3xl bg-gradient-to-br from-[#5a3a1e] via-[#7a4f2a] to-[#a8743c] p-5 text-[#fff8ef] shadow-bookplate">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#f2d49a]">Your acorns</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#f2d49a]">{{ __('Your acorns') }}</p>
                 <p class="mt-1 font-display text-6xl font-bold leading-none">🌰 {{ number_format($balance) }}</p>
-                <p class="mt-2 text-sm text-[#f1d9c4]">{{ $streak > 0 ? '🔥 ' . $streak . '-day reading streak' : 'Read today to start a streak.' }}</p>
+                <p class="mt-2 text-sm text-[#f1d9c4]">{{ $streak > 0 ? '🔥 ' . $streak . '-day reading streak' : __('Read today to start a streak.') }}</p>
             </div>
 
             <div id="streak-freeze" class="bw-card scroll-mt-28 p-5">
                 <div class="flex items-start gap-3">
                     <span class="text-3xl" aria-hidden="true">🧊</span>
                     <div class="min-w-0">
-                        <h2 class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">Streak freeze</h2>
+                        <h2 class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Streak freeze') }}</h2>
                         <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">Covers one day you miss, all by itself, so your streak keeps going. Hold up to {{ \App\Support\Streak::maxFor(auth()->user()) }}.</p>
                     </div>
                 </div>
@@ -92,34 +92,34 @@
                 <form method="POST" action="{{ route('shop.freeze') }}" class="mt-3">
                     @csrf
                     <button class="btn-primary w-full min-h-0 py-2" @disabled($freezes >= \App\Support\Streak::maxFor(auth()->user()) || $balance < \App\Support\Streak::FREEZE_PRICE)>
-                        {{ $freezes >= \App\Support\Streak::maxFor(auth()->user()) ? 'You’re all set' : 'Buy for 🌰 ' . \App\Support\Streak::FREEZE_PRICE }}
+                        {{ $freezes >= \App\Support\Streak::maxFor(auth()->user()) ? __('You’re all set') : __('Buy for 🌰 ') . \App\Support\Streak::FREEZE_PRICE }}
                     </button>
                 </form>
-                <a href="{{ route('profile.edit') }}" class="mt-2 block text-center text-xs font-semibold text-tan underline underline-offset-2">Streak reminders</a>
+                <a href="{{ route('profile.edit') }}" class="mt-2 block text-center text-xs font-semibold text-tan underline underline-offset-2">{{ __('Streak reminders') }}</a>
             </div>
 
             <div class="bw-card p-5">
-                <h2 class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">How to earn</h2>
+                <h2 class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('How to earn') }}</h2>
                 <ul class="mt-3 space-y-2 text-sm text-walnut dark:text-[#d4c2b9]">
-                    <li class="flex justify-between gap-3"><span>📖 Finish a book</span><b>50 + up to 50</b></li>
-                    <li class="flex justify-between gap-3"><span>🔖 Read 10 pages</span><b>1 <span class="font-normal text-tan">(30/day)</span></b></li>
-                    <li class="flex justify-between gap-3"><span>☀️ Read on a day</span><b>5</b></li>
-                    <li class="flex justify-between gap-3"><span>🔥 Every 7-day streak</span><b>25</b></li>
-                    <li class="flex justify-between gap-3"><span>✍️ Write a review</span><b>15</b></li>
-                    <li class="flex justify-between gap-3"><span>🎯 Halfway / full yearly goal</span><b>100 / 250</b></li>
+                    <li class="flex justify-between gap-3"><span>{{ __('📖 Finish a book') }}</span><b>{{ __('50 + up to 50') }}</b></li>
+                    <li class="flex justify-between gap-3"><span>{{ __('🔖 Read 10 pages') }}</span><b>1 <span class="font-normal text-tan">{{ __('(30/day)') }}</span></b></li>
+                    <li class="flex justify-between gap-3"><span>{{ __('☀️ Read on a day') }}</span><b>5</b></li>
+                    <li class="flex justify-between gap-3"><span>{{ __('🔥 Every 7-day streak') }}</span><b>25</b></li>
+                    <li class="flex justify-between gap-3"><span>{{ __('✍️ Write a review') }}</span><b>15</b></li>
+                    <li class="flex justify-between gap-3"><span>{{ __('🎯 Halfway / full yearly goal') }}</span><b>100 / 250</b></li>
                 </ul>
-                <p class="mt-3 text-xs text-tan">Longer books earn more (1 extra per 20 pages). Each book pays once, up to 3 finished books a day. Imported books don’t count.</p>
+                <p class="mt-3 text-xs text-tan">{{ __('Longer books earn more (1 extra per 20 pages). Each book pays once, up to 3 finished books a day. Imported books don’t count.') }}</p>
             </div>
 
             <div class="bw-card p-5">
-                <h2 class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">Recent acorns</h2>
+                <h2 class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Recent acorns') }}</h2>
                 @forelse ($history as $event)
                     <p class="mt-2 flex items-baseline justify-between gap-3 text-sm">
                         <span class="min-w-0 truncate text-walnut dark:text-[#d4c2b9]">{{ ucfirst($event->note ?? $event->reason) }}</span>
                         <b class="shrink-0 {{ $event->amount < 0 ? 'text-tan' : 'text-[#4f7a46] dark:text-[#9fd3a8]' }}">{{ $event->amount > 0 ? '+' : '' }}{{ $event->amount }}</b>
                     </p>
                 @empty
-                    <p class="mt-2 text-sm text-tan">Nothing yet — move your bookmark or finish a book!</p>
+                    <p class="mt-2 text-sm text-tan">{{ __('Nothing yet — move your bookmark or finish a book!') }}</p>
                 @endforelse
             </div>
         </aside>

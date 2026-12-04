@@ -78,7 +78,7 @@
                         <div class="flex h-full flex-col items-center justify-end gap-1.5">
                             @if ($count)<span class="text-[10px] font-semibold text-burgundy dark:text-[#E9A2AE]">{{ $count }}</span>@endif
                             <span class="w-full rounded-t-lg {{ $count ? 'bg-gradient-to-t from-burgundy to-[#c25670]' : 'bg-warmborder dark:bg-white/10' }}" style="height: {{ $count ? max(8, $count / $maxMonth * 100) : 3 }}%"></span>
-                            <span class="text-[10px] text-tan">{{ \Carbon\Carbon::create()->month($i + 1)->format('M') }}</span>
+                            <span class="text-[10px] text-tan">{{ \Carbon\Carbon::create()->month($i + 1)->translatedFormat('M') }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -115,7 +115,7 @@
                         <div class="min-w-0">
                             <p class="eyebrow">{{ $label }}</p>
                             <p class="mt-1 font-serif text-lg font-semibold leading-tight text-ink dark:text-[#F4E9E2]">{{ $item->book->title }}</p>
-                            <p class="mt-1 text-xs text-tan">{{ $label === 'Longest read' && ($item->total_pages || $item->book->page_count) ? number_format($item->total_pages ?: $item->book->page_count) . ' pages' : $item->read_at?->format('M j') }}</p>
+                            <p class="mt-1 text-xs text-tan">{{ $label === 'Longest read' && ($item->total_pages || $item->book->page_count) ? number_format($item->total_pages ?: $item->book->page_count) . ' pages' : $item->read_at?->translatedFormat('M j') }}</p>
                         </div>
                     @else
                         <div><p class="eyebrow">{{ $label }}</p><p class="mt-2 text-sm text-tan">Not yet.</p></div>

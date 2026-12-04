@@ -67,10 +67,10 @@
                     <div class="mt-4 grid h-32 grid-cols-12 items-end gap-1.5 sm:gap-2" aria-label="Books read each month">
                         @foreach ($readingStats['monthly_reads'] as $monthIndex => $count)
                             @php $barHeight = $count > 0 ? max(14, min(100, $count * 18)) : 4; @endphp
-                            <div class="flex h-full flex-col items-center justify-end gap-1.5" aria-label="{{ $count }} {{ Str::plural('book', $count) }} in {{ \Carbon\Carbon::create()->month($monthIndex + 1)->format('F') }}">
+                            <div class="flex h-full flex-col items-center justify-end gap-1.5" aria-label="{{ $count }} {{ Str::plural('book', $count) }} in {{ \Carbon\Carbon::create()->month($monthIndex + 1)->translatedFormat('F') }}">
                                 @if ($count)<span class="text-[10px] font-semibold text-burgundy dark:text-[#E9A2AE]">{{ $count }}</span>@endif
                                 <span class="w-full rounded-t-lg {{ $count ? 'bg-gradient-to-t from-burgundy to-burgundy-hover dark:from-burgundy-dark dark:to-[#c25670]' : 'bg-warmborder dark:bg-white/10' }}" style="height: {{ $barHeight }}%"></span>
-                                <span class="text-[10px] text-tan dark:text-[#c7a491]">{{ \Carbon\Carbon::create()->month($monthIndex + 1)->format('M') }}</span>
+                                <span class="text-[10px] text-tan dark:text-[#c7a491]">{{ \Carbon\Carbon::create()->month($monthIndex + 1)->translatedFormat('M') }}</span>
                             </div>
                         @endforeach
                     </div>

@@ -63,12 +63,12 @@ class WelcomeController extends Controller
         $readToday = $user->readingSessions()->whereDate('read_on', $user->localToday()->toDateString())->exists();
         // First steps for new readers; the card disappears once they're all done.
         $gettingStarted = [
-            ['📚', 'Add your first book', 'Search or import your list.', $shelfCount > 0, route('books.index')],
-            ['🎯', 'Tell us what you like', 'Favourite genres and a yearly goal.', (bool) $user->onboarding_completed_at, route('onboarding.show')],
-            ['🪟', 'Choose your room', 'A tree, a window nook, wall shelves…', (bool) $user->shelf_style, route('users.show', $user->username) . '#bookshelf'],
-            ['👋', 'Follow a reader', 'See what friends are reading.', $user->following()->exists(), route('users.index')],
-            ['🖼️', 'Add a photo or bio', 'Help friends recognise you.', (bool) ($user->profile_photo_path || $user->bio), route('profile.edit')],
-            ['☕', 'Join a club or reading room', 'Read along with others.', $user->bookClubs()->exists(), route('clubs.index')],
+            ['📚', __('Add your first book'), __('Search or import your list.'), $shelfCount > 0, route('books.index')],
+            ['🎯', __('Tell us what you like'), __('Favourite genres and a yearly goal.'), (bool) $user->onboarding_completed_at, route('onboarding.show')],
+            ['🪟', __('Choose your room'), __('A tree, a window nook, wall shelves…'), (bool) $user->shelf_style, route('users.show', $user->username) . '#bookshelf'],
+            ['👋', __('Follow a reader'), __('See what friends are reading.'), $user->following()->exists(), route('users.index')],
+            ['🖼️', __('Add a photo or bio'), __('Help friends recognise you.'), (bool) ($user->profile_photo_path || $user->bio), route('profile.edit')],
+            ['☕', __('Join a club or reading room'), __('Read along with others.'), $user->bookClubs()->exists(), route('clubs.index')],
         ];
         $gettingStartedDone = collect($gettingStarted)->where(3, true)->count();
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#4A1220">
-    <title>Bookworm — Your reading life, beautifully shelved</title>
+    <title>{{ __('Bookworm — Your reading life, beautifully shelved') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
         <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -15,7 +15,7 @@
     @include('layouts.partials.head-assets')
 </head>
 <body id="top" class="bg-ivory font-sans text-ink antialiased dark:bg-wineblack dark:text-[#F4E9E2]">
-    <a href="#main" class="skip-link">Skip to main content</a>
+    <a href="#main" class="skip-link">{{ __('Skip to main content') }}</a>
     <div class="paper-grain min-h-screen overflow-x-hidden">
         @include('layouts.navigation')
 
@@ -65,19 +65,19 @@
             <section class="landing-hero">
                 <div class="mx-auto max-w-6xl px-5 pt-14 text-center sm:px-8 sm:pt-20">
                     <p class="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-paper/70 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-tan dark:bg-white/5 dark:text-[#c7a491]">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#7FA35B]"></span> A living library for readers
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#7FA35B]"></span> {{ __('A living library for readers') }}
                     </p>
                     <h1 class="font-display mx-auto mt-6 max-w-4xl text-5xl font-bold leading-[0.95] text-ink dark:text-[#F4E9E2] sm:text-6xl lg:text-7xl">
-                        Your reading life, <span class="text-burgundy dark:text-burgundy-dark">beautifully shelved.</span>
+                        {{ __('Your reading life,') }} <span class="text-burgundy dark:text-burgundy-dark">{{ __('beautifully shelved.') }}</span>
                     </h1>
                     <p class="mx-auto mt-6 max-w-2xl text-lg leading-8 text-walnut dark:text-[#d4c2b9]">
-                        Every book you read finds a place in your own cosy room. Track your reading, keep your streak, read with friends, and let Barnaby the bookworm find your next favourite.
+                        {{ __('Every book you read finds a place in your own cosy room. Track your reading, keep your streak, read with friends, and let Barnaby the bookworm find your next favourite.') }}
                     </p>
                     <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-                        <a href="{{ route('register') }}" class="btn-primary px-7 py-3.5 text-base">Start your shelf — it’s free</a>
-                        <a href="#features" class="btn-ghost px-6 py-3.5 text-base">See what’s inside <span aria-hidden="true">&darr;</span></a>
+                        <a href="{{ route('register') }}" class="btn-primary px-7 py-3.5 text-base">{{ __('Start your shelf — it’s free') }}</a>
+                        <a href="#features" class="btn-ghost px-6 py-3.5 text-base">{{ __('See what’s inside') }} <span aria-hidden="true">&darr;</span></a>
                     </div>
-                    <p class="mt-4 text-sm text-tan dark:text-[#c7a491]">Already a reader? <a href="{{ route('login') }}" class="font-semibold text-burgundy underline underline-offset-4 dark:text-burgundy-dark">Log in</a></p>
+                    <p class="mt-4 text-sm text-tan dark:text-[#c7a491]">{{ __('Already a reader?') }} <a href="{{ route('login') }}" class="font-semibold text-burgundy underline underline-offset-4 dark:text-burgundy-dark">{{ __('Log in') }}</a></p>
                 </div>
 
                 {{-- A room you can play with --}}
@@ -94,38 +94,38 @@
                             @endforeach
                             <span class="landing-room__shade" aria-hidden="true"></span>
                         </div>
-                        <figcaption class="sr-only">A sample Bookworm room: a window nook with shelves full of books on both sides.</figcaption>
+                        <figcaption class="sr-only">{{ __('A sample Bookworm room: a window nook with shelves full of books on both sides.') }}</figcaption>
 
                         {{-- Little glimpses of the app around the room --}}
-                        <div class="landing-chip landing-chip--streak" aria-hidden="true"><span class="text-2xl">🔥</span><span><b>12-day streak</b><small>You read today</small></span></div>
+                        <div class="landing-chip landing-chip--streak" aria-hidden="true"><span class="text-2xl">🔥</span><span><b>{{ __('12-day streak') }}</b><small>{{ __('You read today') }}</small></span></div>
                         <div class="landing-chip landing-chip--reading" aria-hidden="true">
                             <span class="landing-chip__cover" style="--spine: #4e6b39;"></span>
-                            <span><b>Moss &amp; Stars</b><small>Page 214 · 64%</small><i class="landing-chip__bar"><i style="width: 64%"></i></i></span>
+                            <span><b>Moss &amp; Stars</b><small>{{ __('Page 214 · 64%') }}</small><i class="landing-chip__bar"><i style="width: 64%"></i></i></span>
                         </div>
                         <div class="landing-chip landing-chip--barnaby" aria-hidden="true">
                             <x-barnaby-avatar class="h-10 w-10 shrink-0" />
-                            <span><b>Barnaby</b><small>Loved Moss &amp; Stars? Try <em>The Paper Fox</em> next.</small></span>
+                            <span><b>{{ __('Barnaby') }}</b><small>Loved Moss &amp; Stars? Try <em>{{ __('The Paper Fox') }}</em> {{ __('next.') }}</small></span>
                         </div>
                     </figure>
 
-                    <p class="landing-now sky-note"><span data-landing-now></span> — the view outside follows the real sky where you are. <button type="button" data-sky-locate>Not your sky? Use my location</button></p>
+                    <p class="landing-now sky-note"><span data-landing-now></span> {{ __('— the view outside follows the real sky where you are.') }} <button type="button" data-sky-locate>{{ __('Not your sky? Use my location') }}</button></p>
                 </div>
             </section>
 
             {{-- Features --}}
             <section id="features" class="scroll-mt-24 mx-auto max-w-6xl px-5 py-20 sm:px-8">
                 <div class="mx-auto max-w-2xl text-center">
-                    <p class="eyebrow">Everything a reader needs</p>
-                    <h2 class="font-display mt-3 text-4xl font-bold text-ink dark:text-[#F4E9E2] sm:text-5xl">More than a list of books.</h2>
+                    <p class="eyebrow">{{ __('Everything a reader needs') }}</p>
+                    <h2 class="font-display mt-3 text-4xl font-bold text-ink dark:text-[#F4E9E2] sm:text-5xl">{{ __('More than a list of books.') }}</h2>
                 </div>
                 <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ([
-                        ['🪴', 'A room that grows', 'Your books stand on real shelves: a living tree, a window nook, wall shelves or a Christmas tree. Decorate it with things you earn by reading.', '#e9f0dd'],
-                        ['📖', 'Read and track anything', 'Open your own PDFs and EPUBs in a calm reader, or log paper books and audiobooks by page or minute. Your bookmark follows you.', '#f6e6d4'],
-                        ['🔥', 'Streaks & challenges', 'Keep a gentle daily streak, take on monthly challenges and collect badges and acorns along the way.', '#f8e1d6'],
-                        ['🐛', 'Barnaby, your book buddy', 'Ask Barnaby what to read next, who a character was, or where you left off. He knows your shelf.', '#f3dde3'],
-                        ['👥', 'Read together', 'Book clubs, buddy reads and live reading rooms with a shared timer. Leave sticky notes on a friend’s books.', '#e1e9f1'],
-                        ['✨', 'Your year in books', 'A beautiful recap of everything you read, ready to share at the end of the year.', '#f6efd6'],
+                        ['🪴', __('A room that grows'), __('Your books stand on real shelves: a living tree, a window nook, wall shelves or a Christmas tree. Decorate it with things you earn by reading.'), '#e9f0dd'],
+                        ['📖', __('Read and track anything'), __('Open your own PDFs and EPUBs in a calm reader, or log paper books and audiobooks by page or minute. Your bookmark follows you.'), '#f6e6d4'],
+                        ['🔥', __('Streaks & challenges'), __('Keep a gentle daily streak, take on monthly challenges and collect badges and acorns along the way.'), '#f8e1d6'],
+                        ['🐛', __('Barnaby, your book buddy'), __('Ask Barnaby what to read next, who a character was, or where you left off. He knows your shelf.'), '#f3dde3'],
+                        ['👥', __('Read together'), __('Book clubs, buddy reads and live reading rooms with a shared timer. Leave sticky notes on a friend’s books.'), '#e1e9f1'],
+                        ['✨', __('Your year in books'), __('A beautiful recap of everything you read, ready to share at the end of the year.'), '#f6efd6'],
                     ] as [$emoji, $title, $copy, $tint])
                         <article class="bw-card landing-feature p-6" style="--tint: {{ $tint }};">
                             <span class="landing-feature__icon" aria-hidden="true">{{ $emoji }}</span>
@@ -141,10 +141,10 @@
                 <div class="mx-auto max-w-6xl px-5 sm:px-8">
                     <div class="flex flex-wrap items-end justify-between gap-4">
                         <div class="max-w-xl">
-                            <p class="eyebrow">Pick your room</p>
-                            <h2 class="font-display mt-3 text-4xl font-bold text-ink dark:text-[#F4E9E2] sm:text-5xl">Four places to keep your books.</h2>
+                            <p class="eyebrow">{{ __('Pick your room') }}</p>
+                            <h2 class="font-display mt-3 text-4xl font-bold text-ink dark:text-[#F4E9E2] sm:text-5xl">{{ __('Four places to keep your books.') }}</h2>
                         </div>
-                        <p class="max-w-sm text-sm leading-6 text-walnut dark:text-[#d4c2b9]">Switch any time. Your books move with you, and the spines take their colour from each book’s cover.</p>
+                        <p class="max-w-sm text-sm leading-6 text-walnut dark:text-[#d4c2b9]">{{ __('Switch any time. Your books move with you, and the spines take their colour from each book’s cover.') }}</p>
                     </div>
                     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                         @foreach ([
@@ -168,14 +168,14 @@
             {{-- How it works --}}
             <section class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
                 <div class="mx-auto max-w-2xl text-center">
-                    <p class="eyebrow">Three small steps</p>
-                    <h2 class="font-display mt-3 text-4xl font-bold text-ink dark:text-[#F4E9E2] sm:text-5xl">Start in a minute.</h2>
+                    <p class="eyebrow">{{ __('Three small steps') }}</p>
+                    <h2 class="font-display mt-3 text-4xl font-bold text-ink dark:text-[#F4E9E2] sm:text-5xl">{{ __('Start in a minute.') }}</h2>
                 </div>
                 <ol class="landing-steps mt-12">
                     @foreach ([
-                        ['Shelve your books', 'Search any book, or bring your list from another reading app with a CSV file.'],
-                        ['Read a little each day', 'Move your bookmark, log minutes for audiobooks, and watch your streak and your room grow.'],
-                        ['Share what you love', 'Follow friends, post reviews and quotes, join a club, or read side by side in a live room.'],
+                        [__('Shelve your books'), __('Search any book, or bring your list from another reading app with a CSV file.')],
+                        [__('Read a little each day'), __('Move your bookmark, log minutes for audiobooks, and watch your streak and your room grow.')],
+                        [__('Share what you love'), __('Follow friends, post reviews and quotes, join a club, or read side by side in a live room.')],
                     ] as $i => [$title, $copy])
                         <li class="bw-card p-6">
                             <span class="landing-steps__num">{{ $i + 1 }}</span>
@@ -188,13 +188,13 @@
 
             {{-- Questions --}}
             <section class="mx-auto max-w-3xl px-5 pb-6 sm:px-8">
-                <h2 class="font-display text-center text-4xl font-bold text-ink dark:text-[#F4E9E2]">Questions</h2>
+                <h2 class="font-display text-center text-4xl font-bold text-ink dark:text-[#F4E9E2]">{{ __('Questions') }}</h2>
                 <div class="mt-8 space-y-3">
                     @foreach ([
-                        ['Is Bookworm free?', 'Yes. Your shelf, the reader, streaks, clubs and Barnaby are all free. An optional Pro plan adds a few extras for readers who want more.'],
-                        ['Can I bring my books from another app?', 'Yes. Export your library as a CSV file from your old reading app and import it. Ratings, dates and shelves come along.'],
-                        ['Who can see my shelf?', 'You decide. Make your account private so only approved followers see it, hide your activity, or share a public link to your room.'],
-                        ['Can I read my own ebooks?', 'Upload PDF or EPUB files you own and read them in Bookworm. Your files stay private to you.'],
+                        [__('Is Bookworm free?'), __('Yes. Your shelf, the reader, streaks, clubs and Barnaby are all free. An optional Pro plan adds a few extras for readers who want more.')],
+                        [__('Can I bring my books from another app?'), __('Yes. Export your library as a CSV file from your old reading app and import it. Ratings, dates and shelves come along.')],
+                        [__('Who can see my shelf?'), __('You decide. Make your account private so only approved followers see it, hide your activity, or share a public link to your room.')],
+                        [__('Can I read my own ebooks?'), __('Upload PDF or EPUB files you own and read them in Bookworm. Your files stay private to you.')],
                     ] as [$q, $a])
                         <details class="landing-faq bw-card">
                             <summary>{{ $q }}</summary>
@@ -210,11 +210,11 @@
                     <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
                     <x-logo variant="image" class="relative w-24 shrink-0 rotate-3 sm:w-28" />
                     <div class="relative sm:mr-auto">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#F1D9C4]/80">A little home for stories</p>
-                        <h2 class="font-display mt-3 text-4xl font-bold">Your first shelf is waiting.</h2>
-                        <p class="mt-2 text-sm text-[#F1D9C4]">Make an account and place your first book today.</p>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#F1D9C4]/80">{{ __('A little home for stories') }}</p>
+                        <h2 class="font-display mt-3 text-4xl font-bold">{{ __('Your first shelf is waiting.') }}</h2>
+                        <p class="mt-2 text-sm text-[#F1D9C4]">{{ __('Make an account and place your first book today.') }}</p>
                     </div>
-                    <a href="{{ route('register') }}" class="relative inline-flex shrink-0 rounded-full bg-[#FFF8EF] px-7 py-3.5 text-sm font-semibold text-burgundy-deep shadow-lg transition hover:-translate-y-0.5">Join Bookworm</a>
+                    <a href="{{ route('register') }}" class="relative inline-flex shrink-0 rounded-full bg-[#FFF8EF] px-7 py-3.5 text-sm font-semibold text-burgundy-deep shadow-lg transition hover:-translate-y-0.5">{{ __('Join Bookworm') }}</a>
                 </div>
             </section>
         </main>
