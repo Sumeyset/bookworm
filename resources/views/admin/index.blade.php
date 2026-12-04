@@ -95,6 +95,7 @@
                         <input id="admin-q" name="q" value="{{ $search }}" placeholder="Name, username or email" class="bw-input min-h-0 py-2 text-sm">
                     </form>
                     <a href="{{ route('admin.reports') }}" class="btn-ghost min-h-0 py-2">Reports →</a>
+                    <a href="{{ route('admin.bookshops') }}" class="btn-ghost min-h-0 py-2">Bookshops →</a>
                 </div>
             </div>
             <div class="mt-4 overflow-x-auto">

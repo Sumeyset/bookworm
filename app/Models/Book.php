@@ -70,27 +70,6 @@ class Book extends Model
         return $user && $this->isReaderAdded() && ($user->is_admin || $user->id === $this->added_by);
     }
 
-    /**
-     * Where to borrow or buy a copy: [label, emoji, url]. ISBN when we have it, otherwise title and author.
-     *
-     * @return array<int, array{0: string, 1: string, 2: string}>
-     */
-    public function findCopyLinks(): array
-    {
-        $query = $this->isbn ?: trim($this->title . ' ' . $this->author_name);
-        $q = rawurlencode($query);
-        $openLibrary = preg_match('/^OL\d+W$/', (string) $this->ol_id)
-            ? 'https://openlibrary.org/works/' . $this->ol_id
-            : 'https://openlibrary.org/search?q=' . $q;
-
-        return [
-            ['Borrow free (Open Library)', '📖', $openLibrary],
-            ['Find it in a library near you', '🏛️', 'https://search.worldcat.org/search?q=' . $q],
-            ['Google Books', '🔎', 'https://www.google.com/search?tbm=bks&q=' . $q],
-            ['Buy from a bookshop', '🛍️', 'https://bookshop.org/search?keywords=' . $q],
-        ];
-    }
-
     /** Cover URL served from our own cache (see CoverController). */
     public function getCoverSrcAttribute(): ?string
     {

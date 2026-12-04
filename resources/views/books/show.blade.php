@@ -116,10 +116,14 @@
                     </div>
                     <div class="find-copy mt-4" aria-label="Find a copy">
                         <span class="find-copy__label">Find a copy:</span>
-                        @foreach ($book->findCopyLinks() as [$label, $emoji, $url])
-                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer nofollow" class="find-copy__link"><span aria-hidden="true">{{ $emoji }}</span> {{ $label }}<span class="sr-only"> (opens in a new tab)</span></a>
+                        @php($shops = \App\Models\Bookshop::forReader(auth()->user()))
+                        @foreach ($shops as $shop)
+                            <a href="{{ route('bookshops.go', [$shop, $book]) }}" target="_blank" rel="noopener nofollow sponsored" class="find-copy__link {{ $shop->is_partner ? 'is-partner' : '' }}" data-no-prefetch><span aria-hidden="true">{{ $shop->emoji }}</span> {{ $shop->name }}@if ($shop->is_partner)<span class="find-copy__partner">Partner</span>@endif<span class="sr-only"> (opens in a new tab)</span></a>
                         @endforeach
                     </div>
+                    @if ($shops->contains(fn ($s) => filled($s->affiliate_code) || $s->is_partner))
+                        <p class="mt-1 text-[11px] text-tan dark:text-[#c7a491]">Some of these links earn Bookworm a small commission, at no extra cost to you. It helps keep Bookworm free and ad-free.</p>
+                    @endif
                 </div>
             </section>
 

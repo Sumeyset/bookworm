@@ -70,6 +70,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin', [\App\Http\Controllers\AdminController::class, 'index'])->name('admin.index');
         Route::post('/admin/users/{user}/suspend', [\App\Http\Controllers\AdminController::class, 'suspend'])->name('admin.users.suspend');
         Route::delete('/admin/books/{book}', [\App\Http\Controllers\AdminController::class, 'destroyBook'])->name('admin.books.destroy');
+        Route::get('/admin/bookshops', [\App\Http\Controllers\BookshopController::class, 'index'])->name('admin.bookshops');
+        Route::post('/admin/bookshops', [\App\Http\Controllers\BookshopController::class, 'store'])->name('admin.bookshops.store');
+        Route::put('/admin/bookshops/{bookshop}', [\App\Http\Controllers\BookshopController::class, 'update'])->name('admin.bookshops.update');
+        Route::delete('/admin/bookshops/{bookshop}', [\App\Http\Controllers\BookshopController::class, 'destroy'])->name('admin.bookshops.destroy');
     });
     Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports');
     Route::post('/admin/reports/{report}', [ReportController::class, 'resolve'])->name('admin.reports.resolve');
@@ -166,6 +170,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/shelf-notes/{note}', [\App\Http\Controllers\ShelfNoteController::class, 'destroy'])->name('shelf-notes.destroy');
     Route::get('/pro', [\App\Http\Controllers\ProController::class, 'show'])->name('pro.show');
     Route::get('/insights', \App\Http\Controllers\InsightsController::class)->name('insights.show');
+    Route::get('/go/{bookshop}/{book}', [\App\Http\Controllers\BookshopController::class, 'go'])->middleware('throttle:60,1')->name('bookshops.go');
     Route::post('/pro/checkout', [\App\Http\Controllers\ProController::class, 'checkout'])->middleware('throttle:10,1')->name('pro.checkout');
     Route::post('/pro/portal', [\App\Http\Controllers\ProController::class, 'portal'])->name('pro.portal');
     Route::post('/pro/cancel', [\App\Http\Controllers\ProController::class, 'cancel'])->middleware('throttle:10,1')->name('pro.cancel');
