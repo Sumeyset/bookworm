@@ -54,6 +54,21 @@ INI
 sudo systemctl restart php8.3-fpm
 ```
 
+## 1b. Lock down the server
+
+```bash
+# Security updates install themselves
+sudo apt -y install unattended-upgrades fail2ban
+sudo dpkg-reconfigure -plow unattended-upgrades
+# fail2ban blocks addresses that keep guessing SSH passwords (works out of the box)
+sudo systemctl enable --now fail2ban
+# Sign in to the server only with your SSH key (Oracle sets this up), never a password
+sudo sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/; s/^#\?PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+sudo systemctl restart ssh
+```
+
+Only ports 22 (SSH), 80 and 443 should be open (step 0). MySQL listens on the server itself only — keep it that way.
+
 ## 2. Database
 
 ```bash
@@ -106,6 +121,8 @@ MAIL_PASSWORD=your-smtp-key
 MAIL_FROM_ADDRESS="hello@your-domain.com"   # also shown on the Privacy and Terms pages
 MAIL_FROM_NAME="Bookworm"
 REQUIRE_EMAIL_VERIFICATION=true   # new readers confirm their email (turn on once email works)
+SESSION_ENCRYPT=true
+ADMIN_REQUIRES_TWO_FACTOR=true   # admins must use two-step sign-in (the default in production)
 
 # Barnaby (at least one)
 GEMINI_API_KEY=...
@@ -128,6 +145,7 @@ php artisan migrate --force
 php artisan storage:link
 php artisan optimize
 sudo chown -R www-data:www-data storage bootstrap/cache
+sudo chown $USER:www-data .env && chmod 640 .env   # your keys: readable by the web server, hidden from everyone else
 php artisan bookworm:admin your-username   # after you sign up on the site
 ```
 

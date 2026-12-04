@@ -1,0 +1,17 @@
+# Weekly pull requests when a dependency has an update (security fixes included).
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: "/"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      laravel-and-symfony:
+        patterns: ["laravel/*", "symfony/*"]
+  - package-ecosystem: npm
+    directory: "/"
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: monthly }
