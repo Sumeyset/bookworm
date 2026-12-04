@@ -294,3 +294,17 @@ test('saved quotes are private by default and sharing can be revoked', function 
     $this->actingAs($owner)->post(route('quotes.share', $quote))->assertRedirect();
     $this->get(route('quotes.public', $quote->share_token))->assertNotFound();
 });
+
+test('readers can switch off kinds of notifications', function () {
+    $me = \App\Models\User::factory()->create();
+    $fan = \App\Models\User::factory()->create();
+
+    $this->actingAs($me)->get(route('profile.edit'))->assertSee('Notify me about')->assertSee('Likes on my posts');
+    // Keep everything except likes and new followers.
+    $this->actingAs($me)->patch(route('settings.reminders'), ['reminder_hour' => 20, 'notify' => ['comments', 'friends', 'together', 'reading']])->assertSessionHasNoErrors();
+    expect($me->fresh()->muted_notifications)->toEqualCanonicalizing(['likes', 'follows']);
+
+    \App\Notifications\BookwormNotification::send($me->fresh(), 'like', 'Someone liked your post', '/', $fan);
+    \App\Notifications\BookwormNotification::send($me->fresh(), 'comment', 'Someone replied', '/', $fan);
+    expect($me->fresh()->notifications()->pluck('data')->pluck('kind')->all())->toBe(['comment']);
+});

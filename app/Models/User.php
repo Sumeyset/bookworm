@@ -63,6 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'decor_positions' => 'array',
             'pro_until' => 'datetime',
             'weekly_email' => 'boolean',
+            'muted_notifications' => 'array',
             'last_digest_at' => 'datetime',
             'hide_activity' => 'boolean',
             'is_admin' => 'boolean',
@@ -299,6 +300,14 @@ class User extends Authenticatable implements MustVerifyEmail
         $start = $this->localToday();
 
         return [$start->copy()->utc(), $start->copy()->endOfDay()->utc()];
+    }
+
+    /** Has the reader switched this kind of notification off in Settings? */
+    public function wantsNotification(string $kind): bool
+    {
+        $group = \App\Notifications\BookwormNotification::groupOf($kind);
+
+        return ! $group || ! in_array($group, $this->muted_notifications ?? [], true);
     }
 
     /** Only send the confirmation email when confirming is switched on (REQUIRE_EMAIL_VERIFICATION). */

@@ -40,9 +40,30 @@ class BookwormNotification extends Notification
     }
 
     /** Send unless the recipient is the one who did the thing. */
+    /** Groups readers can switch off in Settings: group => [label, kinds]. Reports and account notices always go through. */
+    public const GROUPS = [
+        'likes' => ['Likes on my posts', ['like']],
+        'comments' => ['Replies and sticky notes', ['comment', 'note']],
+        'follows' => ['New followers and follow requests', ['follow']],
+        'friends' => ['Friends starting, finishing or reviewing books', ['started', 'finished', 'reviewed']],
+        'together' => ['Book clubs and buddy reads', ['club', 'buddy']],
+        'reading' => ['My reading: streaks, goals, badges, gifts and picks', ['streak', 'goal', 'badge', 'series', 'barnaby', 'gift']],
+    ];
+
+    public static function groupOf(string $kind): ?string
+    {
+        foreach (self::GROUPS as $group => [, $kinds]) {
+            if (in_array($kind, $kinds, true)) {
+                return $group;
+            }
+        }
+
+        return null;
+    }
+
     public static function send(?User $to, string $kind, string $message, string $url, ?User $actor = null): void
     {
-        if (! $to || ($actor && $to->is($actor)) || ($actor && $to->isBlockedWith($actor))) {
+        if (! $to || ! $to->wantsNotification($kind) || ($actor && $to->is($actor)) || ($actor && $to->isBlockedWith($actor))) {
             return;
         }
 

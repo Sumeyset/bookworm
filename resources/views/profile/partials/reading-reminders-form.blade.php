@@ -19,6 +19,19 @@
         </span>
     </label>
 
+    <fieldset class="rounded-2xl border border-warmborder/70 p-4 dark:border-white/10">
+        <legend class="px-1 font-semibold text-ink dark:text-[#F4E9E2]">🔔 Notify me about</legend>
+        <p class="text-xs text-tan dark:text-[#c7a491]">In the app and on your phone. Untick anything you’d rather not hear about.</p>
+        <div class="mt-3 grid gap-2 sm:grid-cols-2">
+            @foreach (\App\Notifications\BookwormNotification::GROUPS as $group => [$label])
+                <label class="flex items-start gap-2.5 text-sm text-walnut dark:text-[#d4c2b9]">
+                    <input type="checkbox" name="notify[]" value="{{ $group }}" class="mt-0.5 rounded border-warmborder text-burgundy focus:ring-burgundy" @checked(! in_array($group, $user->muted_notifications ?? [], true))>
+                    <span>{{ $label }}</span>
+                </label>
+            @endforeach
+        </div>
+    </fieldset>
+
     <div>
         <label for="reminder_hour" class="block text-sm font-semibold text-ink dark:text-[#F4E9E2]">Remind me at</label>
         <select id="reminder_hour" name="reminder_hour" class="bw-input mt-1 w-40">

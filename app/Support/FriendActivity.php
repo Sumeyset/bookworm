@@ -59,7 +59,7 @@ class FriendActivity
             ->with(['shelfItems' => fn ($items) => $items->where('book_id', $book->id)])
             ->get()
             ->each(function (User $follower) use ($reader, $book, $kind, $message, $skip) {
-                if (self::alreadyTold($follower, $kind, $reader, $book) || ($skip && $skip($follower))) {
+                if (! $follower->wantsNotification($kind) || self::alreadyTold($follower, $kind, $reader, $book) || ($skip && $skip($follower))) {
                     return;
                 }
 

@@ -14,13 +14,18 @@ class SettingsController extends Controller
             'streak_reminder' => ['nullable', 'boolean'],
             'reminder_hour' => ['required', 'integer', 'between:0,23'],
             'timezone' => ['nullable', 'timezone:all'],
+            'notify' => ['nullable', 'array'],
+            'notify.*' => [\Illuminate\Validation\Rule::in(array_keys(\App\Notifications\BookwormNotification::GROUPS))],
         ]);
+        // Every group left unticked is muted.
+        $muted = array_values(array_diff(array_keys(\App\Notifications\BookwormNotification::GROUPS), $validated['notify'] ?? []));
 
         $request->user()->forceFill([
             'streak_reminder' => $request->boolean('streak_reminder'),
             'weekly_email' => $request->boolean('weekly_email'),
             'reminder_hour' => (int) $validated['reminder_hour'],
             'timezone' => $validated['timezone'] ?? $request->user()->timezone,
+            'muted_notifications' => $muted ?: null,
         ])->save();
 
         return back()->with('status', 'reminders-updated');
