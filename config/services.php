@@ -29,6 +29,23 @@ return [
     ],
 
     // Bookworm Pro payments (see App\Support\Pro). Keys only in .env.
+    // Paddle: a "merchant of record" that also handles VAT/sales tax, and pays out to Azerbaijan and most countries.
+    'paddle' => [
+        'environment' => env('PADDLE_ENV', 'sandbox'), // "sandbox" for testing, "production" when live
+        'api_key' => env('PADDLE_API_KEY'),
+        'client_token' => env('PADDLE_CLIENT_TOKEN'),
+        'webhook_secret' => env('PADDLE_WEBHOOK_SECRET'),
+        'price_monthly' => env('PADDLE_PRICE_MONTHLY'),
+        'price_yearly' => env('PADDLE_PRICE_YEARLY'),
+    ],
+
+    // What the Pro page shows for each plan (set these to match your Paddle/Stripe prices).
+    'pro_prices' => [
+        'monthly' => env('PRO_PRICE_MONTHLY_LABEL', '$2.99 a month'),
+        'yearly' => env('PRO_PRICE_YEARLY_LABEL', '$19.99 a year'),
+        'trial_days' => (int) env('PRO_TRIAL_DAYS', 7),
+    ],
+
     'stripe' => [
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),

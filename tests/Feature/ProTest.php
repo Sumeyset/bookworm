@@ -76,3 +76,57 @@ test('if Stripe can’t cancel, the account is kept so nobody is billed for a de
     $this->actingAs($user)->from(route('profile.edit'))->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasErrorsIn('userDeletion', 'password');
     expect(\App\Models\User::find($user->id))->not->toBeNull();
 });
+
+test('reading insights: full for Pro, a preview for free readers', function () {
+    $free = \App\Models\User::factory()->create();
+    $pro = \App\Models\User::factory()->create(['pro_until' => now()->addMonth()]);
+    $book = \App\Models\Book::create(['ol_id' => 'OL-INS', 'title' => 'Insightful', 'author_name' => 'Ina Author', 'page_count' => 300]);
+    foreach ([$free, $pro] as $u) {
+        $u->shelfItems()->create(['book_id' => $book->id, 'status' => 'read', 'read_at' => now(), 'started_at' => now()->subDays(6)]);
+        \App\Models\ReadingSession::log($u->id, $book->id, 40);
+    }
+
+    $this->actingAs($free)->get(route('insights.show'))->assertOk()->assertSee('Books this year')->assertSee('See all your insights with Pro');
+    $this->actingAs($pro)->get(route('insights.show'))->assertOk()->assertSee('Ina Author')->assertDontSee('See all your insights with Pro');
+});
+
+test('free readers get 500 MB for their own books, Pro readers 10 GB', function () {
+    \Illuminate\Support\Facades\Storage::fake('local');
+    $user = \App\Models\User::factory()->create();
+    $book = \App\Models\Book::create(['ol_id' => 'OL-Q', 'title' => 'Big Book']);
+    $user->bookPdfs()->create(['book_id' => $book->id, 'path' => 'x.pdf', 'original_name' => 'x.pdf', 'size_bytes' => 499 * 1024 * 1024]);
+
+    $file = \Illuminate\Http\UploadedFile::fake()->create('more.pdf', 2048, 'application/pdf');
+    $this->actingAs($user)->postJson(route('books.pdfs.store', $book), ['pdfs' => [$file]])->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'Bookworm Pro'));
+
+    $user->forceFill(['pro_until' => now()->addMonth()])->save();
+    $this->actingAs($user->fresh())->postJson(route('books.pdfs.store', $book), ['pdfs' => [\Illuminate\Http\UploadedFile::fake()->create('more.pdf', 2048, 'application/pdf')]])->assertSuccessful();
+    expect($user->bookPdfs()->latest('id')->value('size_bytes'))->toBeGreaterThan(0);
+});
+
+test('Paddle: signed webhooks turn Pro on, an in-app cancel keeps Pro until the period ends', function () {
+    config(['services.paddle' => ['environment' => 'sandbox', 'api_key' => 'pdl_key', 'client_token' => 'test_tok', 'webhook_secret' => 'pdl_secret', 'price_monthly' => 'pri_m', 'price_yearly' => 'pri_y']]);
+    $user = \App\Models\User::factory()->create();
+    $ends = now()->addMonth()->startOfSecond();
+    $body = json_encode(['event_id' => 'evt_1', 'event_type' => 'subscription.created', 'data' => [
+        'id' => 'sub_p1', 'status' => 'trialing', 'customer_id' => 'ctm_1', 'custom_data' => ['user_id' => (string) $user->id],
+        'current_billing_period' => ['starts_at' => now()->toIso8601String(), 'ends_at' => $ends->toIso8601String()], 'scheduled_change' => null,
+    ]]);
+    $ts = time();
+    $sig = 'ts=' . $ts . ';h1=' . hash_hmac('sha256', $ts . ':' . $body, 'pdl_secret');
+
+    $this->call('POST', route('paddle.webhook'), [], [], [], ['HTTP_PADDLE_SIGNATURE' => 'ts=' . $ts . ';h1=bad', 'CONTENT_TYPE' => 'application/json'], $body)->assertStatus(400);
+    $this->call('POST', route('paddle.webhook'), [], [], [], ['HTTP_PADDLE_SIGNATURE' => $sig, 'CONTENT_TYPE' => 'application/json'], $body)->assertOk();
+    $user->refresh();
+    expect($user->isPro())->toBeTrue()->and($user->paddle_subscription_id)->toBe('sub_p1')->and($user->pro_until->timestamp)->toBe($ends->timestamp);
+    // The same event again is ignored.
+    $this->call('POST', route('paddle.webhook'), [], [], [], ['HTTP_PADDLE_SIGNATURE' => $sig, 'CONTENT_TYPE' => 'application/json'], $body)->assertSee('Already handled');
+
+    // Pro page uses Paddle's checkout; cancelling in Bookworm asks Paddle to stop at the period end.
+    $this->actingAs(\App\Models\User::factory()->create())->get(route('pro.show'))->assertSee('data-paddle-checkout="pri_m"', false)->assertSee('No ads. Ever.');
+    \Illuminate\Support\Facades\Http::fake(['sandbox-api.paddle.com/subscriptions/sub_p1/cancel' => \Illuminate\Support\Facades\Http::response(['data' => ['id' => 'sub_p1', 'scheduled_change' => ['action' => 'cancel', 'effective_at' => $ends->toIso8601String()]]])]);
+    $this->actingAs($user)->post(route('pro.cancel'))->assertSessionHas('status', fn ($s) => str_contains($s, 'won’t be charged again'));
+    \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r['effective_from'] === 'next_billing_period');
+    expect($user->fresh()->pro_cancels_at->timestamp)->toBe($ends->timestamp)->and($user->fresh()->isPro())->toBeTrue();
+    $this->actingAs($user->fresh())->get(route('pro.show'))->assertSee('Cancelled — you keep Pro until');
+});

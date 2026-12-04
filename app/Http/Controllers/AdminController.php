@@ -42,7 +42,7 @@ class AdminController extends Controller
                 ['Books', Book::count(), Book::whereNull('spine_color')->count() . ' without spine colour'],
                 ['Posts', Post::count(), Post::where('created_at', '>=', now()->subWeek())->count() . ' this week'],
                 ['Open reports', Report::where('status', 'open')->count(), 'waiting for review'],
-                ['Pro readers', User::where('pro_until', '>', now())->count(), Pro::configured() ? 'Stripe connected' : 'Stripe not set up'],
+                ['Pro readers', User::where('pro_until', '>', now())->count(), Pro::configured() ? ucfirst(Pro::provider()) . ' connected' : 'payments not set up'],
             ],
             'chart' => $chart,
             'chartMax' => max(1, $chart->max('signups'), $chart->max('readers')),
@@ -106,7 +106,7 @@ class AdminController extends Controller
             ['Email', config('mail.default') !== 'log', config('mail.default') === 'log' ? 'writing to the log only' : config('mail.default')],
             ['Barnaby (AI)', BarnabyClient::configured(), BarnabyClient::configured() ? 'key set' : 'no API key'],
             ['Push notifications', Push::configured(), Push::configured() ? 'VAPID keys set' : 'no VAPID keys'],
-            ['Payments', Pro::configured(), Pro::configured() ? 'Stripe keys set' : 'Stripe not set up'],
+            ['Payments', Pro::configured(), Pro::configured() ? ucfirst(Pro::provider()) . ' keys set' : 'no Paddle or Stripe keys'],
             ['Versions', true, 'PHP ' . PHP_VERSION . ' · Laravel ' . app()->version()],
         ];
     }

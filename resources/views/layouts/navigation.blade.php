@@ -142,6 +142,7 @@
                                 [now()->year . ' in books', route('year.show', Auth::user()->username)],
                                 ['🌰 ' . number_format(Auth::user()->acorns) . ' acorns · Tree shop', route('shop.index')],
                                 ['🎯 Reading challenges', route('challenges.index')],
+                                ['📊 Reading insights', route('insights.show')],
                                 [Auth::user()->isPro() ? '✦ Your Pro' : '✦ Bookworm Pro', route('pro.show')],
                                 ['📚 Book clubs', route('clubs.index')],
                                 ['🕯️ Reading rooms', route('rooms.index')],
@@ -194,6 +195,7 @@
                 'Your reading' => [
                     ['My bookshelf', route('users.show', Auth::user()->username), '🌳', 'tree shelf bookshelf my library', 'green'],
                     ['Reading challenges', route('challenges.index'), '🎯', 'challenges badges monthly goals achievements', 'rose'],
+                    ['Reading insights', route('insights.show'), '📊', 'insights stats statistics habits pace authors pro', 'gold'],
                     [now()->year . ' in books', route('year.show', Auth::user()->username), '✨', 'year recap wrapped stats story', 'gold'],
                     ['Tree shop', route('shop.index'), '🌰', 'shop acorns coins decorations tree store', 'gold'],
                     ['Search books', route('books.index'), '📚', 'books find add discover', 'blue'],

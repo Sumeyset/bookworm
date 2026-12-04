@@ -17,7 +17,7 @@ class SecurityHeaders
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'SAMEORIGIN');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $headers->set('Permissions-Policy', 'camera=(), geolocation=(self), payment=(), usb=(), microphone=(self)');
+        $headers->set('Permissions-Policy', 'camera=(), geolocation=(self), payment=(self "https://buy.paddle.com" "https://sandbox-buy.paddle.com"), usb=(), microphone=(self)');
         $headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
         // No plugins, no <base> hijacking, and no one may frame Bookworm.
         $headers->set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'self'");

@@ -21,14 +21,17 @@ class ProController extends Controller
         return view('pro.show', [
             'pro' => Pro::active($request->user()),
             'configured' => Pro::configured(),
-            'hasYearly' => filled(config('services.stripe.price_yearly')),
+            'provider' => Pro::provider(),
+            'hasYearly' => Pro::hasYearly(),
+            'subscribed' => Pro::subscribed($request->user()),
+            'prices' => config('services.pro_prices'),
             'welcome' => $request->boolean('welcome'),
         ]);
     }
 
     public function checkout(Request $request): RedirectResponse
     {
-        abort_unless(Pro::configured(), 404);
+        abort_unless(Pro::provider() === 'stripe', 404); // Paddle's checkout opens on the page itself
         $validated = $request->validate(['plan' => ['required', Rule::in(['monthly', 'yearly'])]]);
 
         try {
@@ -40,12 +43,86 @@ class ProController extends Controller
 
     public function portal(Request $request): RedirectResponse
     {
-        abort_unless(Pro::configured() && $request->user()->stripe_customer_id, 404);
+        $user = $request->user();
+        abort_unless($user->paddle_customer_id || $user->stripe_customer_id, 404);
 
         try {
-            return redirect()->away(Pro::portalUrl($request->user()));
+            return redirect()->away(Pro::manageUrl($user));
         } catch (RuntimeException $e) {
             return back()->withErrors(['pro' => $e->getMessage()]);
+        }
+    }
+
+    /** Cancel inside Bookworm: Pro stays until the end of what was paid, and nothing more is charged. */
+    public function cancel(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless(Pro::subscribed($user), 404);
+        try {
+            Pro::cancelAtPeriodEnd($user);
+        } catch (RuntimeException $e) {
+            report($e);
+
+            return back()->withErrors(['pro' => 'We couldn’t reach the payment service to cancel. Please try again in a minute — you won’t be charged while we fix it.']);
+        }
+
+        return back()->with('status', 'Cancelled. You keep Pro until ' . ($user->pro_cancels_at ?? $user->pro_until)?->format('j F Y') . ' and won’t be charged again.');
+    }
+
+    public function resume(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless(Pro::subscribed($user) && $user->pro_cancels_at, 404);
+        try {
+            Pro::resume($user);
+        } catch (RuntimeException $e) {
+            report($e);
+
+            return back()->withErrors(['pro' => 'We couldn’t reach the payment service. Please try again in a minute.']);
+        }
+
+        return back()->with('status', 'Welcome back — your Pro will renew as usual.');
+    }
+
+    /** Paddle tells us about subscriptions here. Signed; each event handled once. */
+    public function paddleWebhook(Request $request): Response
+    {
+        $payload = $request->getContent();
+        if (! Pro::verifyPaddle($payload, $request->header('Paddle-Signature'))) {
+            return response('Bad signature', 400);
+        }
+        $event = json_decode($payload, true) ?: [];
+        if (empty($event['event_id']) || ! DB::table('stripe_events')->insertOrIgnore(['id' => 'paddle:' . $event['event_id'], 'type' => $event['event_type'] ?? '', 'created_at' => now()])) {
+            return response('Already handled', 200);
+        }
+        if (str_starts_with($event['event_type'] ?? '', 'subscription.')) {
+            $this->paddleSubscription($event['data'] ?? []);
+        }
+
+        return response('ok', 200);
+    }
+
+    private function paddleSubscription(array $sub): void
+    {
+        $user = User::where('paddle_subscription_id', $sub['id'] ?? '-')->first()
+            ?? User::find((int) ($sub['custom_data']['user_id'] ?? 0));
+        if (! $user) {
+            Log::warning('Paddle subscription for an unknown reader', ['subscription' => $sub['id'] ?? null]);
+
+            return;
+        }
+        $wasPro = $user->isPro();
+        $active = in_array($sub['status'] ?? '', ['active', 'trialing', 'past_due'], true);
+        $end = $sub['current_billing_period']['ends_at'] ?? null;
+        $cancelAt = ($sub['scheduled_change']['action'] ?? null) === 'cancel' ? ($sub['scheduled_change']['effective_at'] ?? null) : null;
+        $user->forceFill([
+            'paddle_customer_id' => $sub['customer_id'] ?? $user->paddle_customer_id,
+            'paddle_subscription_id' => $sub['id'] ?? $user->paddle_subscription_id,
+            'pro_until' => $active ? ($end ? Carbon::parse($end) : now()->addMonth()) : now(),
+            'pro_cancels_at' => $active && $cancelAt ? Carbon::parse($cancelAt) : null,
+        ])->save();
+        if ($active && ! $wasPro) {
+            \App\Notifications\BookwormNotification::send($user, 'badge', '✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.', route('pro.show'));
         }
     }
 
@@ -101,6 +178,7 @@ class ProController extends Controller
             'stripe_customer_id' => $subscription['customer'] ?? $user->stripe_customer_id,
             'stripe_subscription_id' => $subscription['id'] ?? $user->stripe_subscription_id,
             'pro_until' => $active && $end ? Carbon::createFromTimestamp($end) : ($active ? now()->addMonth() : now()),
+            'pro_cancels_at' => $active && ! empty($subscription['cancel_at_period_end']) && $end ? Carbon::createFromTimestamp($subscription['cancel_at'] ?? $end) : null,
         ])->save();
     }
 }

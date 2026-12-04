@@ -1,51 +1,126 @@
+@php($user = auth()->user())
+@php($freeBarnaby = (int) config('barnaby.per_day'))
+@php($quota = \App\Support\Storage\Quota::class)
 <x-app-layout>
     <x-slot name="title">Bookworm Pro</x-slot>
+    @if ($provider === 'paddle' && ! $pro)
+        @push('scripts')
+            <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+        @endpush
+    @endif
 
     <div class="page-section space-y-8">
         <section class="pro-hero">
             <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[#F2C38B]">✦ Bookworm Pro</p>
             <h1 class="mt-2 font-display text-5xl font-bold leading-none sm:text-7xl">More of the good stuff</h1>
-            <p class="mx-auto mt-4 max-w-xl text-[#F1D9C4]">Pro helps keep Bookworm running for everyone — and gives you a few lovely extras.</p>
+            <p class="mx-auto mt-4 max-w-xl text-[#F1D9C4]">Pro keeps Bookworm running for everyone — and gives you deeper insights, more Barnaby and room for your own books.</p>
+            <p class="mx-auto mt-3 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold">🚫 No ads. Ever. Not on Pro, not on free.</p>
             @if ($welcome && $pro)
                 <p class="mx-auto mt-6 max-w-md rounded-2xl bg-white/10 px-4 py-3 font-semibold">Welcome to Pro! Thank you for supporting Bookworm. 💛</p>
             @endif
         </section>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ([
-                ['🪱', 'Barnaby, all day', \App\Support\Pro::BARNABY_PER_DAY . ' questions a day instead of ' . config('barnaby.per_day') . '.'],
-                ['🌰', '25% more acorns', 'Every book, page and streak earns a quarter more for the Tree shop.'],
-                ['🧊', 'More streak freezes', 'Hold up to ' . \App\Support\Pro::FREEZES . ' freezes instead of ' . \App\Support\Streak::MAX_FREEZES . '.'],
-                ['✦', 'A Pro badge', 'A little gold mark on your profile.'],
-            ] as [$emoji, $title, $text])
-                <div class="bw-card p-5">
-                    <p class="text-3xl" aria-hidden="true">{{ $emoji }}</p>
-                    <h2 class="mt-2 font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $title }}</h2>
-                    <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ $text }}</p>
-                </div>
-            @endforeach
-        </div>
+        @if (session('status'))
+            <p class="mx-auto max-w-xl rounded-2xl bg-[#7f9a6a]/15 px-4 py-3 text-center text-sm font-semibold text-[#4f6b3f] dark:text-[#b9d3a6]" role="status">{{ session('status') }}</p>
+        @endif
+        @error('pro')
+            <p class="mx-auto max-w-xl rounded-2xl bg-red-50 px-4 py-3 text-center text-sm font-semibold text-red-800 dark:bg-red-950/30 dark:text-red-200" role="alert">{{ $message }}</p>
+        @enderror
 
-        <section class="bw-card mx-auto max-w-xl p-6 text-center">
+        {{-- Your plan / choose a plan --}}
+        <section class="mx-auto max-w-3xl" aria-labelledby="plan-title">
             @if ($pro)
-                <p class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">You’re Pro ✦</p>
-                <p class="mt-1 text-sm text-tan">Until {{ auth()->user()->pro_until->format('j F Y') }}{{ auth()->user()->stripe_subscription_id ? ' — renews automatically' : '' }}.</p>
-                @if ($configured && auth()->user()->stripe_customer_id)
-                    <form method="POST" action="{{ route('pro.portal') }}" class="mt-4">@csrf<button class="btn-ghost">Manage subscription</button></form>
-                @endif
-            @elseif ($configured)
-                <p class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">Choose your plan</p>
-                <div class="mt-4 flex flex-wrap justify-center gap-3">
-                    <form method="POST" action="{{ route('pro.checkout') }}">@csrf<input type="hidden" name="plan" value="monthly"><button class="btn-primary">Monthly</button></form>
-                    @if ($hasYearly)
-                        <form method="POST" action="{{ route('pro.checkout') }}">@csrf<input type="hidden" name="plan" value="yearly"><button class="btn-primary">Yearly · best value</button></form>
+                <div class="bw-card p-6 text-center">
+                    <h2 id="plan-title" class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">You’re Pro ✦</h2>
+                    @if ($user->pro_cancels_at)
+                        <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">Cancelled — you keep Pro until <b>{{ $user->pro_cancels_at->format('j F Y') }}</b>. You won’t be charged again.</p>
+                    @elseif ($subscribed)
+                        <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">Renews on <b>{{ $user->pro_until->format('j F Y') }}</b>. Cancel any time — you keep Pro until then.</p>
+                    @else
+                        <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">Until <b>{{ $user->pro_until->format('j F Y') }}</b>. Nothing renews automatically.</p>
+                    @endif
+                    @if ($subscribed)
+                        <div class="mt-4 flex flex-wrap justify-center gap-3">
+                            <form method="POST" action="{{ route('pro.portal') }}">@csrf<button class="btn-ghost">Payment method &amp; receipts</button></form>
+                            @if ($user->pro_cancels_at)
+                                <form method="POST" action="{{ route('pro.resume') }}">@csrf<button class="btn-primary">Keep my Pro</button></form>
+                            @else
+                                <form method="POST" action="{{ route('pro.cancel') }}" onsubmit="return confirm('Cancel Pro? You keep it until {{ $user->pro_until->format('j F Y') }} and won’t be charged again.')">@csrf<button class="btn-ghost !text-red-700 dark:!text-red-300">Cancel subscription</button></form>
+                            @endif
+                        </div>
                     @endif
                 </div>
-                <p class="mt-3 text-xs text-tan">Secure payment by Stripe. Cancel any time.</p>
+            @elseif ($configured)
+                <h2 id="plan-title" class="sr-only">Choose your plan</h2>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    @foreach (array_filter(['monthly' => 'Monthly', 'yearly' => $hasYearly ? 'Yearly' : null]) as $plan => $label)
+                        <div class="pro-plan {{ $plan === 'yearly' ? 'pro-plan--best' : '' }}">
+                            @if ($plan === 'yearly')<span class="pro-plan__tag">Best value</span>@endif
+                            <p class="pro-plan__name">{{ $label }}</p>
+                            <p class="pro-plan__price">{{ $prices[$plan] }}</p>
+                            @if ($prices['trial_days'] > 0)<p class="pro-plan__trial">{{ $prices['trial_days'] }} days free, then billed {{ $plan === 'yearly' ? 'yearly' : 'monthly' }}</p>@endif
+                            @if ($provider === 'paddle')
+                                <button type="button" class="btn-primary mt-4 w-full" data-paddle-checkout="{{ \App\Support\Pro::paddlePrice($plan) }}">Start {{ $prices['trial_days'] > 0 ? 'free trial' : 'Pro' }}</button>
+                            @else
+                                <form method="POST" action="{{ route('pro.checkout') }}" class="mt-4">@csrf<input type="hidden" name="plan" value="{{ $plan }}"><button class="btn-primary w-full">Start {{ $prices['trial_days'] > 0 ? 'free trial' : 'Pro' }}</button></form>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+                <p class="mt-3 text-center text-xs text-tan">
+                    Secure payment by {{ $provider === 'paddle' ? 'Paddle (our reseller, who also handles tax and receipts)' : 'Stripe' }}.
+                    Cancel in one click here — you keep Pro until the end of what you paid, and nothing more is charged.
+                </p>
             @else
-                <p class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">Coming soon</p>
-                <p class="mt-1 text-sm text-tan">Payments aren’t switched on yet.</p>
+                <div class="bw-card p-6 text-center">
+                    <h2 id="plan-title" class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">Coming soon</h2>
+                    <p class="mt-1 text-sm text-tan">Payments aren’t switched on yet.</p>
+                </div>
             @endif
         </section>
+
+        {{-- Free vs Pro --}}
+        <section class="bw-card mx-auto max-w-3xl overflow-hidden" aria-labelledby="compare-title">
+            <h2 id="compare-title" class="px-6 pt-6 font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">Free vs Pro</h2>
+            <div class="overflow-x-auto px-2 pb-4 sm:px-4">
+                <table class="pro-compare">
+                    <thead><tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Free</th><th scope="col">Pro ✦</th></tr></thead>
+                    <tbody>
+                        @foreach ([
+                            ['Shelves, rooms, decorations, reading tracker, reader', '✓', '✓'],
+                            ['Clubs, buddy reads, reading rooms, messages', '✓', '✓'],
+                            ['Import and download all your data', '✓', '✓'],
+                            ['No ads', '✓', '✓'],
+                            ['Reading insights: pace, habits, authors, ratings, year vs year', 'A preview', '✓ Full'],
+                            ['Questions to Barnaby a day', $freeBarnaby, \App\Support\Pro::BARNABY_PER_DAY],
+                            ['Storage for your own PDFs & EPUBs', $quota::label(false), $quota::label(true)],
+                            ['Streak freezes you can hold', \App\Support\Streak::MAX_FREEZES, \App\Support\Pro::FREEZES],
+                            ['Acorns for reading', '1×', '1.25×'],
+                            ['Pro badge on your profile', '—', '✦'],
+                        ] as [$feature, $free, $proValue])
+                            <tr><th scope="row">{{ $feature }}</th><td>{{ $free }}</td><td>{{ $proValue }}</td></tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
+
+    @if ($provider === 'paddle' && ! $pro)
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                if (!window.Paddle) return;
+                @if (config('services.paddle.environment') !== 'production') Paddle.Environment.set('sandbox'); @endif
+                Paddle.Initialize({ token: @js(config('services.paddle.client_token')) });
+                document.querySelectorAll('[data-paddle-checkout]').forEach((button) => button.addEventListener('click', () => {
+                    Paddle.Checkout.open({
+                        items: [{ priceId: button.dataset.paddleCheckout, quantity: 1 }],
+                        customer: { email: @js($user->email) },
+                        customData: { user_id: @js((string) $user->id) },
+                        settings: { successUrl: @js(route('pro.show') . '?welcome=1'), displayMode: 'overlay', theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light' },
+                    });
+                }));
+            });
+        </script>
+    @endif
 </x-app-layout>

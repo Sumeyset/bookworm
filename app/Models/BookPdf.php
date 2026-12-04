@@ -14,6 +14,7 @@ class BookPdf extends Model
         'book_id',
         'path',
         'original_name',
+        'size_bytes',
     ];
 
     /** EPUB books open in the EPUB reader; everything else is a PDF. */

@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // Trusted proxies come from config/trustedproxy.php (TRUSTED_PROXIES in .env).
         // Stripe signs its webhooks instead of sending a CSRF token.
-        $middleware->validateCsrfTokens(except: ['stripe/webhook']);
+        $middleware->validateCsrfTokens(except: ['stripe/webhook', 'paddle/webhook']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

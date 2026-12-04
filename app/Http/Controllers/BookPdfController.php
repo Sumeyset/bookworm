@@ -27,6 +27,20 @@ class BookPdfController extends Controller
             'pdfs.*.max' => 'Each PDF must be 20 MB or smaller.',
         ]);
 
+        // Room for your own books: 500 MB free, 10 GB with Pro.
+        $user = $request->user();
+        $incoming = collect($validated['pdfs'])->sum(fn ($file) => $file->getSize());
+        $used = \App\Support\Storage\Quota::usedBytes($user);
+        $limit = \App\Support\Storage\Quota::limitBytes($user);
+        if ($used + $incoming > $limit) {
+            $message = 'Your book files would use more than your ' . \App\Support\Storage\Quota::human($limit) . ' of space (you’ve used ' . \App\Support\Storage\Quota::human($used) . '). '
+                . ($user->isPro() ? 'Remove a few files you’ve finished to make room.' : 'Remove a few files you’ve finished, or get Bookworm Pro for ' . \App\Support\Storage\Quota::label(true) . '.');
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message, 'errors' => ['pdfs' => [$message]]], 422)
+                : back()->withErrors(['pdfs' => $message]);
+        }
+
         foreach ($validated['pdfs'] as $pdf) {
             $extension = strtolower($pdf->getClientOriginalExtension()) === 'epub' ? 'epub' : 'pdf';
             $path = $pdf->storeAs('book-pdfs/' . $request->user()->id . '/' . $book->id, \Illuminate\Support\Str::random(40) . '.' . $extension, 'local');
@@ -42,6 +56,7 @@ class BookPdfController extends Controller
                 'book_id' => $book->id,
                 'path' => $path,
                 'original_name' => mb_substr($originalName, 0, 255),
+                'size_bytes' => (int) $pdf->getSize(),
             ]);
         }
 
