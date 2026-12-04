@@ -13,7 +13,7 @@ test('only admins see the dashboard, and they can find and suspend readers', fun
         ->assertSee('Server health')->assertSee('Last 14 days')->assertSee('Rita Reader');
     $this->actingAs($admin)->get(route('admin.index', ['q' => 'Rita']))->assertOk()->assertSee('Readers matching');
 
-    $this->actingAs($admin)->post(route('admin.users.suspend', $reader))->assertRedirect();
+    $this->actingAs($admin)->post(route('admin.users.suspend', $reader), ['reason' => 'Posting spam links'])->assertRedirect();
     expect($reader->fresh()->suspended_at)->not->toBeNull();
     $this->actingAs($admin)->post(route('admin.users.suspend', $reader));
     expect($reader->fresh()->suspended_at)->toBeNull();

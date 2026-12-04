@@ -10,8 +10,8 @@
     <form method="POST" action="{{ route('login') }}">
         @csrf
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="mt-2 block w-full px-4 py-3" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <x-input-label for="email" value="Email or username" />
+            <x-text-input id="email" class="mt-2 block w-full px-4 py-3" type="text" autocapitalize="none" spellcheck="false" name="email" :value="old('email')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
@@ -42,5 +42,6 @@
             New to Bookworm?
             <a href="{{ route('register') }}" class="font-semibold text-burgundy underline decoration-gold underline-offset-4 transition hover:text-burgundy-hover dark:text-burgundy-dark">Create an account</a>
         </p>
+        <p class="mt-2 text-center text-xs text-tan dark:text-[#c7a491]">Can’t get in? <a href="{{ route('help.show', ['topic' => 'account']) }}" class="underline underline-offset-4">Get help</a></p>
     </form>
 </x-guest-layout>

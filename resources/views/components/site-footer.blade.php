@@ -78,6 +78,7 @@
         <div class="relative flex flex-col gap-2 border-t border-white/10 px-6 py-5 text-xs text-[#F4E9E2]/60 sm:flex-row sm:items-center sm:justify-between sm:px-10">
             <p>&copy; {{ now()->year }} Bookworm · For the love of stories, and the people who pass them along.</p>
             <p class="flex flex-wrap gap-x-4 gap-y-1">
+                <a href="{{ route('help.show') }}" class="hover:text-[#FFF8EF] hover:underline">Help</a>
                 <a href="{{ route('privacy') }}" class="hover:text-[#FFF8EF] hover:underline">Privacy</a>
                 <a href="{{ route('terms') }}" class="hover:text-[#FFF8EF] hover:underline">Terms</a>
                 <span>Book data from <a href="https://openlibrary.org/" target="_blank" rel="noopener noreferrer" class="underline decoration-white/30 underline-offset-2 hover:text-[#FFF8EF]">Open Library</a></span>

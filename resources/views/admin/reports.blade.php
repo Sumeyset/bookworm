@@ -35,7 +35,7 @@
                             <form method="POST" action="{{ route('admin.reports.resolve', $report) }}" onsubmit="return confirm('Remove this content?')">@csrf<input type="hidden" name="action" value="remove"><button class="btn-primary min-h-0 py-2">Remove content</button></form>
                         @endif
                         @if ($report->reportedUser && ! $report->reportedUser->suspended_at)
-                            <form method="POST" action="{{ route('admin.reports.resolve', $report) }}" onsubmit="return confirm('Suspend this account?')">@csrf<input type="hidden" name="action" value="suspend"><button class="btn-ghost min-h-0 py-2 !text-red-700 dark:!text-red-300">Suspend account</button></form>
+                            <form method="POST" action="{{ route('admin.reports.resolve', $report) }}" onsubmit="const r = prompt('Why are you suspending this account? They will see this reason.', '{{ \App\Models\Report::REASONS[$report->reason] ?? '' }}'); if (!r) return false; this.reason.value = r;">@csrf<input type="hidden" name="action" value="suspend"><input type="hidden" name="reason"><button class="btn-ghost min-h-0 py-2 !text-red-700 dark:!text-red-300">Suspend account</button></form>
                         @endif
                         <form method="POST" action="{{ route('admin.reports.resolve', $report) }}">@csrf<input type="hidden" name="action" value="dismiss"><button class="btn-ghost min-h-0 py-2">Dismiss</button></form>
                     </div>

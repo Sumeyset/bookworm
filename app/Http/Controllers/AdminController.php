@@ -71,7 +71,13 @@ class AdminController extends Controller
     public function suspend(Request $request, User $user): RedirectResponse
     {
         abort_if($user->is_admin || $user->is($request->user()), 422);
-        $user->forceFill(['suspended_at' => $user->suspended_at ? null : now()])->save();
+        if ($user->suspended_at) {
+            \App\Support\Moderation::unsuspend($user);
+        } else {
+            // Never silent: the reader is told why (and how to appeal).
+            $reason = trim((string) $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']], ['reason.required' => 'Write the reason — the reader will see it.'])['reason']);
+            \App\Support\Moderation::suspend($user, $reason);
+        }
 
         return back()->with('status', $user->suspended_at ? "@{$user->username} is suspended." : "@{$user->username} can sign in again.");
     }

@@ -39,6 +39,8 @@ Route::get('/', WelcomeController::class)->name('home');
 Route::view('/offline', 'offline')->name('offline');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
+Route::get('/help', [\App\Http\Controllers\SupportController::class, 'show'])->name('help.show');
+Route::post('/help', [\App\Http\Controllers\SupportController::class, 'store'])->middleware('throttle:5,10')->name('help.store');
 Route::match(['get', 'post'], '/email/unsubscribe/{user}', function (\App\Models\User $user) {
     $user->forceFill(['weekly_email' => false])->save();
 
@@ -70,6 +72,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin', [\App\Http\Controllers\AdminController::class, 'index'])->name('admin.index');
         Route::post('/admin/users/{user}/suspend', [\App\Http\Controllers\AdminController::class, 'suspend'])->name('admin.users.suspend');
         Route::delete('/admin/books/{book}', [\App\Http\Controllers\AdminController::class, 'destroyBook'])->name('admin.books.destroy');
+        Route::get('/admin/help', [\App\Http\Controllers\SupportController::class, 'index'])->name('admin.help');
+        Route::post('/admin/help/{ticket}', [\App\Http\Controllers\SupportController::class, 'reply'])->name('admin.help.reply');
         Route::get('/admin/bookshops', [\App\Http\Controllers\BookshopController::class, 'index'])->name('admin.bookshops');
         Route::post('/admin/bookshops', [\App\Http\Controllers\BookshopController::class, 'store'])->name('admin.bookshops.store');
         Route::put('/admin/bookshops/{bookshop}', [\App\Http\Controllers\BookshopController::class, 'update'])->name('admin.bookshops.update');

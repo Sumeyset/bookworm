@@ -102,10 +102,10 @@ class ReportController extends Controller
             'dismiss' => 'Report dismissed.',
             'remove' => $item && ! $item instanceof User ? tap('Content removed.', fn () => $item->delete()) : 'Nothing to remove.',
             'suspend' => $report->reportedUser && ! $report->reportedUser->is_admin
-                ? tap('@' . $report->reportedUser->username . ' is suspended.', fn () => $report->reportedUser->forceFill(['suspended_at' => now()])->save())
+                ? tap('@' . $report->reportedUser->username . ' is suspended and told why.', fn () => \App\Support\Moderation::suspend($report->reportedUser, trim((string) $request->input('reason')) ?: (Report::REASONS[$report->reason] ?? 'Breaking the community rules') . ' (after a report).'))
                 : 'That account can’t be suspended.',
             'unsuspend' => $report->reportedUser
-                ? tap('@' . $report->reportedUser->username . ' can sign in again.', fn () => $report->reportedUser->forceFill(['suspended_at' => null])->save())
+                ? tap('@' . $report->reportedUser->username . ' can sign in again.', fn () => \App\Support\Moderation::unsuspend($report->reportedUser))
                 : 'No account.',
         };
 

@@ -96,6 +96,7 @@
                     </form>
                     <a href="{{ route('admin.reports') }}" class="btn-ghost min-h-0 py-2">Reports →</a>
                     <a href="{{ route('admin.bookshops') }}" class="btn-ghost min-h-0 py-2">Bookshops →</a>
+                    <a href="{{ route('admin.help') }}" class="btn-ghost min-h-0 py-2">Help inbox{{ ($openHelp = \App\Models\SupportTicket::where('status', 'open')->count()) ? ' · ' . $openHelp : '' }} →</a>
                 </div>
             </div>
             <div class="mt-4 overflow-x-auto">
@@ -114,7 +115,7 @@
                                 </td>
                                 <td class="text-right">
                                     @unless ($u->is_admin)
-                                        <form method="POST" action="{{ route('admin.users.suspend', $u) }}" onsubmit="return confirm('{{ $u->suspended_at ? 'Lift the suspension?' : 'Suspend this account?' }}')">@csrf
+                                        <form method="POST" action="{{ route('admin.users.suspend', $u) }}" @if ($u->suspended_at) onsubmit="return confirm('Lift the suspension?')" @else onsubmit="const r = prompt('Why are you suspending @{{ $u->username }}? They will see this reason.'); if (!r) return false; this.reason.value = r;" @endif>@csrf<input type="hidden" name="reason">
                                             <button class="btn-ghost min-h-0 py-1.5 text-xs">{{ $u->suspended_at ? 'Unsuspend' : 'Suspend' }}</button>
                                         </form>
                                     @endunless

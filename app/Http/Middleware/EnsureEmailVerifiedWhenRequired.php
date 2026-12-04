@@ -16,7 +16,7 @@ class EnsureEmailVerifiedWhenRequired
     {
         $user = $request->user();
         if (config('auth.require_email_verification') && $user && ! $user->hasVerifiedEmail()
-            && ! $request->routeIs('verification.*', 'logout', 'privacy', 'terms')) {
+            && ! $request->routeIs('verification.*', 'logout', 'privacy', 'terms', 'help.*')) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'Please confirm your email address first.'], 403)
                 : redirect()->route('verification.notice');
