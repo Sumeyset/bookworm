@@ -187,3 +187,12 @@
 @media (max-width: 767px) {
     .book-entry__cover { width: 10.5rem; margin-left: auto; margin-right: auto; }
 }
+
+/* Book page: where to borrow or buy a copy */
+.find-copy { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; font-size: .8rem; }
+.find-copy__label { font-weight: 700; color: #a07a5c; }
+.find-copy__link { color: #6b4a3a; text-decoration: underline; text-decoration-color: rgba(184, 137, 59, .5); text-underline-offset: 3px; }
+.find-copy__link:hover { color: #8b2a3d; }
+.dark .find-copy__link { color: #d4c2b9; }
+.dark .find-copy__link:hover { color: #F0A8B4; }
+@media (max-width: 639px) { .find-copy { justify-content: center; } }

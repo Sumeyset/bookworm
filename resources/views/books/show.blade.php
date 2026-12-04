@@ -114,6 +114,12 @@
                         </button>
                         <a href="{{ route('feed.index') }}#composer" class="bw-chip">❝ Share a quote</a>
                     </div>
+                    <div class="find-copy mt-4" aria-label="Find a copy">
+                        <span class="find-copy__label">Find a copy:</span>
+                        @foreach ($book->findCopyLinks() as [$label, $emoji, $url])
+                            <a href="{{ $url }}" target="_blank" rel="noopener noreferrer nofollow" class="find-copy__link"><span aria-hidden="true">{{ $emoji }}</span> {{ $label }}<span class="sr-only"> (opens in a new tab)</span></a>
+                        @endforeach
+                    </div>
                 </div>
             </section>
 

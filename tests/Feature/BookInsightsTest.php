@@ -55,3 +55,11 @@ test('series: readers mark the series, the page lists it, finishing suggests the
     $item->update(['status' => 'read', 'read_at' => now()]);
     expect($me->notifications()->where('data->kind', 'series')->first()->data['message'])->toContain('The Second');
 });
+
+test('a book page links to places to borrow or buy a copy', function () {
+    $user = User::factory()->create();
+    $withIsbn = Book::create(['ol_id' => 'OL123W', 'title' => 'Linked Book', 'author_name' => 'Ann', 'isbn' => '9780000000001']);
+    $this->actingAs($user)->get(route('books.show', $withIsbn))->assertOk()
+        ->assertSee('Find a copy')->assertSee('https://openlibrary.org/works/OL123W', false)
+        ->assertSee('worldcat.org/search?q=9780000000001', false);
+});
