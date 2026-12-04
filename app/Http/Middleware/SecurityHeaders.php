@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Browser-side protections on every page. */
@@ -19,13 +20,45 @@ class SecurityHeaders
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $headers->set('Permissions-Policy', 'camera=(), geolocation=(self), payment=(self "https://buy.paddle.com" "https://sandbox-buy.paddle.com"), usb=(), microphone=(self)');
         $headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-        // No plugins, no <base> hijacking, and no one may frame Bookworm.
-        $headers->set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; frame-ancestors 'self'");
+        $headers->set('Content-Security-Policy', $this->policy($request));
         if ($request->isSecure()) {
             $headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
         $headers->remove('X-Powered-By');
 
         return $response;
+    }
+
+    /**
+     * Content Security Policy: scripts, styles, frames and connections may only come from Bookworm itself
+     * (and Paddle's checkout). An injected script can't load code from, or send data to, another site.
+     * Inline scripts are still allowed because some pages use small inline scripts and Alpine.
+     */
+    private function policy(Request $request): string
+    {
+        $paddle = 'https://*.paddle.com';
+        $dev = '';
+        if (Vite::isRunningHot()) {
+            // `npm run dev`: allow the Vite dev server (any local port, and Codespaces' forwarded address).
+            $hot = rtrim((string) @file_get_contents(public_path('hot')));
+            $dev = ' ' . $hot . ' ' . preg_replace('#^http#', 'ws', $hot);
+        }
+
+        return implode('; ', [
+            "default-src 'self'",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$paddle}{$dev}",
+            "style-src 'self' 'unsafe-inline' {$paddle}{$dev}",
+            "img-src 'self' data: blob: https:{$dev}",
+            "font-src 'self' data:{$dev}",
+            "media-src 'self' blob:",
+            "connect-src 'self' {$paddle}{$dev}",
+            "frame-src 'self' blob: {$paddle}",
+            "worker-src 'self' blob:",
+            "manifest-src 'self'",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
+            "frame-ancestors 'self'",
+        ]) . ($request->isSecure() ? '; upgrade-insecure-requests' : '');
     }
 }
