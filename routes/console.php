@@ -11,6 +11,7 @@ Artisan::command('inspire', function () {
 // Daily jobs. Run the scheduler on the server with a cron entry:
 //   * * * * * cd /path/to/bookworm && php artisan schedule:run >> /dev/null 2>&1
 Schedule::command('backup:database')->dailyAt('03:10');
+Schedule::command('backup:files')->dailyAt('03:40');
 Schedule::command('covers:warm --limit=500')->dailyAt('04:20');
 
 // Reading streaks: freezes cover yesterday just after midnight; reminders go out hourly

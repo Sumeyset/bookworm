@@ -22,3 +22,17 @@ test('only admins see the dashboard, and they can find and suspend readers', fun
     $other = User::factory()->create(['is_admin' => true]);
     $this->actingAs($admin)->post(route('admin.users.suspend', $other))->assertStatus(422);
 });
+
+test('the dashboard shows recent errors from the log and when backups last ran', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    $log = storage_path('logs/laravel-test-errors.log');
+    \App\Support\RecentErrors::$glob = $log;
+    file_put_contents($log, '[' . now()->subHour()->format('Y-m-d H:i:s') . '] testing.ERROR: Something broke in the reader {"exception":"..."}' . PHP_EOL
+        . '[' . now()->subDays(3)->format('Y-m-d H:i:s') . '] testing.ERROR: An old problem' . PHP_EOL);
+
+    $this->actingAs($admin)->get(route('admin.index'))->assertOk()
+        ->assertSee('Recent errors')->assertSee('Something broke in the reader')->assertDontSee('An old problem')
+        ->assertSee('Backups');
+    unlink($log);
+    \App\Support\RecentErrors::$glob = null;
+});

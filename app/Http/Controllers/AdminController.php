@@ -47,6 +47,7 @@ class AdminController extends Controller
             'chart' => $chart,
             'chartMax' => max(1, $chart->max('signups'), $chart->max('readers')),
             'health' => $this->health(),
+            'recentErrors' => \App\Support\RecentErrors::lastDay(),
             'search' => $search,
             'users' => User::query()
                 ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('username', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
@@ -76,8 +77,14 @@ class AdminController extends Controller
         $free = @disk_free_space(storage_path());
         $logSize = is_file($log = storage_path('logs/laravel.log')) ? filesize($log) : 0;
 
+        $errorCount = count(\App\Support\RecentErrors::lastDay());
+        $lastBackup = collect(\Illuminate\Support\Facades\File::glob(storage_path('app/backups/bookworm_*')))->map(fn ($f) => filemtime($f))->max();
+        $backupOk = $lastBackup && $lastBackup > now()->subHours(36)->getTimestamp();
+
         return [
             ['Database', $db[0], $db[1]],
+            ['Errors (24 h)', $errorCount === 0, $errorCount === 0 ? 'none' : $errorCount . ' — see below'],
+            ['Backups', $backupOk, ($lastBackup ? 'last ' . \Illuminate\Support\Carbon::createFromTimestamp($lastBackup)->diffForHumans() : 'none yet') . (\App\Support\OffsiteBackup::enabled() ? ' · copied off-server' : ' · only on this server')],
             ['Queue', $failed === 0, "{$pending} waiting · {$failed} failed"],
             ['Disk space', $free === false || $free > 1024 ** 3, $free === false ? 'unknown' : round($free / 1024 ** 3, 1) . ' GB free'],
             ['Log file', $logSize < 50 * 1024 ** 2, round($logSize / 1024 ** 2, 1) . ' MB'],

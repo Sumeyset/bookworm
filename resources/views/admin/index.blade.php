@@ -51,6 +51,20 @@
             </section>
         </div>
 
+        @if ($recentErrors)
+            <section class="bw-card p-5" aria-labelledby="errors-title">
+                <h2 id="errors-title" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">Recent errors</h2>
+                <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">The newest from the last 24 hours. Full details are in <code>storage/logs</code>.</p>
+                <ul class="mt-3 space-y-2">
+                    @foreach (array_slice($recentErrors, 0, 5) as $error)
+                        <li class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-900 dark:bg-red-950/30 dark:text-red-200">
+                            <span class="font-semibold">{{ $error['at']->diffForHumans() }}:</span> {{ $error['message'] }}
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         <section class="bw-card p-5" aria-labelledby="users-title">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="users-title" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">{{ $search !== '' ? 'Readers matching “' . $search . '”' : 'Newest readers' }}</h2>

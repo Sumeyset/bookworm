@@ -159,16 +159,29 @@ Add this one line:
 ```
 
 It runs streak reminders and freezes, the weekly email (Sunday evening), Barnaby's weekly picks,
-cover downloads, and a **nightly database backup** to `storage/app/backups` (newest 14 kept).
+cover downloads, and the nightly backups (see below).
 
 ## 7. Backups (do this!)
 
-The nightly backup only covers the database, and it lives on the same server. At least once a week,
-also copy uploads and backups somewhere else — for example from your own computer:
+Every night the scheduler saves the **database** (`backup:database`, newest 14 kept) and all **readers' files** —
+PDFs, EPUBs, photos, voice messages, uploaded covers (`backup:files`, newest 7 kept) — to `storage/app/backups`.
 
-```bash
-scp -r ubuntu@YOUR-SERVER-IP:/var/www/bookworm/storage/app ./bookworm-backup-$(date +%F)
+Those copies are on the same server, so also send them somewhere else. The easiest free option is
+**Cloudflare R2** (10 GB free): create a bucket and an API token with read/write access, then add to `.env`:
+
+```dotenv
+BACKUP_DISK=backups
+BACKUP_S3_KEY=your-access-key-id
+BACKUP_S3_SECRET=your-secret-access-key
+BACKUP_S3_BUCKET=bookworm-backups
+BACKUP_S3_ENDPOINT=https://<your-account-id>.r2.cloudflarestorage.com
 ```
+
+Run `php artisan optimize`, then test it once with `php artisan backup:database && php artisan backup:files`.
+Each backup is now copied to the bucket automatically. The admin dashboard shows when the last backup ran.
+
+To restore: import the newest `bookworm_*.sql` with `mysql bookworm < file.sql`, and unpack the newest
+`files_*.tar.gz` into `storage/app` with `tar -xzf file.tar.gz -C storage/app`.
 
 ## 8. Updating to a new version
 

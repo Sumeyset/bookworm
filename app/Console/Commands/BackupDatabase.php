@@ -39,11 +39,17 @@ class BackupDatabase extends Command
 
         // Keep only the newest backups.
         collect(File::files($dir))
+            ->filter(fn ($f) => str_starts_with($f->getFilename(), 'bookworm_')) // only database backups
             ->sortByDesc(fn ($f) => $f->getMTime())
             ->slice((int) $this->option('keep'))
             ->each(fn ($f) => File::delete($f->getPathname()));
 
         $this->info('Backup saved: ' . basename($file));
+        if ($error = \App\Support\OffsiteBackup::push($file, 'bookworm_', (int) $this->option('keep'))) {
+            $this->error($error);
+
+            return self::FAILURE;
+        }
 
         return self::SUCCESS;
     }
