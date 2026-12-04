@@ -4,6 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        @auth<meta name="user-timezone" content="{{ auth()->user()->timezone }}" data-save-url="{{ route('settings.timezone') }}">@endauth
         <meta name="theme-color" content="#4A1220">
 
         <title>{{ $title ?? 'Bookworm — a home for readers' }}</title>

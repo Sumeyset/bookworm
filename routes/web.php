@@ -72,6 +72,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports');
     Route::post('/admin/reports/{report}', [ReportController::class, 'resolve'])->name('admin.reports.resolve');
     Route::patch('/settings/reminders', [SettingsController::class, 'reminders'])->name('settings.reminders');
+    Route::patch('/settings/timezone', [SettingsController::class, 'timezone'])->middleware('throttle:10,1')->name('settings.timezone');
     Route::get('/books', [BookController::class, 'index'])->middleware('throttle:search')->name('books.index');
     Route::get('/library', [LibraryController::class, 'index'])->name('library.index');
     Route::post('/books/{book}/shelf', [LibraryController::class, 'update'])->name('books.shelf.update');

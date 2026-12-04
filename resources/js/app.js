@@ -975,3 +975,22 @@ document.addEventListener('click', (event) => {
             window.alert('Bookworm couldn’t get your location. You can allow it in your browser’s site settings and try again.');
         });
 });
+
+/* ---------------- remember the reader's time zone ---------------- */
+// Reading days and streaks follow the reader's own midnight; tell the server their zone once (and when they travel).
+(() => {
+    const meta = document.querySelector('meta[name="user-timezone"]');
+    if (!meta) return;
+    let zone = '';
+    try {
+        zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch {
+        return;
+    }
+    if (!zone || zone === meta.content) return;
+    fetch(meta.dataset.saveUrl, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '' },
+        body: JSON.stringify({ timezone: zone }),
+    }).then((r) => r.ok && (meta.content = zone)).catch(() => {});
+})();

@@ -281,6 +281,26 @@ class User extends Authenticatable
     }
 
     /** Can $viewer see this reader's posts, shelf and activity? */
+    /** "Now" on the reader's own clock (their saved time zone), so reading days follow their midnight. */
+    public function localNow(): \Illuminate\Support\Carbon
+    {
+        return now($this->timezone ?: config('app.timezone'));
+    }
+
+    /** The reader's own date today, as Y-m-d. */
+    public function localToday(): \Illuminate\Support\Carbon
+    {
+        return $this->localNow()->startOfDay();
+    }
+
+    /** The UTC start and end of the reader's own "today", for created_at comparisons. */
+    public function localDayBounds(): array
+    {
+        $start = $this->localToday();
+
+        return [$start->copy()->utc(), $start->copy()->endOfDay()->utc()];
+    }
+
     public function visibleTo(?User $viewer): bool
     {
         if ($viewer && $viewer->id === $this->id) {

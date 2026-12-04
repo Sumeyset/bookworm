@@ -23,7 +23,7 @@ class Streak
     /** Reading days (and frozen days) in the last 400 days, newest first, as Y-m-d. */
     public static function days(User $user): Collection
     {
-        $since = today()->subDays(400)->toDateString();
+        $since = $user->localToday()->subDays(400)->toDateString();
         $read = ReadingSession::where('user_id', $user->id)->where('read_on', '>=', $since)->pluck('read_on');
         $frozen = DB::table('streak_freezes')->where('user_id', $user->id)->where('day', '>=', $since)->pluck('day');
 
@@ -37,7 +37,7 @@ class Streak
     public static function current(User $user): int
     {
         $days = self::days($user);
-        $cursor = today();
+        $cursor = $user->localToday();
         if ($days->first() !== $cursor->toDateString()) {
             $cursor = $cursor->subDay(); // still alive until the end of today
         }
@@ -59,7 +59,9 @@ class Streak
     {
         $days = self::days($user);
 
-        return ! $days->contains(today()->toDateString()) && $days->contains(today()->subDay()->toDateString());
+        $today = $user->localToday();
+
+        return ! $days->contains($today->toDateString()) && $days->contains($today->copy()->subDay()->toDateString());
     }
 
     public static function maxFor(User $user): int
@@ -92,16 +94,16 @@ class Streak
     }
 
     /**
-     * Run just after midnight: anyone with a freeze who missed yesterday, while
-     * their streak was still going the day before, keeps the streak.
+     * Run every hour: once it is past midnight where a reader lives, a freeze covers
+     * the day they missed (yesterday, on their own clock) if their streak was still going.
      */
     public static function applyFreezes(): int
     {
-        $yesterday = today()->subDay()->toDateString();
-        $dayBefore = today()->subDays(2)->toDateString();
         $saved = 0;
 
-        User::where('streak_freezes', '>', 0)->each(function (User $user) use ($yesterday, $dayBefore, &$saved) {
+        User::where('streak_freezes', '>', 0)->each(function (User $user) use (&$saved) {
+            $yesterday = $user->localToday()->subDay()->toDateString();
+            $dayBefore = $user->localToday()->subDays(2)->toDateString();
             $days = self::days($user);
             if ($days->contains($yesterday) || ! $days->contains($dayBefore)) {
                 return;

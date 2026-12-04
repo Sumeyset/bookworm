@@ -25,4 +25,16 @@ class SettingsController extends Controller
 
         return back()->with('status', 'reminders-updated');
     }
+
+    /** The browser tells us the reader's time zone, so their reading days follow their own midnight. */
+    public function timezone(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $validated = $request->validate(['timezone' => ['required', 'timezone:all']]);
+        // Ignore "UTC" from privacy-protecting browsers when a real zone is already known.
+        if ($validated['timezone'] !== 'UTC' || ! $request->user()->timezone) {
+            $request->user()->forceFill(['timezone' => $validated['timezone']])->save();
+        }
+
+        return response()->json(['timezone' => $request->user()->timezone]);
+    }
 }

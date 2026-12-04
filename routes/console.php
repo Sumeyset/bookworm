@@ -15,7 +15,7 @@ Schedule::command('covers:warm --limit=500')->dailyAt('04:20');
 
 // Reading streaks: freezes cover yesterday just after midnight; reminders go out hourly
 // (each reader gets theirs at the hour they picked, in their own time zone).
-Schedule::call(fn () => \App\Support\Streak::applyFreezes())->name('streaks:freezes')->dailyAt('00:05');
+Schedule::call(fn () => \App\Support\Streak::applyFreezes())->name('streaks:freezes')->hourlyAt(5); // each reader's own midnight
 Schedule::call(fn () => \App\Support\Streak::sendReminders())->name('streaks:reminders')->hourlyAt(2);
 
 // Barnaby's pick of the week, Monday morning, for readers who read in the last two weeks.

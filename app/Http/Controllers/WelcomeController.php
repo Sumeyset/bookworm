@@ -60,7 +60,7 @@ class WelcomeController extends Controller
         $shelfCount = $user->shelfItems()->count();
 
         $streak = $user->readingStreak();
-        $readToday = $user->readingSessions()->whereDate('read_on', today())->exists();
+        $readToday = $user->readingSessions()->whereDate('read_on', $user->localToday()->toDateString())->exists();
         // First steps for new readers; the card disappears once they're all done.
         $gettingStarted = [
             ['📚', 'Add your first book', 'Search or import your list.', $shelfCount > 0, route('books.index')],

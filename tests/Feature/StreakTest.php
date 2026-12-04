@@ -104,3 +104,30 @@ test('audiobook listening is logged in minutes and counts as a reading day', fun
     $this->actingAs($me)->post(route('books.log', $book), ['format' => 'paper', 'current_page' => 320, 'total_pages' => 320]);
     expect($me->shelfItems()->first()->status)->toBe('read');
 });
+
+test('reading days follow the reader’s own midnight, not the server’s', function () {
+    $book = \App\Models\Book::create(['ol_id' => 'OL-TZ', 'title' => 'Night Owl']);
+    $ny = \App\Models\User::factory()->create(['timezone' => 'America/New_York']);
+    $baku = \App\Models\User::factory()->create(['timezone' => 'Asia/Baku']);
+
+    // 02:00 UTC on the 10th is 21:00 on the 9th in New York and 06:00 on the 10th in Baku.
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-03-10 02:00:00', 'UTC'));
+    \App\Models\ReadingSession::log($ny->id, $book->id, 10);
+    \App\Models\ReadingSession::log($baku->id, $book->id, 10);
+    expect($ny->readingSessions()->first()->read_on->toDateString())->toBe('2026-03-09')
+        ->and($baku->readingSessions()->first()->read_on->toDateString())->toBe('2026-03-10');
+
+    // The New York reader reads again at 22:30 local on the 10th (02:30 UTC on the 11th): a 2-day streak, not a gap.
+    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-03-11 02:30:00', 'UTC'));
+    \App\Models\ReadingSession::log($ny->id, $book->id, 5);
+    expect(\App\Support\Streak::current($ny->fresh()))->toBe(2);
+});
+
+test('the browser can save the reader’s time zone, but not a fake one', function () {
+    $user = \App\Models\User::factory()->create(['timezone' => null]);
+    $this->actingAs($user)->patchJson(route('settings.timezone'), ['timezone' => 'Asia/Baku'])->assertOk();
+    expect($user->fresh()->timezone)->toBe('Asia/Baku');
+    $this->actingAs($user)->patchJson(route('settings.timezone'), ['timezone' => 'Mars/Olympus'])->assertUnprocessable();
+    $this->actingAs($user)->patchJson(route('settings.timezone'), ['timezone' => 'UTC'])->assertOk();
+    expect($user->fresh()->timezone)->toBe('Asia/Baku'); // a privacy browser's "UTC" doesn't overwrite a real zone
+});

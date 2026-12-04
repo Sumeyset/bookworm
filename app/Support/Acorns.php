@@ -103,7 +103,7 @@ class Acorns
         if (! $user || ! $item->book) {
             return;
         }
-        $finishedToday = AcornEvent::where('user_id', $user->id)->where('reason', 'finish')->whereDate('created_at', today())->count();
+        $finishedToday = AcornEvent::where('user_id', $user->id)->where('reason', 'finish')->whereBetween('created_at', $user->localDayBounds())->count();
         if ($finishedToday >= self::FINISHES_PER_DAY) {
             return;
         }
@@ -117,7 +117,7 @@ class Acorns
         if (self::$quiet) {
             return;
         }
-        $today = today()->toDateString();
+        $today = $user->localToday()->toDateString();
         self::award($user, self::READING_DAY, 'day', 'day:' . $today, 'for reading today');
 
         $streak = self::streak($user);
@@ -128,7 +128,7 @@ class Acorns
         // A minute of listening counts like a page.
         $pages = (int) ReadingSession::where('user_id', $user->id)->whereDate('read_on', $today)->selectRaw('COALESCE(SUM(pages_read), 0) + COALESCE(SUM(minutes), 0) as total')->value('total');
         $due = min(self::PAGES_DAILY_MAX, intdiv($pages, self::PAGES_PER_ACORN));
-        $earned = (int) AcornEvent::where('user_id', $user->id)->where('reason', 'pages')->whereDate('created_at', $today)->sum('amount');
+        $earned = (int) AcornEvent::where('user_id', $user->id)->where('reason', 'pages')->whereBetween('created_at', $user->localDayBounds())->sum('amount');
         if ($due > $earned) {
             self::award($user, $due - $earned, 'pages', null, 'for the pages you read');
         }
