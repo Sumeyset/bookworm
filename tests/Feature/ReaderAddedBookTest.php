@@ -96,3 +96,15 @@ test('readers can report a reader-added book and admins can remove it, files and
         ->and(\App\Models\Report::where('reportable_type', 'book')->value('status'))->toBe('actioned');
     Storage::disk('local')->assertMissing($coverPath);
 });
+
+test('books readers added show up in search, even when Open Library is down', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user)->post(route('books.store'), ['title' => 'The Lighthouse Zine', 'author_name' => 'Kay Coast', 'status' => 'read']);
+
+    \Illuminate\Support\Facades\Http::fake(['openlibrary.org/*' => \Illuminate\Support\Facades\Http::response(['docs' => []])]);
+    $this->actingAs($user)->get(route('books.index', ['q' => 'lighthouse zine']))->assertOk()->assertSee('The Lighthouse Zine')->assertDontSee('No books found');
+    $this->actingAs($user)->get(route('books.index', ['q' => 'Kay Coast']))->assertOk()->assertSee('The Lighthouse Zine');
+
+    \Illuminate\Support\Facades\Http::fake(['openlibrary.org/*' => \Illuminate\Support\Facades\Http::response([], 503)]);
+    $this->actingAs($user)->get(route('books.index', ['q' => 'lighthouse']))->assertOk()->assertSee('The Lighthouse Zine')->assertDontSee('a little slow');
+});

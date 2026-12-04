@@ -20,6 +20,25 @@ class BookController extends Controller
         $error = null;
 
         if ($query !== '') {
+            // Books readers added themselves aren't on Open Library: find them here, listed first.
+            $like = '%' . $query . '%'; // a % or _ typed in the search just widens the match
+            $local = Book::query()
+                ->where('ol_id', 'like', 'user:%')
+                ->where(fn ($q) => $q->where('title', 'like', $like)->orWhere('author_name', 'like', $like)->orWhere('isbn', preg_replace('/[^0-9Xx]/', '', $query) ?: '-'))
+                ->with(['reviews' => fn ($reviews) => $reviews->where('user_id', $request->user()->id)])
+                ->take(8)
+                ->get()
+                ->map(fn (Book $book) => [
+                    'ol_id' => $book->ol_id,
+                    'title' => $book->title,
+                    'author_name' => $book->author_name,
+                    'cover_url' => $book->cover_url,
+                    'first_publish_year' => $book->first_publish_year,
+                    'database_id' => $book->id,
+                    'rating' => $book->reviews->first()?->rating ?? 0,
+                ])
+                ->all();
+
             try {
                 $results = $openLibrary->search($query);
 
@@ -56,9 +75,14 @@ class BookController extends Controller
 
                     return $result;
                 }, $results);
+                $results = array_merge($local, $results);
             } catch (ConnectionException|RequestException $exception) {
                 report($exception);
                 $error = 'Open Library could not complete the search. Please try again shortly.';
+                if ($local !== []) {
+                    $results = $local; // still show books readers added
+                    $error = null;
+                }
             }
         }
 
