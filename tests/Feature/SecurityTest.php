@@ -52,3 +52,26 @@ test('error pages are friendly and branded', function () {
 test('pages carry link-preview tags', function () {
     $this->get('/')->assertSee('og:image', false)->assertSee('images/og-image.jpg', false);
 });
+
+test('with email confirmation on, new readers confirm before using Bookworm', function () {
+    config(['auth.require_email_verification' => true]);
+    \Illuminate\Support\Facades\Notification::fake();
+
+    $this->post('/register', ['name' => 'New Reader', 'username' => 'newreader', 'email' => 'new@example.test', 'password' => 'reading123', 'password_confirmation' => 'reading123']);
+    $user = User::where('username', 'newreader')->firstOrFail();
+    \Illuminate\Support\Facades\Notification::assertSentTo($user, \Illuminate\Auth\Notifications\VerifyEmail::class);
+
+    $this->get('/feed')->assertRedirect(route('verification.notice'));
+    $this->get(route('verification.notice'))->assertOk()->assertSee('Check your email');
+
+    $user->markEmailAsVerified();
+    $this->actingAs($user->fresh())->get('/feed')->assertOk();
+});
+
+test('with email confirmation off (the default), nobody is blocked and no email is sent', function () {
+    \Illuminate\Support\Facades\Notification::fake();
+    $this->post('/register', ['name' => 'Free Reader', 'username' => 'freereader', 'email' => 'free@example.test', 'password' => 'reading123', 'password_confirmation' => 'reading123']);
+    $user = User::where('username', 'freereader')->firstOrFail();
+    \Illuminate\Support\Facades\Notification::assertNothingSentTo($user);
+    $this->get('/feed')->assertOk();
+});

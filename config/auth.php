@@ -112,6 +112,9 @@ return [
     |
     */
 
+    // New readers must confirm their email before using Bookworm. Turn on once email sending works.
+    'require_email_verification' => (bool) env('REQUIRE_EMAIL_VERIFICATION', false),
+
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];

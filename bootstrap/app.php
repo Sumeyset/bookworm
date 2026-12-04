@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Suspended accounts are signed out on their next page.
-        $middleware->web(append: [\App\Http\Middleware\EnsureNotSuspended::class, \Illuminate\Session\Middleware\AuthenticateSession::class]);
+        $middleware->web(append: [\App\Http\Middleware\EnsureNotSuspended::class, \Illuminate\Session\Middleware\AuthenticateSession::class, \App\Http\Middleware\EnsureEmailVerifiedWhenRequired::class]);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // Trusted proxies come from config/trustedproxy.php (TRUSTED_PROXIES in .env).
         // Stripe signs its webhooks instead of sending a CSRF token.

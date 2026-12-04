@@ -1,31 +1,28 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+    <x-slot name="title">Confirm your email · Bookworm</x-slot>
+    <div class="text-center sm:text-left">
+        <p class="text-4xl" aria-hidden="true">📬</p>
+        <p class="eyebrow mt-3">One last step</p>
+        <h1 class="font-display mt-1 text-4xl font-bold text-ink dark:text-[#F4E9E2]">Check your email</h1>
+        <p class="mt-3 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">
+            We sent a link to <b class="text-ink dark:text-[#F4E9E2]">{{ auth()->user()->email }}</b>. Open it to confirm it’s you, and your shelf is ready.
+            It can take a minute — and do check your spam folder.
+        </p>
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600 dark:text-green-400">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
+        <p class="mt-5 rounded-2xl bg-[#7f9a6a]/15 px-4 py-3 text-sm font-semibold text-[#4f6b3f] dark:text-[#b9d3a6]" role="status">A new link is on its way.</p>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
+    <div class="mt-6 flex flex-wrap items-center gap-3">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
+            <button class="btn-primary">Send the link again</button>
         </form>
-
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
-            <button type="submit" class="focus-ring rounded-sm text-sm text-burgundy underline decoration-gold underline-offset-2 hover:text-burgundy-hover dark:text-burgundy-dark">
-                {{ __('Log Out') }}
-            </button>
+            <button type="submit" class="btn-ghost">Log out</button>
         </form>
     </div>
+    <p class="mt-4 text-xs text-tan dark:text-[#c7a491]">Wrong address? Log out and sign up again with the right one.</p>
 </x-guest-layout>

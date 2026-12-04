@@ -94,6 +94,7 @@ MAIL_USERNAME=your-login
 MAIL_PASSWORD=your-smtp-key
 MAIL_FROM_ADDRESS="hello@your-domain.com"   # also shown on the Privacy and Terms pages
 MAIL_FROM_NAME="Bookworm"
+REQUIRE_EMAIL_VERIFICATION=true   # new readers confirm their email (turn on once email works)
 
 # Barnaby (at least one)
 GEMINI_API_KEY=...

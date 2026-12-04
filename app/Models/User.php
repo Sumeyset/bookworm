@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -299,6 +299,14 @@ class User extends Authenticatable
         $start = $this->localToday();
 
         return [$start->copy()->utc(), $start->copy()->endOfDay()->utc()];
+    }
+
+    /** Only send the confirmation email when confirming is switched on (REQUIRE_EMAIL_VERIFICATION). */
+    public function sendEmailVerificationNotification(): void
+    {
+        if (config('auth.require_email_verification')) {
+            parent::sendEmailVerificationNotification();
+        }
     }
 
     public function visibleTo(?User $viewer): bool
