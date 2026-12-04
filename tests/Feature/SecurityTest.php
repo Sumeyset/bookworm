@@ -75,3 +75,22 @@ test('with email confirmation off (the default), nobody is blocked and no email 
     \Illuminate\Support\Facades\Notification::assertNothingSentTo($user);
     $this->get('/feed')->assertOk();
 });
+
+test('readers can download everything they added as one ZIP', function () {
+    \Illuminate\Support\Facades\Storage::fake('public');
+    $user = User::factory()->create(['bio' => 'I read at night']);
+    $book = \App\Models\Book::create(['ol_id' => 'OL-ZIP', 'title' => 'Zipped Tales']);
+    $user->shelfItems()->create(['book_id' => $book->id, 'status' => 'read', 'read_at' => now()]);
+    \App\Models\Review::withoutEvents(fn () => \App\Models\Review::create(['user_id' => $user->id, 'book_id' => $book->id, 'rating' => 4, 'body' => 'Lovely.']));
+    $user->posts()->create(['type' => 'post', 'body' => 'My first post']);
+
+    $response = $this->actingAs($user)->get(route('export.everything'))->assertOk();
+    $zip = new ZipArchive();
+    $zip->open($response->getFile()->getPathname());
+    expect($zip->getFromName('shelf.csv'))->toContain('Zipped Tales')
+        ->and(json_decode($zip->getFromName('account.json'), true)['bio'])->toBe('I read at night')
+        ->and($zip->getFromName('reviews.json'))->toContain('Lovely.')
+        ->and($zip->getFromName('posts.json'))->toContain('My first post')
+        ->and($zip->locateName('README.txt'))->not->toBeFalse();
+    $zip->close();
+});

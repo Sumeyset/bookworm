@@ -26,7 +26,7 @@
 
     <h2>Your choices</h2>
     <ul>
-        <li>Download your reading or bring it from another app with the import tool.</li>
+        <li>Download everything you’ve added (Settings → Your data), or bring your books from another app with the import tool.</li>
         <li>Turn off the weekly email with one click, or in Settings.</li>
         <li>Sign out of other devices in Settings.</li>
         <li><b>Delete your account</b> in Settings. Your shelf, notes, uploads and messages are removed permanently.</li>

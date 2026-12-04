@@ -151,6 +151,7 @@ Route::middleware('auth')->group(function () {
     // Import from Goodreads / StoryGraph
     Route::get('/import', [ImportController::class, 'show'])->name('import.show');
     Route::get('/export', \App\Http\Controllers\ExportController::class)->middleware('throttle:10,1')->name('export');
+    Route::get('/export/everything', [\App\Http\Controllers\ExportController::class, 'everything'])->middleware('throttle:3,1')->name('export.everything');
     Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:import')->name('import.store');
     Route::get('/import/{token}', [ImportController::class, 'preview'])->name('import.preview');
     Route::post('/import/{token}', [ImportController::class, 'confirm'])->middleware('throttle:import')->name('import.confirm');
