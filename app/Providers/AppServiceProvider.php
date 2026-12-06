@@ -57,8 +57,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('reactions', fn (Request $request) => Limit::perMinute(90)->by($key($request)));
         RateLimiter::for('import', fn (Request $request) => Limit::perHour(10)->by($key($request)));
 
-        if (env('CODESPACE_NAME')) {
-            URL::forceRootUrl('https://'.env('CODESPACE_NAME').'-8000.'.env('GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN'));
+        if ($codespace = config('services.codespaces.name')) {
+            URL::forceRootUrl('https://' . $codespace . '-8000.' . config('services.codespaces.domain'));
             URL::forceScheme('https');
         }
     }

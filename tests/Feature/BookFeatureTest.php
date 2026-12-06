@@ -78,6 +78,10 @@ test('my bookshelf combines the readers shelf, ratings, and reading journal', fu
         'body' => 'A lovely read.',
     ]);
 
+    // Reviews written before shelves existed get a place on the shelf (once, by a migration).
+    (require database_path('migrations/2026_12_20_000001_backfill_shelves_from_reviews.php'))->up();
+    expect($user->shelfItems()->where('book_id', $book->id)->value('status'))->toBe('read');
+
     $response = $this->actingAs($user)->get(route('users.show', $user->username));
 
     $response->assertOk()

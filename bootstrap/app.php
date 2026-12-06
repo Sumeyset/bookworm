@@ -19,5 +19,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: ['stripe/webhook', 'paddle/webhook']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Email/webhook the people running Bookworm when the site errors (grouped, see App\Support\Alerts).
+        $exceptions->reportable(fn (Throwable $e) => \App\Support\Alerts::exception($e));
     })->create();

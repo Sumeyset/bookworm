@@ -101,7 +101,7 @@ class AdminController extends Controller
         $logSize = is_file($log = storage_path('logs/laravel.log')) ? filesize($log) : 0;
 
         $errorCount = count(\App\Support\RecentErrors::lastDay());
-        $lastBackup = collect(\Illuminate\Support\Facades\File::glob(storage_path('app/backups/bookworm_*')))->map(fn ($f) => filemtime($f))->max();
+        $lastBackup = collect(\Illuminate\Support\Facades\File::glob(config('backup.path') . '/bookworm_*'))->map(fn ($f) => filemtime($f))->max();
         $backupOk = $lastBackup && $lastBackup > now()->subHours(36)->getTimestamp();
 
         return [

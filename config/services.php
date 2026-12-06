@@ -60,4 +60,17 @@ return [
         ],
     ],
 
+    // Error and health alerts (App\Support\Alerts). Empty email = every admin gets them.
+    'alerts' => [
+        'email' => env('ALERT_EMAIL'),
+        'webhook' => env('ALERT_WEBHOOK_URL'),
+        'always' => env('ALERTS_OUTSIDE_PRODUCTION', false),
+    ],
+
+    // Running on GitHub Codespaces (development only): the public address of the app.
+    'codespaces' => [
+        'name' => env('CODESPACE_NAME'),
+        'domain' => env('GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN'),
+    ],
+
 ];

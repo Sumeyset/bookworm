@@ -18,7 +18,7 @@ class BackupFiles extends Command
 
     public function handle(): int
     {
-        $dir = storage_path('app/backups');
+        $dir = config('backup.path');
         File::ensureDirectoryExists($dir);
         $target = $dir . '/files_' . now()->format('Y-m-d_His') . '.tar.gz';
 

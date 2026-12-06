@@ -105,3 +105,21 @@ test('the dev server is allowed when vite runs on an IPv6 address (Windows)', fu
         @unlink(public_path('hot'));
     }
 });
+
+test('behind Cloudflare the real visitor address is used, and others cannot fake it', function () {
+    config(['trustedproxy' => require (function () {
+        putenv('TRUSTED_PROXIES=cloudflare');
+        $_ENV['TRUSTED_PROXIES'] = $_SERVER['TRUSTED_PROXIES'] = 'cloudflare';
+
+        return config_path('trustedproxy.php');
+    })()]);
+    Route::get('/_ip', fn (Illuminate\Http\Request $request) => $request->ip());
+
+    // Through Cloudflare: the visitor's address.
+    $this->call('GET', '/_ip', [], [], [], ['REMOTE_ADDR' => '172.64.1.1', 'HTTP_X_FORWARDED_FOR' => '203.0.113.7'])->assertSee('203.0.113.7');
+    // Straight to the server with a made-up header: the real connection address.
+    $this->call('GET', '/_ip', [], [], [], ['REMOTE_ADDR' => '198.51.100.9', 'HTTP_X_FORWARDED_FOR' => '203.0.113.7'])->assertSee('198.51.100.9');
+
+    putenv('TRUSTED_PROXIES');
+    unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
+});

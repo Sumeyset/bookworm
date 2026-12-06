@@ -130,3 +130,41 @@ test('Paddle: signed webhooks turn Pro on, an in-app cancel keeps Pro until the 
     expect($user->fresh()->pro_cancels_at->timestamp)->toBe($ends->timestamp)->and($user->fresh()->isPro())->toBeTrue();
     $this->actingAs($user->fresh())->get(route('pro.show'))->assertSee('Cancelled — you keep Pro until');
 });
+
+test('Paddle: an older event arriving late does not undo a newer one, and a failed event can be retried', function () {
+    config(['services.paddle' => ['environment' => 'sandbox', 'api_key' => 'k', 'client_token' => 't', 'webhook_secret' => 'pdl_secret', 'price_monthly' => 'pri_m', 'price_yearly' => 'pri_y']]);
+    $user = \App\Models\User::factory()->create();
+    $send = function (array $event) {
+        $body = json_encode($event);
+        $ts = time();
+
+        return $this->call('POST', route('paddle.webhook'), [], [], [], ['HTTP_PADDLE_SIGNATURE' => 'ts=' . $ts . ';h1=' . hash_hmac('sha256', $ts . ':' . $body, 'pdl_secret'), 'CONTENT_TYPE' => 'application/json'], $body);
+    };
+    $sub = fn (string $status) => ['id' => 'sub_x', 'status' => $status, 'customer_id' => 'ctm_x', 'custom_data' => ['user_id' => (string) $user->id],
+        'current_billing_period' => ['ends_at' => now()->addMonth()->toIso8601String()], 'scheduled_change' => null];
+
+    // Cancelled at 12:00 arrives first, then the older "active" update from 11:00.
+    $send(['event_id' => 'e2', 'event_type' => 'subscription.canceled', 'occurred_at' => now()->setTime(12, 0)->toIso8601String(), 'data' => $sub('canceled')])->assertOk();
+    $send(['event_id' => 'e1', 'event_type' => 'subscription.updated', 'occurred_at' => now()->setTime(11, 0)->toIso8601String(), 'data' => $sub('active')])->assertOk();
+    expect($user->fresh()->isPro())->toBeFalse();
+
+    // A newer event still applies.
+    $send(['event_id' => 'e3', 'event_type' => 'subscription.updated', 'occurred_at' => now()->setTime(13, 0)->toIso8601String(), 'data' => $sub('active')])->assertOk();
+    expect($user->fresh()->isPro())->toBeTrue();
+});
+
+test('a webhook that fails while being applied is not marked as handled', function () {
+    config(['services.paddle' => ['environment' => 'sandbox', 'api_key' => 'k', 'client_token' => 't', 'webhook_secret' => 'pdl_secret', 'price_monthly' => 'pri_m', 'price_yearly' => 'pri_y']]);
+    $user = \App\Models\User::factory()->create();
+    $body = json_encode(['event_id' => 'boom', 'event_type' => 'subscription.created', 'occurred_at' => now()->toIso8601String(), 'data' => [
+        'id' => 'sub_b', 'status' => 'active', 'customer_id' => 'c', 'custom_data' => ['user_id' => (string) $user->id],
+        'current_billing_period' => ['ends_at' => 'not a date'], 'scheduled_change' => null]]);
+    $ts = time();
+    $this->withoutExceptionHandling();
+    try {
+        $this->call('POST', route('paddle.webhook'), [], [], [], ['HTTP_PADDLE_SIGNATURE' => 'ts=' . $ts . ';h1=' . hash_hmac('sha256', $ts . ':' . $body, 'pdl_secret'), 'CONTENT_TYPE' => 'application/json'], $body);
+    } catch (Throwable) {
+        // expected: the bad date makes applying fail
+    }
+    expect(\Illuminate\Support\Facades\DB::table('stripe_events')->where('id', 'paddle:boom')->exists())->toBeFalse();
+});

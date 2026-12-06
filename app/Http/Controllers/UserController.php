@@ -9,7 +9,6 @@ use App\Support\Acorns;
 use App\Support\BookTree;
 use App\Support\ShelfScene;
 use App\Support\ShelfStyle;
-use App\Support\FriendActivity;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -89,22 +88,6 @@ class UserController extends Controller
                 'isFollowing' => false,
                 'requested' => $viewer->sentFollowRequests()->where('users.id', $user->id)->exists(),
             ]);
-        }
-
-        // Older accounts rated books before shelves existed: give each of
-        // those books a place on the tree (once) so nothing is missing.
-        if ($user->reviews_count > 0 && ! $user->shelfItems()->exists()) {
-            FriendActivity::$quiet = true;
-            Acorns::$quiet = true;
-            $user->reviews()->orderBy('created_at')->get()->each(
-                fn ($review) => $user->shelfItems()->create([
-                    'book_id' => $review->book_id,
-                    'status' => 'read',
-                    'read_at' => $review->updated_at,
-                ]),
-            );
-            FriendActivity::$quiet = false;
-            Acorns::$quiet = false;
         }
 
         if ($request->user()->is($user)) {

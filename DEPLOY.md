@@ -107,10 +107,14 @@ DB_PASSWORD=CHOOSE-A-LONG-PASSWORD
 SESSION_DRIVER=file
 SESSION_SECURE_COOKIE=true
 CACHE_STORE=file
-QUEUE_CONNECTION=sync          # nothing in Bookworm needs a background worker
+QUEUE_CONNECTION=database      # emails and notifications are sent in the background (see step 6)
 LOG_STACK=daily
 LOG_LEVEL=info
-TRUSTED_PROXIES=               # leave empty unless a load balancer sits in front of the server
+TRUSTED_PROXIES=cloudflare     # behind Cloudflare's orange cloud; leave empty if nothing sits in front
+
+# Alerts: an email (and optionally a Telegram/Discord/Slack webhook) when something breaks
+ALERT_EMAIL=you@example.com
+ALERT_WEBHOOK_URL=
 
 # Email (password resets + the weekly email). Free tiers: Brevo, Resend, Mailgun…
 MAIL_MAILER=smtp
@@ -206,7 +210,52 @@ Add this one line:
 ```
 
 It runs streak reminders and freezes, the weekly email (Sunday evening), Barnaby's weekly picks,
-cover downloads, and the nightly backups (see below).
+cover downloads, the nightly backups (see below), an hourly health check, and the **background queue**
+(emails, sign-in alerts and notifications to followers) once a minute.
+
+For a busy site, run the queue all the time instead, so emails go out within a second:
+
+```bash
+sudo tee /etc/systemd/system/bookworm-queue.service >/dev/null <<'UNIT'
+[Unit]
+Description=Bookworm queue worker
+After=network.target mysql.service
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/bookworm
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl enable --now bookworm-queue
+```
+
+After each update (step 8) run `php artisan queue:restart` so the worker picks up the new code.
+
+## 6b. Cloudflare
+
+If the domain is on Cloudflare with the orange cloud (proxied):
+
+1. **SSL/TLS → Overview → Full (strict).** Never "Flexible": it sends traffic from Cloudflare to your server unencrypted.
+2. Keep Certbot's certificate on the server (step 5), or use a free *Cloudflare Origin Certificate* instead.
+3. `TRUSTED_PROXIES=cloudflare` in `.env` (then `php artisan optimize`). Without it, every reader looks like
+   they come from Cloudflare's address, so rate limits and sign-in alerts would treat everyone as one person.
+   Never use `TRUSTED_PROXIES=*` on a server that is reachable directly: anyone could fake their address.
+4. Optional, stricter: in the Oracle firewall only allow ports 80/443 from
+   [Cloudflare's addresses](https://www.cloudflare.com/ips/).
+
+## 6c. Know when something breaks
+
+- **Alerts.** With `ALERT_EMAIL` set (or without it: every admin gets them), Bookworm emails you when a page
+  crashes (the same error at most once per 30 minutes), when the disk is almost full, when no backup ran for
+  a day and a half, or when background jobs keep failing. `ALERT_WEBHOOK_URL` also posts them to a chat
+  (Discord/Slack webhook URLs work as they are).
+- **Uptime.** Add a free monitor at [UptimeRobot](https://uptimerobot.com) or
+  [Better Stack](https://betterstack.com) for `https://your-domain.com/up`, every 5 minutes. It tells you
+  when the whole server is down (which the server can't tell you itself).
 
 ## 7. Backups (do this!)
 
@@ -227,8 +276,34 @@ BACKUP_S3_ENDPOINT=https://<your-account-id>.r2.cloudflarestorage.com
 Run `php artisan optimize`, then test it once with `php artisan backup:database && php artisan backup:files`.
 Each backup is now copied to the bucket automatically. The admin dashboard shows when the last backup ran.
 
-To restore: import the newest `bookworm_*.sql` with `mysql bookworm < file.sql`, and unpack the newest
-`files_*.tar.gz` into `storage/app` with `tar -xzf file.tar.gz -C storage/app`.
+To restore: import the newest database backup and unpack the newest `files_*.tar.gz` into `storage/app`:
+
+```bash
+gunzip -c storage/app/backups/bookworm_2026-01-01_0300.sql.gz | mysql bookworm      # plain .sql: mysql bookworm < file.sql
+tar -xzf storage/app/backups/files_2026-01-01_0330.tar.gz -C storage/app
+```
+
+If you set `BACKUP_ENCRYPTION_KEY`, the database backups end in `.enc`; decrypt first:
+
+```bash
+openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_ENCRYPTION_KEY -in bookworm_….sql.gz.enc | gunzip | mysql bookworm
+```
+
+Keep a copy of `BACKUP_ENCRYPTION_KEY` (and `APP_KEY`) somewhere safe **off the server**, e.g. a password
+manager. Without them the backups can't be opened.
+
+### Test a restore (every few months)
+
+A backup you have never restored is only a hope. On your own computer or a spare server:
+
+```bash
+mysql -e "CREATE DATABASE bookworm_restore_test"
+gunzip -c bookworm_….sql.gz | mysql bookworm_restore_test
+mysql bookworm_restore_test -e "SELECT COUNT(*) FROM users; SELECT MAX(created_at) FROM posts;"
+mysql -e "DROP DATABASE bookworm_restore_test"
+```
+
+The numbers should match the live site (give or take a day).
 
 ## 8. Updating to a new version
 
@@ -241,6 +316,7 @@ npm ci && npm run build
 php artisan migrate --force
 php artisan optimize
 sudo systemctl reload php8.3-fpm   # clears PHP's code cache so the new version is used
+php artisan queue:restart          # background worker picks up the new code
 php artisan up
 ```
 

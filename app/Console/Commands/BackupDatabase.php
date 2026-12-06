@@ -20,7 +20,7 @@ class BackupDatabase extends Command
     {
         $connection = config('database.default');
         $config = config("database.connections.{$connection}");
-        $dir = storage_path('app/backups');
+        $dir = config('backup.path');
         File::ensureDirectoryExists($dir);
         $stamp = now()->format('Y-m-d_His');
 

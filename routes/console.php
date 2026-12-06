@@ -24,3 +24,11 @@ Schedule::call(fn () => \App\Support\Barnaby\WeeklyPicks::send())->name('barnaby
 
 // The weekly email, Sunday evening.
 Schedule::call(fn () => \App\Support\Digest::sendAll())->name('email:weekly')->weeklyOn(0, '17:23');
+
+// Hourly check: disk space, backups, failed background jobs (emails ALERT_EMAIL or the admins).
+Schedule::call(fn () => \App\Support\Alerts::checkHealth())->name('health:check')->hourlyAt(37);
+
+// The background queue (emails, sign-in alerts, follower notifications). A permanent
+// `queue:work` service is faster (DEPLOY.md); this makes sure nothing waits forever without one.
+Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')
+    ->name('queue:drain')->everyMinute()->withoutOverlapping()->runInBackground();
