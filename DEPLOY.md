@@ -309,18 +309,39 @@ The numbers should match the live site (give or take a day).
 
 ```bash
 cd /var/www/bookworm
-php artisan down
-git pull
-composer install --no-dev --classmap-authoritative
-npm ci && npm run build
-php artisan migrate --force
-php artisan optimize
-sudo systemctl reload php8.3-fpm   # clears PHP's code cache so the new version is used
-php artisan queue:restart          # background worker picks up the new code
-php artisan up
+sudo -H -u www-data bash scripts/deploy.sh   # or a branch: … scripts/deploy.sh some-branch
 ```
 
-Make sure `public/hot` does **not** exist on the server (it makes pages load assets from a dev server).
+`scripts/deploy.sh` puts the site in maintenance mode, pulls the code, installs dependencies, builds the
+CSS/JS, runs migrations, refreshes the caches, restarts the queue worker and brings the site back (even if a
+step fails). To let it reload PHP's code cache by itself, allow that one command:
+
+```bash
+echo 'www-data ALL=NOPASSWD: /bin/systemctl reload php8.3-fpm' | sudo tee /etc/sudoers.d/bookworm-deploy
+```
+
+Make sure `public/hot` does **not** exist on the server (it makes pages load assets from a dev server);
+the script removes it.
+
+### Automatic deploys (optional)
+
+`.github/workflows/deploy.yml` runs the same script over SSH whenever the tests pass on `main`, or by hand
+from **Actions → Deploy → Run workflow**. It does nothing until you switch it on:
+
+1. On the server, make a key just for deploys and allow it to log in as `www-data` (or your deploy user):
+   `ssh-keygen -t ed25519 -f deploy_key -N ""`, then add `deploy_key.pub` to that user's `~/.ssh/authorized_keys`.
+2. In GitHub: **Settings → Secrets and variables → Actions**
+   - secrets: `DEPLOY_HOST` (your domain), `DEPLOY_USER`, `DEPLOY_SSH_KEY` (the private key), `DEPLOY_PATH` (`/var/www/bookworm`)
+   - variable: `DEPLOY_ENABLED` = `true`
+3. Delete the private key file from the server.
+
+### A staging server (optional)
+
+Try changes on a copy before real readers see them: a second small server (or a second folder and nginx
+site on the same one, e.g. `staging.your-domain.com`) with **its own database and `.env`**
+(`APP_ENV=staging`, `MAIL_MAILER=log`, Paddle **sandbox** keys). In GitHub, create an environment named
+`staging` (**Settings → Environments**) with its own `DEPLOY_*` secrets, then run the Deploy workflow with
+*staging* and the branch you want to try.
 
 ## 9. Checking it works
 

@@ -1,0 +1,62 @@
+name: Deploy
+
+# Updates the server after the tests pass on main, or by hand (Actions → Deploy → Run workflow),
+# for either the production or the staging server.
+#
+# Off until you set it up (Settings → Secrets and variables → Actions):
+#   variable DEPLOY_ENABLED = true
+#   secrets  DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (a key that may log in as DEPLOY_USER),
+#            DEPLOY_PATH (e.g. /var/www/bookworm)
+# For staging, add the same secrets to a GitHub environment named "staging" (they override these).
+# See DEPLOY.md, "Automatic deploys".
+
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which server
+        type: choice
+        options: [production, staging]
+        default: production
+      branch:
+        description: Branch to deploy
+        default: main
+
+concurrency:
+  group: deploy-${{ inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'production' }}
+    steps:
+      - name: Deploy over SSH
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          USER: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          APP_PATH: ${{ secrets.DEPLOY_PATH }}
+          BRANCH: ${{ inputs.branch || 'main' }}
+        run: |
+          [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "Odd branch name: $BRANCH"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/deploy_key "$USER@$HOST" "cd '$APP_PATH' && bash scripts/deploy.sh '$BRANCH'"
+
+      - name: Check the site answers
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          sleep 5
+          curl --fail --silent --show-error --max-time 20 "https://$HOST/up" > /dev/null || \
+            echo "::warning::https://$HOST/up did not answer (fine if DEPLOY_HOST is an IP rather than the site's domain)"
