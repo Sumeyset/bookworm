@@ -63,7 +63,7 @@ test('readers can like and reply to posts and reviews, and the author is notifie
         ->assertSee('So true!');
 });
 
-test('the following feed only shows the reader and people they follow; everyone shows all', function () {
+test('the feed shows everyone by default; following shows only the reader and people they follow', function () {
     $me = User::factory()->create();
     $friend = User::factory()->create();
     $stranger = User::factory()->create();
@@ -71,8 +71,8 @@ test('the following feed only shows the reader and people they follow; everyone 
     Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'From a friend.']);
     Post::create(['user_id' => $stranger->id, 'type' => 'post', 'body' => 'From a stranger.']);
 
-    $this->actingAs($me)->get(route('feed.index'))->assertSee('From a friend.')->assertDontSee('From a stranger.');
-    $this->get(route('feed.index', ['scope' => 'everyone']))->assertSee('From a stranger.');
+    $this->actingAs($me)->get(route('feed.index'))->assertSee('From a friend.')->assertSee('From a stranger.');
+    $this->get(route('feed.index', ['scope' => 'following']))->assertSee('From a friend.')->assertDontSee('From a stranger.');
 });
 
 test('following someone and reviewing a book they want to read sends notifications', function () {

@@ -18,7 +18,8 @@ class FeedController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $scope = $request->query('scope') === 'everyone' ? 'everyone' : 'following';
+        // Everyone's posts by default; "Following" narrows it to the people you follow.
+        $scope = $request->query('scope') === 'following' ? 'following' : 'everyone';
         // Calm the feed down: only posts about books, or only quotes.
         $kind = in_array($request->query('kind'), ['books', 'quotes'], true) ? $request->query('kind') : 'all';
         $muted = $user->muted_words ?? [];
