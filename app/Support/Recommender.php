@@ -26,6 +26,13 @@ class Recommender
     /** @return list<array{title: string, subtitle: string, books: Collection}> */
     public static function for(User $user, bool $includeGenres = true): array
     {
+        // Also depends on what other readers loved, so it's only kept for an hour.
+        return ReaderCache::remember($user, 'picks:' . (int) $includeGenres, now()->addHour(), fn () => self::compute($user, $includeGenres));
+    }
+
+    /** @return list<array{title: string, subtitle: string, books: Collection}> */
+    public static function compute(User $user, bool $includeGenres = true): array
+    {
         $onShelf = $user->shelfItems()->pluck('book_id');
         $sections = [];
 

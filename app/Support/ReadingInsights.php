@@ -10,7 +10,13 @@ use Illuminate\Support\Carbon;
 /** A reader's habits, worked out from their reading days, shelf and ratings (the Pro insights page). */
 class ReadingInsights
 {
+    /** Cached until the reader's reading changes (and at most a day). */
     public static function for(User $user): array
+    {
+        return ReaderCache::remember($user, 'insights', now()->addDay(), fn () => self::compute($user));
+    }
+
+    public static function compute(User $user): array
     {
         $today = $user->localToday();
         $sessions = ReadingSession::where('user_id', $user->id)->get(['read_on', 'pages_read', 'minutes', 'book_id']);

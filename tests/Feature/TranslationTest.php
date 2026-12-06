@@ -13,7 +13,7 @@ test('visitors get Bookworm in their browser language, and can switch', function
 });
 
 test('a reader’s language is saved on their account, with translated plurals and error messages', function () {
-    $user = User::factory()->create(['locale' => null]);
+    $user = User::factory()->create(['locale' => null, 'name' => 'Leyla Aliyeva']); // fixed: a name like O'Brien would be HTML-escaped
     $this->actingAs($user)->post(route('locale.switch'), ['locale' => 'ru']);
     expect($user->fresh()->locale)->toBe('ru');
 
