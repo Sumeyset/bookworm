@@ -36,6 +36,11 @@ export default defineConfig({
         // pdf.js is intentionally large and isolated in its own chunk.
         chunkSizeWarningLimit: 1200,
     },
+    // On your own computer: serve on "localhost" (not the IPv6 address [::1] Windows often picks),
+    // so pages can load the dev server's styles and scripts.
+    ...(!codespaceHost && {
+        server: { host: 'localhost' },
+    }),
     ...(codespaceHost && {
         server: {
             host: '0.0.0.0',

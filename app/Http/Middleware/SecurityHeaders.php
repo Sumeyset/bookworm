@@ -41,7 +41,12 @@ class SecurityHeaders
         if (Vite::isRunningHot()) {
             // `npm run dev`: allow the Vite dev server (any local port, and Codespaces' forwarded address).
             $hot = rtrim((string) @file_get_contents(public_path('hot')));
-            $dev = ' ' . $hot . ' ' . preg_replace('#^http#', 'ws', $hot);
+            // A policy can't name an IPv6 address like http://[::1]:5173 (Vite on Windows often uses one),
+            // so the browser would block every style and script. Allow the local dev server by name instead.
+            $local = 'http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*';
+            $dev = str_contains($hot, '[')
+                ? ' ' . $local
+                : ' ' . $hot . ' ' . preg_replace('#^http#', 'ws', $hot) . (preg_match('#^https?://(localhost|127\.0\.0\.1)[:/]#', $hot) ? ' ' . $local : '');
         }
 
         return implode('; ', [

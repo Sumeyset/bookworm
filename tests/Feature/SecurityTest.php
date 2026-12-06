@@ -94,3 +94,14 @@ test('readers can download everything they added as one ZIP', function () {
         ->and($zip->locateName('README.txt'))->not->toBeFalse();
     $zip->close();
 });
+
+test('the dev server is allowed when vite runs on an IPv6 address (Windows)', function () {
+    file_put_contents(public_path('hot'), 'http://[::1]:5173');
+    try {
+        $csp = $this->get('/')->headers->get('Content-Security-Policy');
+        expect($csp)->toContain("style-src 'self' 'unsafe-inline' https://*.paddle.com http://localhost:*")
+            ->and($csp)->not->toContain('[::1]');
+    } finally {
+        @unlink(public_path('hot'));
+    }
+});
