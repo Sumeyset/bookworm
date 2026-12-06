@@ -14,6 +14,7 @@
              data-book-key="epub-{{ $bookPdf->id }}"
              data-book-title="{{ $book->title }}"
              data-barnaby-recap-url="{{ route('barnaby.recap', $book) }}"
+             data-drawings-url="{{ route('books.pdfs.drawings.index', [$book, $bookPdf], false) }}"
              data-theme="paper">
             <header class="epub__bar">
                 <a href="{{ route('books.show', $book) }}" class="epub__btn" aria-label="Back to {{ $book->title }}">
@@ -23,6 +24,9 @@
                     <p class="epub__title">{{ $book->title }}</p>
                     <p class="epub__chapter" data-epub-chapter>Opening…</p>
                 </div>
+                <button type="button" class="epub__btn" data-ink-toggle aria-pressed="false" aria-label="{{ __('Draw on the page') }}" title="{{ __('Draw on the page') }}">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z"/><path d="M13.5 7l3.5 3.5"/><path d="M14 20h6" stroke-linecap="round"/></svg>
+                </button>
                 <button type="button" class="epub__btn" data-epub-toggle="toc" aria-label="Contents">☰</button>
                 <button type="button" class="epub__btn" data-epub-toggle="settings" aria-label="Reading settings"><span class="font-serif font-bold">Aa</span></button>
                 <button type="button" class="epub__btn" data-epub-recap aria-label="Story so far (Barnaby)"><x-barnaby-avatar class="h-7 w-7" /></button>
@@ -51,6 +55,18 @@
                             <button type="button" data-epub-font="{{ $font }}">{{ $label }}</button>
                         @endforeach
                     </div>
+                    <p class="epub__label">{{ __('Page turn') }}</p>
+                    <div class="epub__choices">
+                        @foreach (['curl' => __('Paper'), 'none' => __('None')] as $turnKey => $turnLabel)
+                            <button type="button" data-epub-turn="{{ $turnKey }}">{{ $turnLabel }}</button>
+                        @endforeach
+                    </div>
+                    <p class="epub__label">{{ __('Page sound') }}</p>
+                    <div class="epub__choices">
+                        @foreach (['on' => __('On'), 'off' => __('Off')] as $soundKey => $soundLabel)
+                            <button type="button" data-epub-sound="{{ $soundKey }}">{{ $soundLabel }}</button>
+                        @endforeach
+                    </div>
                     <p class="epub__label">Text size</p>
                     <div class="epub__choices">
                         <button type="button" data-epub-size="-1" aria-label="Smaller text">A−</button>
@@ -63,6 +79,8 @@
                     <div class="barnaby-msg__bubble" data-epub-barnaby></div>
                 </aside>
             </div>
+
+            <x-reader-ink-bar />
 
             <footer class="epub__foot">
                 <div class="epub__progress"><span data-epub-bar></span></div>

@@ -11,6 +11,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\FollowController;
 use App\Http\Controllers\BookPdfController;
 use App\Http\Controllers\BookPdfHighlightController;
+use App\Http\Controllers\ReaderDrawingController;
 use App\Http\Controllers\FeedController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\OnboardingController;
@@ -120,6 +121,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/books/{book}/pdfs/{bookPdf}/highlights', [BookPdfHighlightController::class, 'index'])->name('books.pdfs.highlights.index');
     Route::post('/books/{book}/pdfs/{bookPdf}/highlights', [BookPdfHighlightController::class, 'store'])->name('books.pdfs.highlights.store');
     Route::delete('/books/{book}/pdfs/{bookPdf}/highlights/{highlight}', [BookPdfHighlightController::class, 'destroy'])->name('books.pdfs.highlights.destroy');
+    Route::get('/books/{book}/pdfs/{bookPdf}/drawings', [ReaderDrawingController::class, 'index'])->name('books.pdfs.drawings.index');
+    Route::post('/books/{book}/pdfs/{bookPdf}/drawings', [ReaderDrawingController::class, 'store'])->middleware('throttle:240,1')->name('books.pdfs.drawings.store');
+    Route::post('/books/{book}/pdfs/{bookPdf}/drawings/clear', [ReaderDrawingController::class, 'clear'])->name('books.pdfs.drawings.clear');
+    Route::delete('/books/{book}/pdfs/{bookPdf}/drawings/{drawing}', [ReaderDrawingController::class, 'destroy'])->name('books.pdfs.drawings.destroy');
     Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
     Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');

@@ -5,6 +5,8 @@ import literataUrl from '@fontsource/literata/files/literata-latin-400-normal.wo
 import garamondUrl from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url';
 import atkinsonUrl from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
 import { askBarnaby, renderBarnaby, typingIndicator } from './barnaby.js';
+import { playPageSound } from './page-flip.js';
+import { createInkLayer } from './reader-ink.js';
 
 const THEMES = {
     paper: { body: { background: '#fffdf8', color: '#2a1a1d' } },
@@ -18,7 +20,7 @@ if (root) {
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
     const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* blocked */ } };
     const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-    const settings = { theme: 'paper', font: 'Literata', size: 100, ...load('bookworm-epub-settings', {}) };
+    const settings = { theme: 'paper', font: 'Literata', size: 100, turn: 'curl', sound: 'off', ...load('bookworm-epub-settings', {}) };
     const totalPages = Number(root.dataset.totalPages) || 0;
 
     const book = ePub(root.dataset.fileUrl, { openAs: 'epub', requestCredentials: true });
@@ -44,8 +46,48 @@ if (root) {
         $('[data-epub-size-label]').textContent = `${settings.size}%`;
         root.querySelectorAll('[data-epub-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.epubTheme === settings.theme)));
         root.querySelectorAll('[data-epub-font]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.epubFont === settings.font)));
+        root.querySelectorAll('[data-epub-turn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.epubTurn === settings.turn)));
+        root.querySelectorAll('[data-epub-sound]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.epubSound === settings.sound)));
+        ink?.redraw();
         store('bookworm-epub-settings', settings);
     };
+
+    // Drawing on the pages: ink belongs to the page it was drawn on (at the text size it was drawn at).
+    let ink = null;
+    const pageRect = () => view.getBoundingClientRect();
+    if (root.dataset.drawingsUrl && root.querySelector('[data-ink-toolbar]')) {
+        ink = createInkLayer({
+            stage: $('.epub__stage'),
+            toolbar: root.querySelector('[data-ink-toolbar]'),
+            toggle: root.querySelector('[data-ink-toggle]'),
+            csrfToken: csrf,
+            announce: (message, isError) => window.bookwormToast?.(message, isError ? 'error' : 'success'),
+            urls: {
+                index: root.dataset.drawingsUrl,
+                store: root.dataset.drawingsUrl,
+                clear: `${root.dataset.drawingsUrl}/clear`,
+                destroy: `${root.dataset.drawingsUrl}/__DRAWING__`,
+            },
+            onModeChange: () => closePanels(),
+            adapter: {
+                tone: () => (settings.theme === 'night' ? 'dark' : 'light'),
+                begin(x, y) {
+                    const rect = pageRect();
+                    if (!currentCfi || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
+                    return { key: `epub:${currentCfi}`, scale: rect.width, toLocal: (px, py) => [(px - rect.left) / rect.width, (py - rect.top) / rect.width] };
+                },
+                project(key) {
+                    if (!currentCfi || key !== `epub:${currentCfi}`) return null;
+                    const rect = pageRect();
+                    return {
+                        scale: rect.width,
+                        clip: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+                        toClient: (a, b) => [rect.left + a * rect.width, rect.top + b * rect.width],
+                    };
+                },
+            },
+        });
+    }
 
     // Where you were (this device), then the contents list.
     const saved = load(root.dataset.bookKey, null);
@@ -69,8 +111,11 @@ if (root) {
 
     let percent = 0;
     let saveTimer;
+    let currentCfi = null;
     rendition.on('relocated', (location) => {
         store(root.dataset.bookKey, location.start.cfi);
+        currentCfi = location.start.cfi;
+        ink?.redraw();
         // Progress: which chapter you're in, and how far through it.
         const sections = book.spine.length || 1;
         const shown = location.start.displayed || { page: 1, total: 1 };
@@ -95,8 +140,40 @@ if (root) {
         }, 2500);
     });
 
-    const next = () => rendition.next();
-    const prev = () => rendition.prev();
+    // Turning a page: it lifts away from the spine, the next one settles in.
+    const view = $('[data-epub-view]');
+    let turning = false;
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    async function turnPage(direction) {
+        const go = () => (direction > 0 ? rendition.next() : rendition.prev());
+        if (settings.sound === 'on' && settings.turn !== 'none') playPageSound();
+        if (settings.turn !== 'curl' || reducedMotion() || !view.animate) return go();
+        if (turning) return go();
+        turning = true;
+        ink?.hide(true);
+        try {
+            view.style.transformOrigin = direction > 0 ? 'left center' : 'right center';
+            const out = view.animate([
+                { transform: 'perspective(1800px) rotateY(0deg)', opacity: 1, filter: 'brightness(1)' },
+                { transform: `perspective(1800px) rotateY(${direction > 0 ? -38 : 38}deg)`, opacity: 0, filter: 'brightness(.85)' },
+            ], { duration: 240, easing: 'cubic-bezier(.45,0,.9,.55)', fill: 'forwards' });
+            await out.finished;
+            await go();
+            view.style.transformOrigin = direction > 0 ? 'right center' : 'left center';
+            const back = view.animate([
+                { transform: `perspective(1800px) rotateY(${direction > 0 ? 16 : -16}deg)`, opacity: 0 },
+                { transform: 'perspective(1800px) rotateY(0deg)', opacity: 1 },
+            ], { duration: 300, easing: 'cubic-bezier(.2,.75,.3,1)' });
+            out.cancel();
+            await back.finished;
+        } finally {
+            view.style.transformOrigin = '';
+            turning = false;
+            ink?.hide(false);
+        }
+    }
+    const next = () => turnPage(1);
+    const prev = () => turnPage(-1);
     $('[data-epub-next]').addEventListener('click', next);
     $('[data-epub-prev]').addEventListener('click', prev);
     const keys = (event) => {
@@ -123,6 +200,8 @@ if (root) {
     root.querySelectorAll('[data-epub-toggle]').forEach((b) => b.addEventListener('click', () => openPanel(b.dataset.epubToggle)));
     root.querySelectorAll('[data-epub-theme]').forEach((b) => b.addEventListener('click', () => { settings.theme = b.dataset.epubTheme; apply(); }));
     root.querySelectorAll('[data-epub-font]').forEach((b) => b.addEventListener('click', () => { settings.font = b.dataset.epubFont; apply(); }));
+    root.querySelectorAll('[data-epub-turn]').forEach((b) => b.addEventListener('click', () => { settings.turn = b.dataset.epubTurn; apply(); }));
+    root.querySelectorAll('[data-epub-sound]').forEach((b) => b.addEventListener('click', () => { settings.sound = b.dataset.epubSound; apply(); }));
     root.querySelectorAll('[data-epub-size]').forEach((b) => b.addEventListener('click', () => {
         settings.size = Math.min(180, Math.max(70, settings.size + Number(b.dataset.epubSize) * 10));
         apply();

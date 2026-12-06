@@ -20,6 +20,7 @@
               data-days-away="{{ $daysAway }}"
               data-book-author="{{ $book->author_name }}"
               data-post-url="{{ route('posts.store') }}"
+              data-drawings-url="{{ route('books.pdfs.drawings.index', [$book, $bookPdf], false) }}"
               data-delete-highlight-url="{{ route('books.pdfs.highlights.index', [$book, $bookPdf], false) }}/__HIGHLIGHT__">
 
             {{-- Top bar --}}
@@ -37,6 +38,9 @@
                     <button type="button" data-view-option="pdf" aria-pressed="false">Original</button>
                 </div>
 
+                <button type="button" class="reader-btn reader-btn--icon" data-ink-toggle aria-pressed="false" aria-label="{{ __('Draw on the page') }}" title="{{ __('Draw on the page') }}">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z"/><path d="M13.5 7l3.5 3.5"/><path d="M14 20h6" stroke-linecap="round"/></svg>
+                </button>
                 <button type="button" class="reader-btn reader-btn--icon" data-toggle-panel="settings" aria-expanded="false" aria-controls="reader-settings" aria-label="Reading settings" title="Reading settings">
                     <span class="reader-aa" aria-hidden="true">Aa</span>
                 </button>
@@ -62,6 +66,9 @@
                     <div class="reader-book__clip" data-book-clip>
                         <div class="reader-flow" data-flow lang="{{ str_replace('_', '-', app()->getLocale()) }}"></div>
                     </div>
+                    <span class="reader-book__edge reader-book__edge--left" aria-hidden="true"></span>
+                    <span class="reader-book__edge reader-book__edge--right" aria-hidden="true"></span>
+                    <span class="reader-book__corner" aria-hidden="true"></span>
                     <div class="reader-book__folios" aria-hidden="true">
                         <span data-folio-left></span>
                         <span data-folio-right></span>
@@ -91,6 +98,8 @@
                     <span class="reader-foot__extra" data-page-extra></span>
                 </p>
             </footer>
+
+            <x-reader-ink-bar />
 
             <p data-reader-status role="status" aria-live="polite" class="sr-only"></p>
 
@@ -163,6 +172,23 @@
                     <div class="reader-choice" role="radiogroup" aria-label="Pages">
                         <button type="button" role="radio" data-setting="spread" data-value="auto">Two when wide</button>
                         <button type="button" role="radio" data-setting="spread" data-value="single">One page</button>
+                    </div>
+                </div>
+
+                <div class="reader-setting">
+                    <p class="reader-setting__label">{{ __('Page turn') }}</p>
+                    <div class="reader-choice" role="radiogroup" aria-label="{{ __('Page turn') }}">
+                        <button type="button" role="radio" data-setting="turn" data-value="curl">{{ __('Paper') }}</button>
+                        <button type="button" role="radio" data-setting="turn" data-value="slide">{{ __('Slide') }}</button>
+                        <button type="button" role="radio" data-setting="turn" data-value="none">{{ __('None') }}</button>
+                    </div>
+                </div>
+
+                <div class="reader-setting">
+                    <p class="reader-setting__label">{{ __('Page sound') }}</p>
+                    <div class="reader-choice" role="radiogroup" aria-label="{{ __('Page sound') }}">
+                        <button type="button" role="radio" data-setting="sound" data-value="on">{{ __('On') }}</button>
+                        <button type="button" role="radio" data-setting="sound" data-value="off">{{ __('Off') }}</button>
                     </div>
                 </div>
 

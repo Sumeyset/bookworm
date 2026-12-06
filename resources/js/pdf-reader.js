@@ -14,6 +14,8 @@ import '@fontsource/atkinson-hyperlegible/400-italic.css';
 import '@fontsource/atkinson-hyperlegible/700.css';
 import { CARD_FONTS, CARD_STYLES, buildQuoteCard } from './quote-card.js';
 import { askBarnaby, renderBarnaby, typingIndicator } from './barnaby.js';
+import { createPageFlip, playPageSound } from './page-flip.js';
+import { createInkLayer } from './reader-ink.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -39,6 +41,8 @@ const defaultSettings = () => ({
     margins: 'normal',
     align: 'justify',
     spread: 'auto',
+    turn: 'curl',
+    sound: 'off',
     theme: document.documentElement.classList.contains('dark') ? 'night' : 'paper',
 });
 
@@ -359,7 +363,9 @@ function initializeReader(reader) {
         } else if (key === 'font' || key === 'size') {
             await document.fonts.load(`${settings.size}px ${FONTS[settings.font]}`).catch(() => {});
             relayoutSoon();
-        } else if (key !== 'theme') {
+        } else if (key === 'theme') {
+            ink?.redraw();
+        } else if (!['turn', 'sound'].includes(key)) {
             relayoutSoon();
         }
     }
@@ -609,7 +615,7 @@ function initializeReader(reader) {
         flow.style.columnCount = String(cols);
         flow.style.columnGap = `${gap}px`;
 
-        layout = { ...layout, cols, colWidth, gap, step: clipWidth + gap };
+        layout = { ...layout, cols, colWidth, gap, step: clipWidth + gap, padX: marginX, padTop, clipWidth, clipHeight, bookWidth: clipWidth + marginX * 2 };
         return true;
     }
 
@@ -621,9 +627,11 @@ function initializeReader(reader) {
 
     const totalSpreads = () => Math.max(1, Math.ceil(layout.totalCols / layout.cols));
 
+    const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     function goToSpread(target, animate = true) {
         spread = Math.max(0, Math.min(totalSpreads() - 1, target));
-        flow.classList.toggle('is-animating', animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        flow.classList.toggle('is-animating', animate && settings.turn === 'slide' && !reducedMotion());
         flow.style.transform = `translate3d(${-spread * layout.step}px, 0, 0)`;
         rememberBookPosition();
         updateChrome();
@@ -631,6 +639,137 @@ function initializeReader(reader) {
     }
 
     const goToColumn = (column, animate = false) => goToSpread(Math.floor(column / layout.cols), animate);
+
+    /* ---------------- book view: turning pages like paper ---------------- */
+
+    // The first word that sits in a column (or spans.length when nothing does).
+    function firstSpanInColumn(column) {
+        let low = 0;
+        let high = spans.length - 1;
+        let found = spans.length;
+        while (low <= high) {
+            const mid = (low + high) >> 1;
+            if (columnOf(spans[mid]) >= column) {
+                found = mid;
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return found;
+    }
+
+    // A picture of one page: a copy of just the paragraphs on it, set the same way.
+    function pagePicture(column) {
+        const page = document.createElement('div');
+        page.className = 'reader-snap';
+        if (column < 0 || column >= layout.totalCols) return page;
+
+        const box = document.createElement('div');
+        box.className = 'reader-flow reader-snap__text';
+        Object.assign(box.style, {
+            left: `${layout.padX}px`,
+            top: `${layout.padTop}px`,
+            width: `${layout.colWidth}px`,
+            height: `${layout.clipHeight}px`,
+        });
+        page.append(box);
+
+        const folio = document.createElement('span');
+        folio.className = 'reader-snap__folio';
+        folio.textContent = String(column + 1);
+        page.append(folio);
+
+        const start = firstSpanInColumn(column);
+        if (start >= spans.length) return page;
+        const end = Math.min(spans.length - 1, firstSpanInColumn(column + 1));
+        const firstBlock = spans[start].parentElement;
+        const lastBlock = spans[end].parentElement;
+
+        let block = firstBlock;
+        let guard = 0;
+        while (block && guard < 400) {
+            box.append(block.cloneNode(true));
+            if (block === lastBlock) break;
+            block = block.nextElementSibling;
+            guard += 1;
+        }
+
+        // Start the copy at the page's first word.
+        const first = box.firstElementChild;
+        const startSpan = first?.querySelector(`[data-i="${start}"]`);
+        let trimmed = false;
+        while (first && startSpan && first.firstChild && first.firstChild !== startSpan) {
+            if (first.firstChild.nodeType === Node.ELEMENT_NODE && first.firstChild.dataset.i !== undefined) trimmed = true;
+            else if (first.firstChild.nodeType === Node.TEXT_NODE && first.firstChild.textContent.trim()) trimmed = true;
+            first.firstChild.remove();
+        }
+        if (first) {
+            first.style.textIndent = trimmed ? '0' : getComputedStyle(firstBlock).textIndent;
+            if (column > 0) first.style.marginTop = '0';
+        }
+        return page;
+    }
+
+    const flipper = createPageFlip(stage);
+
+    function paperFrame() {
+        const stageRect = stage.getBoundingClientRect();
+        const viewRect = bookView.getBoundingClientRect();
+        return {
+            left: viewRect.left - stageRect.left + (viewRect.width - layout.bookWidth) / 2,
+            top: viewRect.top - stageRect.top,
+            width: layout.bookWidth,
+            height: viewRect.height,
+        };
+    }
+
+    // Starts a page turn in the book view; returns the controller, or null if there's nowhere to go.
+    function startBookFlip(direction) {
+        const from = spread;
+        const to = spread + direction;
+        if (to < 0 || to > totalSpreads() - 1) return null;
+
+        const cols = layout.cols;
+        const oldFirst = from * cols;
+        const newFirst = to * cols;
+        let pictures;
+        if (cols === 2) {
+            pictures = direction > 0
+                ? { under: pagePicture(oldFirst), front: pagePicture(oldFirst + 1), back: pagePicture(newFirst) }
+                : { under: pagePicture(oldFirst + 1), front: pagePicture(oldFirst), back: pagePicture(newFirst + 1) };
+        } else {
+            pictures = direction > 0
+                ? { under: null, front: pagePicture(oldFirst), back: document.createElement('div') }
+                : { under: pagePicture(oldFirst), front: pagePicture(newFirst), back: document.createElement('div') };
+        }
+
+        ink?.hide(true);
+        const controller = flipper.start({
+            mode: cols === 2 ? 'spread' : 'single',
+            dir: direction,
+            page: paperFrame(),
+            ...pictures,
+            onEnd: (completed) => {
+                if (!completed) goToSpread(from, false);
+                ink?.hide(false);
+            },
+        });
+        goToSpread(to, false);
+        if (settings.sound === 'on') playPageSound();
+        return controller;
+    }
+
+    function flipBook(direction) {
+        const target = spread + direction;
+        if (target < 0 || target > totalSpreads() - 1) return;
+        if (settings.turn !== 'curl' || reducedMotion()) {
+            goToSpread(target, settings.turn === 'slide');
+            if (settings.sound === 'on' && settings.turn !== 'none') playPageSound();
+            return;
+        }
+        startBookFlip(direction)?.play(layout.cols === 2 ? 680 : 560);
+    }
 
     async function relayout() {
         if (settings.view === 'pdf') {
@@ -723,6 +862,55 @@ function initializeReader(reader) {
         await renderPdfPage();
     }
 
+    // A copy of the page on screen right now, to turn away.
+    function pdfPicture() {
+        const source = pageViewport.querySelector('canvas');
+        if (!source) return null;
+        const copy = document.createElement('canvas');
+        copy.width = source.width;
+        copy.height = source.height;
+        copy.className = 'reader-snap__canvas';
+        copy.getContext('2d')?.drawImage(source, 0, 0);
+        const page = document.createElement('div');
+        page.className = 'reader-snap reader-snap--pdf';
+        page.append(copy);
+        return page;
+    }
+
+    function pdfFrame() {
+        const stageRect = stage.getBoundingClientRect();
+        const rect = pageViewport.getBoundingClientRect();
+        return { left: rect.left - stageRect.left, top: rect.top - stageRect.top, width: rect.width, height: rect.height };
+    }
+
+    let pdfTurning = false;
+    async function turnPdfPage(target, direction) {
+        const curl = settings.turn === 'curl' && !reducedMotion() && zoom === 1;
+        if (!curl) {
+            await goToPdfPage(target);
+            if (settings.sound === 'on' && settings.turn !== 'none') playPageSound();
+            return;
+        }
+        if (pdfTurning) flipper.finishNow();
+        pdfTurning = true;
+        const before = pdfPicture();
+        await goToPdfPage(target);
+        const after = pdfPicture();
+        pdfTurning = false;
+        if (!before || !after) return;
+        ink?.hide(true);
+        if (settings.sound === 'on') playPageSound();
+        flipper.start({
+            mode: 'single',
+            dir: direction,
+            page: pdfFrame(),
+            under: direction > 0 ? null : before,
+            front: direction > 0 ? before : after,
+            back: document.createElement('div'),
+            onEnd: () => ink?.hide(false),
+        }).play(520);
+    }
+
     $('[data-zoom-in]').addEventListener('click', () => { zoom = Math.min(3, Math.round((zoom + 0.15) * 100) / 100); renderPdfPage(); });
     $('[data-zoom-out]').addEventListener('click', () => { zoom = Math.max(0.5, Math.round((zoom - 0.15) * 100) / 100); renderPdfPage(); });
     $('[data-zoom-fit]').addEventListener('click', () => { zoom = 1; renderPdfPage(); });
@@ -747,6 +935,10 @@ function initializeReader(reader) {
             scrubber.value = String(spread + 1);
             previousButton.disabled = spread <= 0;
             nextButton.disabled = spread >= totalSpreads() - 1;
+            // The block of pages under each side grows as you read, like a real book.
+            const read = spread / Math.max(1, totalSpreads() - 1);
+            reader.style.setProperty('--edge-left', `${Math.round(read * 9)}px`);
+            reader.style.setProperty('--edge-right', `${Math.round((1 - read) * 9)}px`);
         } else {
             currentPageLabel.textContent = String(pdfPage);
             pageCountLabel.textContent = String(documentProxy.numPages);
@@ -757,15 +949,16 @@ function initializeReader(reader) {
             nextButton.disabled = pdfPage >= documentProxy.numPages;
         }
         scrubber.disabled = Number(scrubber.max) <= 1;
+        ink?.redraw();
     }
 
     function turn(direction) {
         hideToolbar();
         if (isBook()) {
-            goToSpread(spread + direction);
+            flipBook(direction);
         } else if (documentProxy && settings.view === 'pdf') {
             const target = pdfPage + direction;
-            if (target >= 1 && target <= documentProxy.numPages) goToPdfPage(target);
+            if (target >= 1 && target <= documentProxy.numPages) turnPdfPage(target, direction);
         }
     }
 
@@ -1211,6 +1404,7 @@ function initializeReader(reader) {
     }
 
     stage.addEventListener('click', (event) => {
+        if (suppressClick || ink?.isActive()) return;
         if (event.target.closest('button, a, input')) return;
         closePanels();
         const selection = window.getSelection();
@@ -1233,22 +1427,104 @@ function initializeReader(reader) {
         else if (relative > 0.82) turn(1);
     });
 
-    // Swipe to turn pages on touch screens.
+    // Turn pages by dragging them (touch: anywhere; mouse: from the page's outer edge), or by a quick swipe.
     let swipe = null;
+    let suppressClick = false;
+
+    function paperRelativeX(clientX) {
+        const frame = isBook() ? paperFrame() : null;
+        if (!frame) return 0.5;
+        const stageRect = stage.getBoundingClientRect();
+        return (clientX - stageRect.left - frame.left) / frame.width;
+    }
+
     stage.addEventListener('pointerdown', (event) => {
-        if (event.pointerType !== 'mouse') swipe = { x: event.clientX, y: event.clientY, time: Date.now() };
+        if (ink?.isActive() || event.button !== 0 || event.target.closest('button, a, input, .reader-pop')) return;
+        const relative = paperRelativeX(event.clientX);
+        swipe = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            time: Date.now(),
+            mouse: event.pointerType === 'mouse',
+            edge: relative < 0.14 || relative > 0.86,
+            flip: null,
+            direction: 0,
+            lastX: event.clientX,
+            lastTime: Date.now(),
+            velocity: 0,
+        };
     });
-    stage.addEventListener('pointerup', (event) => {
-        if (!swipe) return;
+
+    stage.addEventListener('pointermove', (event) => {
+        if (!swipe || event.pointerId !== swipe.id) return;
         const dx = event.clientX - swipe.x;
         const dy = event.clientY - swipe.y;
-        const quick = Date.now() - swipe.time < 600;
+        const now = Date.now();
+        swipe.velocity = (event.clientX - swipe.lastX) / Math.max(1, now - swipe.lastTime);
+        swipe.lastX = event.clientX;
+        swipe.lastTime = now;
+
+        if (!swipe.flip) {
+            const draggable = isBook() && settings.turn === 'curl' && !reducedMotion() && (!swipe.mouse || swipe.edge);
+            const selection = window.getSelection();
+            if (!draggable || Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2 || (selection && !selection.isCollapsed)) return;
+            hideToolbar();
+            swipe.direction = dx < 0 ? 1 : -1;
+            swipe.flip = startBookFlip(swipe.direction);
+            if (!swipe.flip) {
+                swipe = null;
+                return;
+            }
+            stage.setPointerCapture?.(event.pointerId);
+        }
+
+        // Keep the page's free edge under the finger.
+        const flip = swipe.flip;
+        const stageLeft = stage.getBoundingClientRect().left;
+        const finger = event.clientX - stageLeft;
+        const startEdge = flip.hingeLeft ? flip.hingeX + flip.leafWidth : flip.hingeX - flip.leafWidth;
+        const fingerFromStart = swipe.x - stageLeft;
+        // Grab offset: where the drag began compared with the page edge.
+        const position = finger + (startEdge - fingerFromStart) * 0.5;
+        const reach = flip.hingeLeft ? position - flip.hingeX : flip.hingeX - position;
+        const cos = Math.max(-1, Math.min(1, reach / flip.leafWidth));
+        let progress = Math.acos(cos) / Math.PI;
+        // A one-page "back" turn arrives from the left, so it runs the other way round.
+        if (layout.cols === 1 && swipe.direction < 0) progress = Math.max(0, Math.min(1, dx / flip.leafWidth));
+        flip.set(progress);
+        event.preventDefault();
+    });
+
+    function endDrag(event) {
+        if (!swipe || (event && event.pointerId !== swipe.id)) return;
+        const current = swipe;
         swipe = null;
+
+        if (current.flip) {
+            suppressClick = true;
+            window.setTimeout(() => { suppressClick = false; }, 0);
+            const flick = current.direction > 0 ? current.velocity < -0.45 : current.velocity > 0.45;
+            const backwards = current.direction > 0 ? current.velocity > 0.45 : current.velocity < -0.45;
+            current.flip.release(!backwards && (current.flip.progress > 0.3 || flick));
+            return;
+        }
+
+        if (!event || event.type === 'pointercancel' || current.mouse) return;
+        const dx = event.clientX - current.x;
+        const dy = event.clientY - current.y;
+        const quick = Date.now() - current.time < 600;
         const selection = window.getSelection();
         if (selection && !selection.isCollapsed) return;
-        if (quick && Math.abs(dx) > 50 && Math.abs(dy) < 60 && !(settings.view === 'pdf' && zoom > 1)) turn(dx < 0 ? 1 : -1);
-    });
-    stage.addEventListener('pointercancel', () => { swipe = null; });
+        if (quick && Math.abs(dx) > 50 && Math.abs(dy) < 60 && !(settings.view === 'pdf' && zoom > 1)) {
+            suppressClick = true;
+            window.setTimeout(() => { suppressClick = false; }, 0);
+            turn(dx < 0 ? 1 : -1);
+        }
+    }
+
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
 
     document.addEventListener('keydown', (event) => {
         const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
@@ -1586,6 +1862,96 @@ function initializeReader(reader) {
         hideToolbar();
         relayout();
     }, 120)).observe(stage);
+
+    /* ---------------- drawing on the pages ---------------- */
+
+    function bookPageColumnAt(clientX) {
+        const frame = paperFrame();
+        const stageLeft = stage.getBoundingClientRect().left;
+        const right = layout.cols === 2 && clientX - stageLeft > frame.left + frame.width / 2;
+        return spread * layout.cols + (right ? 1 : 0);
+    }
+
+    function clipForBook() {
+        const stageRect = stage.getBoundingClientRect();
+        const frame = paperFrame();
+        return { left: stageRect.left + frame.left, top: stageRect.top + frame.top, width: frame.width, height: frame.height };
+    }
+
+    const inkToolbar = $('[data-ink-toolbar]');
+    const ink = inkToolbar && reader.dataset.drawingsUrl ? createInkLayer({
+        stage,
+        toolbar: inkToolbar,
+        toggle: $('[data-ink-toggle]'),
+        csrfToken,
+        announce,
+        urls: {
+            index: reader.dataset.drawingsUrl,
+            store: reader.dataset.drawingsUrl,
+            clear: `${reader.dataset.drawingsUrl}/clear`,
+            destroy: `${reader.dataset.drawingsUrl}/__DRAWING__`,
+        },
+        onModeChange: (on) => {
+            hideToolbar();
+            closePanels();
+            reader.classList.toggle('is-inking', on);
+        },
+        adapter: {
+            tone: () => reader.dataset.tone || 'light',
+            begin(x, y) {
+                if (isBook()) {
+                    // Ink belongs next to a word, so it moves with that word when the text is resized.
+                    const caret = caretAt(x, y);
+                    let index = null;
+                    const element = caret?.node?.nodeType === Node.TEXT_NODE ? caret.node.parentElement : caret?.node;
+                    const span = element?.closest?.('[data-i]');
+                    if (span && flow.contains(span)) index = Number(span.dataset.i);
+                    const column = bookPageColumnAt(x);
+                    if (index === null || columnOf(spans[index]) !== column) index = firstSpanInColumn(column);
+                    if (index >= spans.length) return null;
+                    const projection = this.project(`book:${index}`, true);
+                    if (!projection) return null;
+                    return { key: `book:${index}`, scale: projection.scale, toLocal: projection.toLocal };
+                }
+                if (pdfView.hidden) return null;
+                const rect = pageViewport.getBoundingClientRect();
+                if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;
+                return {
+                    key: `pdf:${pdfPage}`,
+                    scale: rect.width,
+                    toLocal: (px, py) => [(px - rect.left) / rect.width, (py - rect.top) / rect.width],
+                };
+            },
+            project(key, any = false) {
+                const [kind, value] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
+                if (kind === 'book' && isBook() && !bookView.hidden) {
+                    const span = spans[Number(value)];
+                    if (!span) return null;
+                    const column = columnOf(span);
+                    if (!any && (column < spread * layout.cols || column >= (spread + 1) * layout.cols)) return null;
+                    const rects = span.getClientRects();
+                    const rect = [...rects].find((r) => r.width) || rects[0];
+                    if (!rect) return null;
+                    const scale = settings.size;
+                    return {
+                        scale,
+                        clip: clipForBook(),
+                        toClient: (a, b) => [rect.left + a * scale, rect.top + b * scale],
+                        toLocal: (x, y) => [(x - rect.left) / scale, (y - rect.top) / scale],
+                    };
+                }
+                if (kind === 'pdf' && !pdfView.hidden && Number(value) === pdfPage) {
+                    const rect = pageViewport.getBoundingClientRect();
+                    return {
+                        scale: rect.width,
+                        clip: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
+                        toClient: (a, b) => [rect.left + a * rect.width, rect.top + b * rect.width],
+                    };
+                }
+                return null;
+            },
+        },
+    }) : null;
 
     async function loadReader() {
         applySettings();
