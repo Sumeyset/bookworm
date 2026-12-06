@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -115,7 +116,7 @@ class Pro
         } else {
             return;
         }
-        $user->forceFill(['pro_cancels_at' => $ends ? \Illuminate\Support\Carbon::parse($ends) : $user->pro_until])->save();
+        $user->forceFill(['pro_cancels_at' => $ends ? Carbon::parse($ends) : $user->pro_until])->save();
     }
 
     /** Undo a cancellation before it happens. */

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Support\SignInAlerts;
+use App\Support\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,7 +30,7 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
 
         // Two-step sign-in: the password was right, now ask for the code from the app.
-        if (\App\Support\TwoFactor::enabled($user)) {
+        if (TwoFactor::enabled($user)) {
             Auth::guard('web')->logout();
             $request->session()->regenerate();
             $request->session()->put('two_factor.user', $user->id);
@@ -38,7 +40,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
-        \App\Support\SignInAlerts::check($user, $request);
+        SignInAlerts::check($user, $request);
 
         return redirect(route('home', absolute: false));
     }

@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Book;
+use App\Models\PushSubscription;
 use App\Models\ReadingSession;
 use App\Models\User;
+use App\Notifications\BookwormNotification;
 use App\Support\Streak;
 use Illuminate\Support\Carbon;
 
@@ -69,15 +71,15 @@ test('push: devices subscribe, notifications and messages are pushed, and it is 
     $this->actingAs($me)->postJson(route('push.subscribe'), [
         'endpoint' => 'https://push.example.test/abc', 'keys' => ['p256dh' => 'key', 'auth' => 'auth'],
     ])->assertOk();
-    expect($me->fresh()->hasMany(\App\Models\PushSubscription::class)->count())->toBe(1);
+    expect($me->fresh()->hasMany(PushSubscription::class)->count())->toBe(1);
 
     // Without VAPID keys nothing is sent and nothing breaks.
     config(['webpush.public_key' => null, 'webpush.private_key' => null]);
-    \App\Notifications\BookwormNotification::send($me, 'badge', 'Hello', '/');
+    BookwormNotification::send($me, 'badge', 'Hello', '/');
     expect($me->notifications()->count())->toBe(1);
 
     $this->actingAs($me)->deleteJson(route('push.unsubscribe'), ['endpoint' => 'https://push.example.test/abc'])->assertOk();
-    expect(\App\Models\PushSubscription::count())->toBe(0);
+    expect(PushSubscription::count())->toBe(0);
 });
 
 test('the app manifest, service worker and offline page are served', function () {
@@ -106,25 +108,25 @@ test('audiobook listening is logged in minutes and counts as a reading day', fun
 });
 
 test('reading days follow the reader’s own midnight, not the server’s', function () {
-    $book = \App\Models\Book::create(['ol_id' => 'OL-TZ', 'title' => 'Night Owl']);
-    $ny = \App\Models\User::factory()->create(['timezone' => 'America/New_York']);
-    $baku = \App\Models\User::factory()->create(['timezone' => 'Asia/Baku']);
+    $book = Book::create(['ol_id' => 'OL-TZ', 'title' => 'Night Owl']);
+    $ny = User::factory()->create(['timezone' => 'America/New_York']);
+    $baku = User::factory()->create(['timezone' => 'Asia/Baku']);
 
     // 02:00 UTC on the 10th is 21:00 on the 9th in New York and 06:00 on the 10th in Baku.
-    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-03-10 02:00:00', 'UTC'));
-    \App\Models\ReadingSession::log($ny->id, $book->id, 10);
-    \App\Models\ReadingSession::log($baku->id, $book->id, 10);
+    $this->travelTo(Carbon::parse('2026-03-10 02:00:00', 'UTC'));
+    ReadingSession::log($ny->id, $book->id, 10);
+    ReadingSession::log($baku->id, $book->id, 10);
     expect($ny->readingSessions()->first()->read_on->toDateString())->toBe('2026-03-09')
         ->and($baku->readingSessions()->first()->read_on->toDateString())->toBe('2026-03-10');
 
     // The New York reader reads again at 22:30 local on the 10th (02:30 UTC on the 11th): a 2-day streak, not a gap.
-    $this->travelTo(\Illuminate\Support\Carbon::parse('2026-03-11 02:30:00', 'UTC'));
-    \App\Models\ReadingSession::log($ny->id, $book->id, 5);
-    expect(\App\Support\Streak::current($ny->fresh()))->toBe(2);
+    $this->travelTo(Carbon::parse('2026-03-11 02:30:00', 'UTC'));
+    ReadingSession::log($ny->id, $book->id, 5);
+    expect(Streak::current($ny->fresh()))->toBe(2);
 });
 
 test('the browser can save the reader’s time zone, but not a fake one', function () {
-    $user = \App\Models\User::factory()->create(['timezone' => null]);
+    $user = User::factory()->create(['timezone' => null]);
     $this->actingAs($user)->patchJson(route('settings.timezone'), ['timezone' => 'Asia/Baku'])->assertOk();
     expect($user->fresh()->timezone)->toBe('Asia/Baku');
     $this->actingAs($user)->patchJson(route('settings.timezone'), ['timezone' => 'Mars/Olympus'])->assertUnprocessable();

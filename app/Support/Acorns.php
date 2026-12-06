@@ -7,6 +7,7 @@ use App\Models\ReadingSession;
 use App\Models\Review;
 use App\Models\User;
 use App\Models\UserBookShelf;
+use App\Notifications\BookwormNotification;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -235,7 +236,7 @@ class Acorns
         });
 
         if ($error === null) {
-            \App\Notifications\BookwormNotification::send($friend, 'gift', "{$giver->name} gave you the {$emoji} {$name} for your shelf! It’s already up.", route('users.show', $friend->username), $giver);
+            BookwormNotification::send($friend, 'gift', "{$giver->name} gave you the {$emoji} {$name} for your shelf! It’s already up.", route('users.show', $friend->username), $giver);
         }
 
         return $error;

@@ -9,6 +9,7 @@ use App\Notifications\BookwormNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -46,14 +47,17 @@ class ReadingRoomController extends Controller
 
         $room = ReadingRoom::create([
             'host_id' => $me->id,
-            'title' => trim((string) ($validated['title'] ?? '')) ?: \Illuminate\Support\Str::before($me->name, ' ') . '’s reading room',
+            'title' => trim((string) ($validated['title'] ?? '')) ?: Str::before($me->name, ' ') . '’s reading room',
             'starts_at' => now(),
             'ends_at' => now()->addMinutes((int) $validated['minutes']),
         ]);
         $room->members()->attach($me->id, ['book_id' => $validated['book_id'] ?? null, 'last_seen_at' => now()]);
 
-        $me->followers()->whereNotIn('users.id', $me->blockedWithIds())->get()->each(fn (User $friend) => BookwormNotification::send(
-            $friend, 'room', $me->name . ' opened a reading room for ' . $validated['minutes'] . ' minutes — come read together!', route('rooms.show', $room), $me,
+        // Telling every follower happens in the background, so a popular reader isn't kept waiting.
+        $message = $me->name . ' opened a reading room for ' . $validated['minutes'] . ' minutes — come read together!';
+        $url = route('rooms.show', $room);
+        dispatch(fn () => $me->followers()->whereNotIn('users.id', $me->blockedWithIds())->lazyById(200, 'users.id')->each(
+            fn (User $friend) => BookwormNotification::send($friend, 'room', $message, $url, $me),
         ));
 
         return to_route('rooms.show', $room);

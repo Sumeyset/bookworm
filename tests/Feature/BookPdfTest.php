@@ -3,6 +3,7 @@
 use App\Models\Book;
 use App\Models\BookPdf;
 use App\Models\BookPdfHighlight;
+use App\Models\ReadingSession;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -246,7 +247,7 @@ test('the reader knows how long you were away, for the "Where was I?" recap', fu
     $path = 'book-pdfs/' . $user->id . '/' . $book->id . '/away.pdf';
     Storage::disk('local')->put($path, "%PDF-1.4\n%%EOF");
     $pdf = BookPdf::create(['user_id' => $user->id, 'book_id' => $book->id, 'path' => $path, 'original_name' => 'away.pdf']);
-    \App\Models\ReadingSession::create(['user_id' => $user->id, 'book_id' => $book->id, 'read_on' => today()->subDays(9), 'pages_read' => 20]);
+    ReadingSession::create(['user_id' => $user->id, 'book_id' => $book->id, 'read_on' => today()->subDays(9), 'pages_read' => 20]);
 
     $this->actingAs($user)->get(route('books.pdfs.reader', [$book, $pdf]))
         ->assertOk()->assertSee('data-days-away="9"', false)->assertSee('data-welcome-back', false);

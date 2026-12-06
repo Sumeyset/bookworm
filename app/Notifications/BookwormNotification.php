@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Push;
 use Illuminate\Notifications\Notification;
 
 /**
@@ -18,8 +19,7 @@ class BookwormNotification extends Notification
         public string $url,
         public ?User $actor = null,
         public ?string $key = null,
-    ) {
-    }
+    ) {}
 
     public function via(object $notifiable): array
     {
@@ -61,6 +61,12 @@ class BookwormNotification extends Notification
         return null;
     }
 
+    /** Tell every admin (new reports, help requests). */
+    public static function toAdmins(string $message, string $url): void
+    {
+        User::where('is_admin', true)->get()->each(fn (User $admin) => self::send($admin, 'report', $message, $url));
+    }
+
     public static function send(?User $to, string $kind, string $message, string $url, ?User $actor = null): void
     {
         if (! $to || ! $to->wantsNotification($kind) || ($actor && $to->is($actor)) || ($actor && $to->isBlockedWith($actor))) {
@@ -68,6 +74,7 @@ class BookwormNotification extends Notification
         }
 
         $to->notify(new self($kind, $message, $url, $actor));
-        \App\Support\Push::toUser($to, 'Bookworm', $message, $url, $kind);
+        // Push services can be slow: talk to them from the queue, not during the reader's request.
+        dispatch(fn () => Push::toUser($to, 'Bookworm', $message, $url, $kind));
     }
 }

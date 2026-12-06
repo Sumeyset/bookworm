@@ -2,8 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\CoverCache;
+use App\Support\SpineColor;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Book extends Model
 {
@@ -12,10 +16,10 @@ class Book extends Model
         // A removed book takes its files with it: readers' PDFs/EPUBs and a cached or uploaded cover.
         static::deleting(function (Book $book): void {
             foreach ($book->bookPdfs()->pluck('path') as $path) {
-                \Illuminate\Support\Facades\Storage::disk('local')->delete($path);
+                Storage::disk('local')->delete($path);
             }
             if ($book->cover_url) {
-                \Illuminate\Support\Facades\Storage::disk('local')->delete(\App\Support\CoverCache::relativePath($book));
+                Storage::disk('local')->delete(CoverCache::relativePath($book));
             }
         });
 
@@ -36,8 +40,8 @@ class Book extends Model
             $id = $book->id;
             dispatch(function () use ($id) {
                 $fresh = Book::find($id);
-                if ($fresh && \App\Support\CoverCache::ensure($fresh)) {
-                    \App\Support\SpineColor::for($fresh);
+                if ($fresh && CoverCache::ensure($fresh)) {
+                    SpineColor::for($fresh);
                 }
             })->afterResponse();
         });
@@ -55,7 +59,7 @@ class Book extends Model
     ];
 
     /** The reader who added this book themselves (null for books from Open Library). */
-    public function addedBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function addedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'added_by');
     }
@@ -74,7 +78,7 @@ class Book extends Model
     public function getCoverSrcAttribute(): ?string
     {
         return $this->cover_url
-            ? route('covers.show', ['book' => $this->id, 'v' => \App\Support\CoverCache::key($this)])
+            ? route('covers.show', ['book' => $this->id, 'v' => CoverCache::key($this)])
             : null;
     }
 
@@ -100,5 +104,4 @@ class Book extends Model
     {
         return $this->hasMany(BookPdf::class);
     }
-
 }

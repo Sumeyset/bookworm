@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasReactions;
+use App\Support\Challenges;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -32,7 +33,7 @@ class Post extends Model
         // Sharing a quote can complete a monthly challenge.
         static::created(function (Post $post): void {
             if ($post->type === 'quote' && $post->user) {
-                \App\Support\Challenges::check($post->user);
+                Challenges::check($post->user);
             }
         });
 

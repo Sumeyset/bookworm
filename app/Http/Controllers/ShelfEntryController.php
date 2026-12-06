@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\UserBookShelf;
+use App\Support\ShelfScene;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -102,7 +103,7 @@ class ShelfEntryController extends Controller
 
             $position = min($validated['position'] ?? $target->count(), $target->count());
 
-            if ($fromSlot !== $toSlot && $target->count() >= \App\Support\ShelfScene::capacityFor($user, $toSlot)) {
+            if ($fromSlot !== $toSlot && $target->count() >= ShelfScene::capacityFor($user, $toSlot)) {
                 // Full branch: swap with the book currently at that position.
                 $position = min($position, $target->count() - 1);
                 $swapped = $target->get($position);

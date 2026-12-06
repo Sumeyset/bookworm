@@ -6,6 +6,8 @@ use App\Models\Book;
 use App\Models\QuoteCard;
 use App\Models\UserBookShelf;
 use App\Services\OpenLibraryService;
+use App\Support\BookInsights;
+use App\Support\Recommender;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
@@ -86,7 +88,7 @@ class BookController extends Controller
             }
         }
 
-        $recommendations = $query === '' ? \App\Support\Recommender::for($request->user()) : [];
+        $recommendations = $query === '' ? Recommender::for($request->user()) : [];
 
         return view('books.index', compact('query', 'results', 'error', 'recommendations'));
     }
@@ -112,10 +114,10 @@ class BookController extends Controller
                 ->latest()
                 ->paginate(12, ['*'], 'quotes_page'),
             'reviews' => $book->reviews()->with('user')->latest()->paginate(10, ['*'], 'reviews_page'),
-            'feel' => \App\Support\BookInsights::feel($book),
+            'feel' => BookInsights::feel($book),
             'series' => $book->seriesBooks(),
             'seriesStatus' => $request->user()->shelfItems()->whereIn('book_id', $book->seriesBooks()->pluck('id'))->pluck('status', 'book_id'),
-            'alsoLoved' => \App\Support\BookInsights::alsoLoved($book),
+            'alsoLoved' => BookInsights::alsoLoved($book),
         ]);
     }
 }

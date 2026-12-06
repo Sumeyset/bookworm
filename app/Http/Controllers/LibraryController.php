@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\UserBookShelf;
+use App\Support\ShelfScene;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class LibraryController extends Controller
 {
@@ -17,7 +20,7 @@ class LibraryController extends Controller
         ]);
     }
 
-    public function update(Request $request, Book $book): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function update(Request $request, Book $book): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:' . implode(',', array_keys(UserBookShelf::STATUSES))],
@@ -42,12 +45,13 @@ class LibraryController extends Controller
                 ->where('book_id', '!=', $book->id)
                 ->count();
 
-            $fits = \App\Support\ShelfScene::capacityFor($user, $targetSlot);
+            $fits = ShelfScene::capacityFor($user, $targetSlot);
             if ($existingCount >= $fits) {
                 $message = 'This shelf is full (it holds ' . $fits . ' ' . ($fits === 1 ? 'book' : 'books') . '). Remove or move one to add another.';
                 if ($request->expectsJson()) {
                     return response()->json(['error' => $message], 422);
                 }
+
                 return back()->withErrors(['shelf_slot' => $message]);
             }
 
@@ -70,7 +74,7 @@ class LibraryController extends Controller
         return back()->with('status', 'Your reading shelf has been updated.');
     }
 
-    public function updateShelfTitle(Request $request, int $slot): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function updateShelfTitle(Request $request, int $slot): RedirectResponse|JsonResponse
     {
         if ($slot < 0 || $slot >= UserBookShelf::MAX_SHELVES) {
             abort(404);
@@ -93,21 +97,25 @@ class LibraryController extends Controller
         return back()->with('status', 'Shelf title updated to "' . e($shelfNames[$slot]) . '".');
     }
 
-    public function removeBookFromShelf(Request $request, int $slot, Book $book): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function removeBookFromShelf(Request $request, int $slot, Book $book): RedirectResponse|JsonResponse
     {
         $user = $request->user();
         $shelfItem = $user->shelfItems()->where('book_id', $book->id)->first();
 
         if ($shelfItem) {
-            $shelfItem->delete();
+            // Remove and close the gap on that branch together, so two quick clicks can't leave
+            // the shelf half re-ordered.
+            DB::transaction(function () use ($user, $shelfItem) {
+                $shelfItem->delete();
 
-            // Close the gap on that branch.
-            $user->shelfItems()
-                ->where('shelf_slot', $shelfItem->shelf_slot)
-                ->orderBy('shelf_order')
-                ->orderBy('id')
-                ->get()
-                ->each(fn ($entry, $order) => $entry->forceFill(['shelf_order' => $order])->save());
+                $user->shelfItems()
+                    ->where('shelf_slot', $shelfItem->shelf_slot)
+                    ->orderBy('shelf_order')
+                    ->orderBy('id')
+                    ->lockForUpdate()
+                    ->get()
+                    ->each(fn ($entry, $order) => $entry->forceFill(['shelf_order' => $order])->save());
+            });
         }
 
         if ($request->expectsJson()) {

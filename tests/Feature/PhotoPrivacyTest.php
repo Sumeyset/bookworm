@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ImageSanitizer;
 use Illuminate\Http\UploadedFile;
 
 test('the server re-saves photos without hidden location data, and shrinks huge ones', function () {
@@ -16,7 +17,7 @@ test('the server re-saves photos without hidden location data, and shrinks huge 
     expect(file_get_contents($path))->toContain('GPSLatitude');
 
     $file = new UploadedFile($path, 'holiday.jpg', 'image/jpeg', null, true);
-    [$w, $h] = \App\Support\ImageSanitizer::clean($file);
+    [$w, $h] = ImageSanitizer::clean($file);
 
     expect($w)->toBe(2048)->and($h)->toBe(1024)
         ->and(file_get_contents($path))->not->toContain('GPSLatitude')

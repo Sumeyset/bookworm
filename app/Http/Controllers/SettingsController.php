@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Notifications\BookwormNotification;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /** Settings beyond the profile form: reading reminders (and privacy). */
 class SettingsController extends Controller
@@ -15,10 +18,10 @@ class SettingsController extends Controller
             'reminder_hour' => ['required', 'integer', 'between:0,23'],
             'timezone' => ['nullable', 'timezone:all'],
             'notify' => ['nullable', 'array'],
-            'notify.*' => [\Illuminate\Validation\Rule::in(array_keys(\App\Notifications\BookwormNotification::GROUPS))],
+            'notify.*' => [Rule::in(array_keys(BookwormNotification::GROUPS))],
         ]);
         // Every group left unticked is muted.
-        $muted = array_values(array_diff(array_keys(\App\Notifications\BookwormNotification::GROUPS), $validated['notify'] ?? []));
+        $muted = array_values(array_diff(array_keys(BookwormNotification::GROUPS), $validated['notify'] ?? []));
 
         $request->user()->forceFill([
             'streak_reminder' => $request->boolean('streak_reminder'),
@@ -32,7 +35,7 @@ class SettingsController extends Controller
     }
 
     /** The browser tells us the reader's time zone, so their reading days follow their own midnight. */
-    public function timezone(Request $request): \Illuminate\Http\JsonResponse
+    public function timezone(Request $request): JsonResponse
     {
         $validated = $request->validate(['timezone' => ['required', 'timezone:all']]);
         // Ignore "UTC" from privacy-protecting browsers when a real zone is already known.

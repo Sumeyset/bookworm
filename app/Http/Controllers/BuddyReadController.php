@@ -7,6 +7,7 @@ use App\Models\BuddyRead;
 use App\Models\User;
 use App\Models\UserBookShelf;
 use App\Notifications\BookwormNotification;
+use App\Support\Challenges;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -140,7 +141,7 @@ class BuddyReadController extends Controller
         $buddyRead->members()->updateExistingPivot($user->id, ['joined_at' => now()]);
         $this->ensureReading($user, $buddyRead->book_id);
         BookwormNotification::send($buddyRead->creator, 'buddy', $user->name . ' joined your buddy read of “' . $buddyRead->book->title . '”.', route('buddy.show', $buddyRead), $user);
-        \App\Support\Challenges::check($user);
+        Challenges::check($user);
 
         return to_route('buddy.show', $buddyRead)->with('status', 'You joined the buddy read. Happy reading!');
     }

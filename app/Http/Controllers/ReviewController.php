@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Review;
+use App\Support\BookInsights;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ReviewController extends Controller
 {
@@ -15,8 +17,8 @@ class ReviewController extends Controller
             'rating' => ['required', 'numeric', 'between:0.5,5', 'multiple_of:0.5'],
             'body' => ['nullable', 'string', 'max:3000'],
             'moods' => ['nullable', 'array', 'max:3'],
-            'moods.*' => [\Illuminate\Validation\Rule::in(array_keys(\App\Support\BookInsights::MOODS))],
-            'pace' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(\App\Support\BookInsights::PACES))],
+            'moods.*' => [Rule::in(array_keys(BookInsights::MOODS))],
+            'pace' => ['nullable', Rule::in(array_keys(BookInsights::PACES))],
         ], ['moods.max' => 'Pick up to 3 moods.']);
 
         $book->reviews()->updateOrCreate(

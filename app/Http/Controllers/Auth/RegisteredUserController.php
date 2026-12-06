@@ -28,22 +28,22 @@ class RegisteredUserController extends Controller
      *
      * @throws ValidationException
      */
-   public function store(Request $request): RedirectResponse
-{
-    $request->merge(['username' => strtolower($request->username ?? '')]);
+    public function store(Request $request): RedirectResponse
+    {
+        $request->merge(['username' => strtolower($request->username ?? '')]);
 
-    $request->validate([
-        'username' => ['required', 'string', 'max:30', 'alpha_dash:ascii', 'unique:'.User::class],
-        'name' => ['required', 'string', 'max:255'],
-        'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-        'password' => ['required', 'confirmed', Rules\Password::defaults()],
-    ]);
+        $request->validate([
+            'username' => ['required', 'string', 'max:30', 'alpha_dash:ascii', 'unique:' . User::class],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ]);
         $user = User::create([
             'name' => $request->name,
             'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password),
- ]);
+        ]);
 
         event(new Registered($user));
 

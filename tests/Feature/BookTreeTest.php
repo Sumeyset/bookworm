@@ -4,6 +4,7 @@ use App\Models\Book;
 use App\Models\Review;
 use App\Models\User;
 use App\Models\UserBookShelf;
+use App\Support\TreeBackdrop;
 
 function shelveBooks(User $user, int $count, string $status = 'want_to_read'): array
 {
@@ -55,7 +56,7 @@ test('the tree picture shows 7 shelves and grows two shelves at a time', functio
 
 test('every plank in the grown picture gets a position', function () {
     foreach ([7, 9, 15] as $count) {
-        $layout = \App\Support\TreeBackdrop::layout($count);
+        $layout = TreeBackdrop::layout($count);
         expect($layout['shelves'])->toHaveCount($count)
             ->and($layout['height'])->toBe(937 + ($count - 7) / 2 * 142);
         // Lower slots sit lower on the picture.

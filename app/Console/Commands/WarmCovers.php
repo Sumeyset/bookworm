@@ -4,7 +4,9 @@ namespace App\Console\Commands;
 
 use App\Models\Book;
 use App\Support\CoverCache;
+use App\Support\SpineColor;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Storage;
 
 class WarmCovers extends Command
 {
@@ -23,14 +25,14 @@ class WarmCovers extends Command
         // so big libraries are finished over a few runs.
         Book::query()->whereNotNull('cover_url')->orderBy('id')->chunkById(500, function ($books) use ($limit, &$done, &$failed, &$colours) {
             foreach ($books as $book) {
-                $cached = \Illuminate\Support\Facades\Storage::disk('local')->exists(CoverCache::relativePath($book));
+                $cached = Storage::disk('local')->exists(CoverCache::relativePath($book));
                 if (! $cached) {
                     if ($done + $failed >= $limit) {
                         return false;
                     }
                     CoverCache::ensure($book) ? $done++ : $failed++;
                 }
-                if (! $book->spine_color && \App\Support\SpineColor::for($book)) {
+                if (! $book->spine_color && SpineColor::for($book)) {
                     $colours++;
                 }
             }

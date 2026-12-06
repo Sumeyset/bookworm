@@ -2,6 +2,7 @@
 
 use App\Models\Book;
 use App\Models\Review;
+use App\Models\ShelfNote;
 use App\Models\User;
 
 test('friends leave sticky notes on a book; only the owner and the author see them', function () {
@@ -26,6 +27,6 @@ test('friends leave sticky notes on a book; only the owner and the author see th
     $this->actingAs($other)->postJson(route('shelf-notes.store', $item), ['body' => 'hi'])->assertNotFound();
 
     // The owner can remove a note.
-    $note = \App\Models\ShelfNote::first();
+    $note = ShelfNote::first();
     $this->actingAs($owner)->deleteJson(route('shelf-notes.destroy', $note))->assertOk()->assertJsonCount(0, 'notes');
 });

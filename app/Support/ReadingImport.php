@@ -60,11 +60,13 @@ class ReadingImport
             $preview['total']++;
             if (! $data) {
                 $preview['skipped']++;
+
                 continue;
             }
             $key = Str::lower($data['title'] . '|' . $data['author']);
             if (($data['isbn'] && $ownedIsbns->has($data['isbn'])) || $ownedKeys->has($key) || isset($seen[$data['isbn'] ?: $key])) {
                 $preview['duplicates']++;
+
                 continue;
             }
             $seen[$data['isbn'] ?: $key] = true;
@@ -98,12 +100,14 @@ class ReadingImport
                     foreach (self::rows($handle, $header, $source, $delimiter) as $data) {
                         if (! $data) {
                             $stats['skipped']++;
+
                             continue;
                         }
 
                         $book = self::findOrCreateBook($data);
                         if ($existing->has($book->id)) {
                             $stats['skipped']++;
+
                             continue;
                         }
                         $existing->put($book->id, true);

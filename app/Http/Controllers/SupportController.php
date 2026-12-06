@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\SupportTicket;
-use App\Models\User;
 use App\Notifications\BookwormNotification;
+use App\Support\AdminLog;
 use App\Support\Moderation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,9 +39,7 @@ class SupportController extends Controller
             'body' => trim($validated['body']),
         ]);
 
-        User::where('is_admin', true)->get()->each(fn (User $admin) => BookwormNotification::send(
-            $admin, 'report', '📮 New help request: ' . SupportTicket::TOPICS[$ticket->topic] . '.', route('admin.help'),
-        ));
+        BookwormNotification::toAdmins('📮 New help request: ' . SupportTicket::TOPICS[$ticket->topic] . '.', route('admin.help'));
 
         return back()->with('status', 'Thanks — we got your message and will reply to ' . $ticket->email . ' (usually within a day or two).');
     }
@@ -76,7 +74,7 @@ class SupportController extends Controller
         if ($request->boolean('unsuspend') && $ticket->user?->suspended_at) {
             Moderation::unsuspend($ticket->user);
         }
-        \App\Support\AdminLog::record('help reply', 'ticket #' . $ticket->id, trim(($request->boolean('unsuspend') ? 'lifted suspension · ' : '') . ($request->boolean('close') ? 'closed' : '')) ?: null);
+        AdminLog::record('help reply', 'ticket #' . $ticket->id, trim(($request->boolean('unsuspend') ? 'lifted suspension · ' : '') . ($request->boolean('close') ? 'closed' : '')) ?: null);
         if ($request->boolean('close')) {
             $ticket->forceFill(['status' => 'closed'])->save();
         }

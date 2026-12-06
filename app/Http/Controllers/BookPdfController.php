@@ -4,10 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\BookPdf;
+use App\Models\ReadingSession;
+use App\Support\Storage\Quota;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -30,11 +35,11 @@ class BookPdfController extends Controller
         // Room for your own books: 500 MB free, 10 GB with Pro.
         $user = $request->user();
         $incoming = collect($validated['pdfs'])->sum(fn ($file) => $file->getSize());
-        $used = \App\Support\Storage\Quota::usedBytes($user);
-        $limit = \App\Support\Storage\Quota::limitBytes($user);
+        $used = Quota::usedBytes($user);
+        $limit = Quota::limitBytes($user);
         if ($used + $incoming > $limit) {
-            $message = 'Your book files would use more than your ' . \App\Support\Storage\Quota::human($limit) . ' of space (you’ve used ' . \App\Support\Storage\Quota::human($used) . '). '
-                . ($user->isPro() ? 'Remove a few files you’ve finished to make room.' : 'Remove a few files you’ve finished, or get Bookworm Pro for ' . \App\Support\Storage\Quota::label(true) . '.');
+            $message = 'Your book files would use more than your ' . Quota::human($limit) . ' of space (you’ve used ' . Quota::human($used) . '). '
+                . ($user->isPro() ? 'Remove a few files you’ve finished to make room.' : 'Remove a few files you’ve finished, or get Bookworm Pro for ' . Quota::label(true) . '.');
 
             return $request->expectsJson()
                 ? response()->json(['message' => $message, 'errors' => ['pdfs' => [$message]]], 422)
@@ -43,7 +48,7 @@ class BookPdfController extends Controller
 
         foreach ($validated['pdfs'] as $pdf) {
             $extension = strtolower($pdf->getClientOriginalExtension()) === 'epub' ? 'epub' : 'pdf';
-            $path = $pdf->storeAs('book-pdfs/' . $request->user()->id . '/' . $book->id, \Illuminate\Support\Str::random(40) . '.' . $extension, 'local');
+            $path = $pdf->storeAs('book-pdfs/' . $request->user()->id . '/' . $book->id, Str::random(40) . '.' . $extension, 'local');
 
             if ($path === false) {
                 throw new RuntimeException('Failed to store the uploaded book PDF.');
@@ -73,7 +78,7 @@ class BookPdfController extends Controller
 
     public function download(Request $request, Book $book, BookPdf $bookPdf): StreamedResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
         abort_unless(Storage::disk('local')->exists($bookPdf->path), 404);
 
         return Storage::disk('local')->download($bookPdf->path, $bookPdf->original_name, [
@@ -84,12 +89,12 @@ class BookPdfController extends Controller
 
     public function reader(Request $request, Book $book, BookPdf $bookPdf): View
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
         abort_unless(Storage::disk('local')->exists($bookPdf->path), 404);
 
         // "Where was I?": back after a few days away, Barnaby offers a recap.
-        $lastRead = \App\Models\ReadingSession::where('user_id', $request->user()->id)->where('book_id', $book->id)->max('read_on');
-        $daysAway = $lastRead ? (int) \Illuminate\Support\Carbon::parse($lastRead)->diffInDays(today()) : 0;
+        $lastRead = ReadingSession::where('user_id', $request->user()->id)->where('book_id', $book->id)->max('read_on');
+        $daysAway = $lastRead ? (int) Carbon::parse($lastRead)->diffInDays(today()) : 0;
 
         return view($bookPdf->isEpub() ? 'books.pdfs.epub' : 'books.pdfs.reader', [
             'daysAway' => $daysAway,
@@ -106,7 +111,7 @@ class BookPdfController extends Controller
 
     public function file(Request $request, Book $book, BookPdf $bookPdf): BinaryFileResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
         abort_unless(Storage::disk('local')->exists($bookPdf->path), 404);
 
         return response()->file(Storage::disk('local')->path($bookPdf->path), [
@@ -119,7 +124,7 @@ class BookPdfController extends Controller
 
     public function destroy(Request $request, Book $book, BookPdf $bookPdf): RedirectResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
 
         if (! Storage::disk('local')->delete($bookPdf->path)) {
             throw new RuntimeException('Failed to remove the stored book PDF.');
@@ -128,11 +133,5 @@ class BookPdfController extends Controller
         $bookPdf->delete();
 
         return to_route('books.show', $book)->with('status', 'Your PDF was deleted.');
-    }
-
-    private function authorizePdf(Request $request, Book $book, BookPdf $bookPdf): void
-    {
-        abort_unless($bookPdf->book_id === $book->id, 404);
-        abort_unless($bookPdf->user_id === $request->user()->id, 404);
     }
 }

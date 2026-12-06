@@ -2,14 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\BookwormNotification;
+use App\Support\Pro;
+use App\Support\Streak;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -82,10 +88,18 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /** Find a reader by username or email, ignoring case (for the artisan commands). */
+    public static function findByLogin(string $search): ?self
+    {
+        $search = mb_strtolower(trim($search));
+
+        return static::whereRaw('LOWER(username) = ?', [$search])->orWhereRaw('LOWER(email) = ?', [$search])->first();
+    }
+
     public function getTreeShelfName(int $slot, ?string $default = null): string
     {
         $names = $this->tree_shelf_names ?? [];
-        if (!empty($names[$slot])) {
+        if (! empty($names[$slot])) {
             return $names[$slot];
         }
 
@@ -140,7 +154,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /** Days in a row (ending today or yesterday) with reading logged; streak freezes count. */
     public function readingStreak(): int
     {
-        return \App\Support\Streak::current($this);
+        return Streak::current($this);
     }
 
     public function quoteCards(): HasMany
@@ -243,7 +257,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isPro(): bool
     {
-        return \App\Support\Pro::active($this);
+        return Pro::active($this);
     }
 
     /* ---------------- privacy and safety ---------------- */
@@ -265,14 +279,14 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->belongsToMany(User::class, 'follow_requests', 'requester_id', 'target_id')->withTimestamps();
     }
 
-    private ?\Illuminate\Support\Collection $blockedWithCache = null;
+    private ?Collection $blockedWithCache = null;
 
     /** Everyone this reader blocked or was blocked by: they don't see each other. */
-    public function blockedWithIds(): \Illuminate\Support\Collection
+    public function blockedWithIds(): Collection
     {
-        return $this->blockedWithCache ??= \Illuminate\Support\Facades\DB::table('user_blocks')
+        return $this->blockedWithCache ??= DB::table('user_blocks')
             ->where('blocker_id', $this->id)->pluck('blocked_id')
-            ->merge(\Illuminate\Support\Facades\DB::table('user_blocks')->where('blocked_id', $this->id)->pluck('blocker_id'))
+            ->merge(DB::table('user_blocks')->where('blocked_id', $this->id)->pluck('blocker_id'))
             ->unique()->values();
     }
 
@@ -293,13 +307,13 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /** Can $viewer see this reader's posts, shelf and activity? */
     /** "Now" on the reader's own clock (their saved time zone), so reading days follow their midnight. */
-    public function localNow(): \Illuminate\Support\Carbon
+    public function localNow(): Carbon
     {
         return now($this->timezone ?: config('app.timezone'));
     }
 
     /** The reader's own date today, as Y-m-d. */
-    public function localToday(): \Illuminate\Support\Carbon
+    public function localToday(): Carbon
     {
         return $this->localNow()->startOfDay();
     }
@@ -315,7 +329,7 @@ class User extends Authenticatable implements MustVerifyEmail
     /** Has the reader switched this kind of notification off in Settings? */
     public function wantsNotification(string $kind): bool
     {
-        $group = \App\Notifications\BookwormNotification::groupOf($kind);
+        $group = BookwormNotification::groupOf($kind);
 
         return ! $group || ! in_array($group, $this->muted_notifications ?? [], true);
     }

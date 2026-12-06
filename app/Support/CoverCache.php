@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Book;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -49,7 +50,7 @@ class CoverCache
     }
 
     /** A cover a reader uploaded: resize it and keep it where cached covers live. */
-    public static function storeUpload(Book $book, \Illuminate\Http\UploadedFile $file): bool
+    public static function storeUpload(Book $book, UploadedFile $file): bool
     {
         $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
         if (! $source) {

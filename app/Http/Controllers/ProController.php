@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\BookwormNotification;
 use App\Support\Pro;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -143,7 +144,7 @@ class ProController extends Controller
             'billing_event_at' => $occurredAt ?? $user->billing_event_at,
         ])->save();
         if ($active && ! $wasPro) {
-            \App\Notifications\BookwormNotification::send($user, 'badge', '✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.', route('pro.show'));
+            BookwormNotification::send($user, 'badge', '✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.', route('pro.show'));
         }
     }
 
@@ -192,7 +193,7 @@ class ProController extends Controller
             // Until Stripe sends the subscription's period, give a month.
             'pro_until' => max($user->pro_until ?? now(), now()->addMonth()),
         ])->save();
-        \App\Notifications\BookwormNotification::send($user, 'badge', '✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.', route('pro.show'));
+        BookwormNotification::send($user, 'badge', '✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.', route('pro.show'));
     }
 
     private function subscriptionChanged(array $subscription, ?Carbon $occurredAt = null): void

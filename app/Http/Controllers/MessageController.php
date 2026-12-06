@@ -7,13 +7,17 @@ use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\Post;
 use App\Models\User;
+use App\Support\ImageSanitizer;
+use App\Support\Push;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -107,7 +111,7 @@ class MessageController extends Controller
         $body = trim((string) ($validated['body'] ?? '')) ?: null;
         $uploads = $this->uploads($request, $user, $validated);
         if ($body === null && $uploads === []) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['body' => 'Write a message or add a photo, voice message or file.']);
+            throw ValidationException::withMessages(['body' => 'Write a message or add a photo, voice message or file.']);
         }
 
         $message = $this->send($conversation, $user, $body, null, $uploads);
@@ -209,7 +213,7 @@ class MessageController extends Controller
     }
 
     /** Unsend one of your own messages (text, photos, voice or files) — it's removed for everyone. */
-    public function unsend(Request $request, \App\Models\Message $message): RedirectResponse|JsonResponse
+    public function unsend(Request $request, Message $message): RedirectResponse|JsonResponse
     {
         abort_unless($message->user_id === $request->user()->id, 403);
         $conversation = $message->conversation;
@@ -293,7 +297,7 @@ class MessageController extends Controller
         };
         $conversation->users->each(function (User $member) use ($sender, $preview, $conversation) {
             if ($member->isNot($sender) && $member->pivot?->accepted_at) {
-                \App\Support\Push::toUser($member, $sender->name, $preview, route('messages.show', $conversation), 'dm-' . $conversation->id);
+                Push::toUser($member, $sender->name, $preview, route('messages.show', $conversation), 'dm-' . $conversation->id);
             }
         });
 
@@ -320,7 +324,7 @@ class MessageController extends Controller
         };
 
         foreach ($request->file('photos', []) as $photo) {
-            [$width, $height] = \App\Support\ImageSanitizer::clean($photo) ?? [null, null]; // smaller, no hidden location data
+            [$width, $height] = ImageSanitizer::clean($photo) ?? [null, null]; // smaller, no hidden location data
             $store($photo, 'image', ['width' => $width, 'height' => $height]);
         }
         if ($voice = $request->file('voice')) {
@@ -343,7 +347,7 @@ class MessageController extends Controller
         }
         $mine = $conversation->messages()->where('user_id', $user->id)->latest('id')->first();
 
-        return $mine && $mine->created_at->lte(\Illuminate\Support\Carbon::parse($readAt)) ? $mine->id : null;
+        return $mine && $mine->created_at->lte(Carbon::parse($readAt)) ? $mine->id : null;
     }
 
     private function markRead(Conversation $conversation, User $user): void
@@ -367,7 +371,7 @@ class MessageController extends Controller
             ->orderByDesc('last_message_at')
             ->get()
             ->each(function (Conversation $conversation) use ($user) {
-                $readAt = $conversation->pivot->last_read_at ? \Illuminate\Support\Carbon::parse($conversation->pivot->last_read_at) : null;
+                $readAt = $conversation->pivot->last_read_at ? Carbon::parse($conversation->pivot->last_read_at) : null;
                 $latest = $conversation->latestMessage;
                 $conversation->setAttribute('unread', $latest && $latest->user_id !== $user->id && (! $readAt || $latest->created_at->gt($readAt)));
             });

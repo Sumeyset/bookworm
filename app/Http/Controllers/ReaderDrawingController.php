@@ -7,6 +7,7 @@ use App\Models\BookPdf;
 use App\Models\ReaderDrawing;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Drawing on the pages of your own books: pen, highlighter, eraser.
@@ -19,7 +20,7 @@ class ReaderDrawingController extends Controller
 
     public function index(Request $request, Book $book, BookPdf $bookPdf): JsonResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
 
         return response()->json(
             ReaderDrawing::where('user_id', $request->user()->id)
@@ -31,7 +32,7 @@ class ReaderDrawingController extends Controller
 
     public function store(Request $request, Book $book, BookPdf $bookPdf): JsonResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
 
         $validated = $request->validate([
             'page_key' => ['required', 'string', 'max:191', 'regex:/^(pdf|book|epub):\S+$/'],
@@ -67,7 +68,7 @@ class ReaderDrawingController extends Controller
 
     public function destroy(Request $request, Book $book, BookPdf $bookPdf, ReaderDrawing $drawing): JsonResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
         abort_unless($drawing->book_pdf_id === $bookPdf->id && $drawing->user_id === $request->user()->id, 404);
 
         $drawing->delete();
@@ -78,7 +79,7 @@ class ReaderDrawingController extends Controller
     /** Erase several strokes at once (the "clear page" button). */
     public function clear(Request $request, Book $book, BookPdf $bookPdf): JsonResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
         $ids = $request->validate([
             'ids' => ['required', 'array', 'max:5000'],
             'ids.*' => ['integer'],
@@ -90,11 +91,5 @@ class ReaderDrawingController extends Controller
             ->delete();
 
         return response()->json(['deleted' => $deleted]);
-    }
-
-    private function authorizePdf(Request $request, Book $book, BookPdf $bookPdf): void
-    {
-        abort_unless($bookPdf->book_id === $book->id, 404);
-        abort_unless($bookPdf->user_id === $request->user()->id, 404);
     }
 }

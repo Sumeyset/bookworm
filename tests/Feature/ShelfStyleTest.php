@@ -2,8 +2,10 @@
 
 use App\Models\Book;
 use App\Models\User;
+use App\Support\Acorns;
 use App\Support\ShelfScene;
 use App\Support\ShelfStyle;
+use App\Support\SpineColor;
 use Illuminate\Support\Carbon;
 
 test('a reader can switch between the tree and the photo shelves, and visitors see it', function () {
@@ -80,19 +82,19 @@ test('the window view follows the season', function () {
 });
 
 test('the christmas tree shelves hold as many books as fit', function () {
-    $caps = \App\Support\ShelfScene::capacities('christmas');
+    $caps = ShelfScene::capacities('christmas');
     expect([$caps[6], $caps[9], $caps[10], $caps[13]])->toBe([1, 1, 1, 1])
         ->and([$caps[0], $caps[2], $caps[4], $caps[7]])->toBe([2, 3, 4, 3]);
 
-    $user = \App\Models\User::factory()->create(['shelf_style' => 'christmas']);
-    expect(\App\Support\ShelfScene::capacityFor($user, 6))->toBe(1)
-        ->and(\App\Support\ShelfScene::capacityFor($user->forceFill(['shelf_style' => 'tree']), 6))->toBe(3);
+    $user = User::factory()->create(['shelf_style' => 'christmas']);
+    expect(ShelfScene::capacityFor($user, 6))->toBe(1)
+        ->and(ShelfScene::capacityFor($user->forceFill(['shelf_style' => 'tree']), 6))->toBe(3);
 });
 
 test('every shop decoration shows on the photo shelves', function () {
     foreach (['tree', 'wall', 'window', 'christmas'] as $style) {
         $me = User::factory()->create(['shelf_style' => $style]);
-        foreach (array_keys(\App\Support\Acorns::ITEMS) as $item) {
+        foreach (array_keys(Acorns::ITEMS) as $item) {
             $me->decorations()->create(['item' => $item, 'enabled' => true]);
         }
         $page = $this->actingAs($me)->get(route('users.show', $me->username))->assertOk();
@@ -109,7 +111,7 @@ test('spine colours are read from the cover', function () {
     imagefilledrectangle($image, 10, 10, 50, 30, imagecolorallocate($image, 250, 250, 250)); // white title box
     imagepng($image, $path);
 
-    [$color, $ink] = \App\Support\SpineColor::fromImage($path);
+    [$color, $ink] = SpineColor::fromImage($path);
     [$r, $g, $b] = sscanf($color, '#%02X%02X%02X');
     expect($b)->toBeGreaterThan($r + 60)->and($ink)->toBe('#FFF4DF'); // blue spine, light text
 });

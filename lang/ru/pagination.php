@@ -1,7 +1,7 @@
 <?php
 
 // From the Laravel Lang project (MIT licence).
-return array (
-  'next' => 'Вперёд &raquo;',
-  'previous' => '&laquo; Назад',
-);
+return [
+    'next' => 'Вперёд &raquo;',
+    'previous' => '&laquo; Назад',
+];

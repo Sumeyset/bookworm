@@ -7,12 +7,13 @@ use App\Models\BookPdf;
 use App\Models\BookPdfHighlight;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class BookPdfHighlightController extends Controller
 {
     public function index(Request $request, Book $book, BookPdf $bookPdf): JsonResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
 
         return response()->json(
             $bookPdf->highlights()
@@ -26,7 +27,7 @@ class BookPdfHighlightController extends Controller
 
     public function store(Request $request, Book $book, BookPdf $bookPdf): JsonResponse
     {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
 
         $validated = $request->validate([
             'page_number' => ['required', 'integer', 'min:1'],
@@ -56,18 +57,12 @@ class BookPdfHighlightController extends Controller
         BookPdf $bookPdf,
         BookPdfHighlight $highlight,
     ): JsonResponse {
-        $this->authorizePdf($request, $book, $bookPdf);
+        Gate::authorize('open', [$bookPdf, $book]);
         abort_unless($highlight->book_pdf_id === $bookPdf->id, 404);
         abort_unless($highlight->user_id === $request->user()->id, 404);
 
         $highlight->delete();
 
         return response()->json(['deleted' => true]);
-    }
-
-    private function authorizePdf(Request $request, Book $book, BookPdf $bookPdf): void
-    {
-        abort_unless($bookPdf->book_id === $book->id, 404);
-        abort_unless($bookPdf->user_id === $request->user()->id, 404);
     }
 }

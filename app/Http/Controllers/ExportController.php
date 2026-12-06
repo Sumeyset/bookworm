@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BookPdfHighlight;
+use App\Models\Comment;
 use App\Models\Review;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** "Download my books": your whole shelf as a CSV that other reading apps (and Bookworm's import) understand. */
@@ -21,11 +25,11 @@ class ExportController extends Controller
     }
 
     /** "Download everything": one ZIP with the shelf, reviews, reading days, highlights, posts, comments, badges and photos. */
-    public function everything(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    public function everything(Request $request): BinaryFileResponse
     {
         $user = $request->user();
         $path = tempnam(sys_get_temp_dir(), 'bw-export');
-        $zip = new \ZipArchive();
+        $zip = new \ZipArchive;
         $zip->open($path, \ZipArchive::OVERWRITE);
 
         $csv = fopen('php://temp', 'w+');
@@ -45,16 +49,16 @@ class ExportController extends Controller
             ->map(fn ($r) => ['book' => $r->book?->title, 'author' => $r->book?->author_name, 'rating' => $r->rating, 'review' => $r->body, 'moods' => $r->moods, 'pace' => $r->pace, 'date' => $r->created_at?->toIso8601String()]));
         $json('reading-days.json', $user->readingSessions()->with('book:id,title')->orderBy('read_on')->get()
             ->map(fn ($s) => ['date' => $s->read_on?->toDateString(), 'book' => $s->book?->title, 'pages' => $s->pages_read, 'minutes' => $s->minutes]));
-        $json('highlights.json', \App\Models\BookPdfHighlight::with('bookPdf.book:id,title')->where('user_id', $user->id)->orderBy('id')->get()
+        $json('highlights.json', BookPdfHighlight::with('bookPdf.book:id,title')->where('user_id', $user->id)->orderBy('id')->get()
             ->map(fn ($h) => ['book' => $h->bookPdf?->book?->title, 'page' => $h->page_number, 'text' => $h->text, 'date' => $h->created_at?->toIso8601String()]));
         $json('posts.json', $user->posts()->with(['book:id,title', 'photos'])->orderBy('id')->get()
             ->map(fn ($p) => ['type' => $p->type, 'text' => $p->body, 'quote' => $p->quote_text, 'quote_page' => $p->quote_page, 'book' => $p->book?->title,
                 'photos' => $p->photos->map(fn ($photo) => 'photos/' . basename($photo->path))->all(), 'date' => $p->created_at?->toIso8601String()]));
-        $json('comments.json', \App\Models\Comment::where('user_id', $user->id)->orderBy('id')->get()
+        $json('comments.json', Comment::where('user_id', $user->id)->orderBy('id')->get()
             ->map(fn ($c) => ['text' => $c->body, 'date' => $c->created_at?->toIso8601String()]));
         $json('badges.json', $user->badges()->orderBy('id')->get()->map(fn ($b) => ['badge' => $b->name, 'emoji' => $b->emoji, 'about' => $b->description, 'date' => $b->created_at?->toIso8601String()]));
 
-        $public = \Illuminate\Support\Facades\Storage::disk('public');
+        $public = Storage::disk('public');
         if ($user->profile_photo_path && $public->exists($user->profile_photo_path)) {
             $zip->addFile($public->path($user->profile_photo_path), 'photos/profile-' . basename($user->profile_photo_path));
         }
@@ -63,7 +67,7 @@ class ExportController extends Controller
                 $zip->addFile($public->path($photo->path), 'photos/' . basename($photo->path));
             }
         }
-        $zip->addFromString('README.txt', "Your Bookworm data, downloaded " . now()->toDayDateTimeString() . ".\n\nshelf.csv works in spreadsheets and can be imported into Bookworm or other reading apps.\nThe .json files hold your reviews, reading days, highlights, posts, comments and badges.\nPDFs and EPUBs you uploaded are not included; download them from each book's page.\n");
+        $zip->addFromString('README.txt', 'Your Bookworm data, downloaded ' . now()->toDayDateTimeString() . ".\n\nshelf.csv works in spreadsheets and can be imported into Bookworm or other reading apps.\nThe .json files hold your reviews, reading days, highlights, posts, comments and badges.\nPDFs and EPUBs you uploaded are not included; download them from each book's page.\n");
         $zip->close();
 
         return response()->download($path, 'bookworm-' . $user->username . '-everything-' . now()->format('Y-m-d') . '.zip', ['Content-Type' => 'application/zip'])->deleteFileAfterSend();

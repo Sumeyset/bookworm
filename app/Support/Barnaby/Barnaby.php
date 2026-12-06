@@ -7,6 +7,8 @@ use App\Models\BookPdfHighlight;
 use App\Models\BuddyRead;
 use App\Models\User;
 use App\Models\UserBookShelf;
+use App\Support\Pro;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
@@ -29,9 +31,7 @@ Spoilers: never reveal plot points beyond what the reader has reached. When unsu
 Stay on books and reading; politely steer other topics back to books.
 TXT;
 
-    public function __construct(private BarnabyClient $client)
-    {
-    }
+    public function __construct(private BarnabyClient $client) {}
 
     /* ---------------- limits ---------------- */
 
@@ -61,7 +61,7 @@ TXT;
     /** Pro members get more questions a day. */
     private function perDay(User $user): int
     {
-        return $user->isPro() ? max(\App\Support\Pro::BARNABY_PER_DAY, (int) config('barnaby.per_day')) : (int) config('barnaby.per_day');
+        return $user->isPro() ? max(Pro::BARNABY_PER_DAY, (int) config('barnaby.per_day')) : (int) config('barnaby.per_day');
     }
 
     /* ---------------- chat & recommendations ---------------- */
@@ -286,7 +286,7 @@ TXT;
 
         return collect($picks)->map(function ($pick, $index) use ($responses, $shelfBookIds) {
             $response = $responses[(string) $index] ?? null;
-            $doc = $response instanceof \Illuminate\Http\Client\Response && $response->successful() ? $response->json('docs.0') : null;
+            $doc = $response instanceof Response && $response->successful() ? $response->json('docs.0') : null;
             $book = null;
             if ($doc && ! empty($doc['key'])) {
                 $book = Book::updateOrCreate(

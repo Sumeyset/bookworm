@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Book;
+use App\Models\Bookshop;
+use App\Models\BookshopClick;
 use App\Models\Review;
 use App\Models\User;
 use App\Support\BookInsights;
@@ -59,21 +61,21 @@ test('series: readers mark the series, the page lists it, finishing suggests the
 test('a book page sends readers to bookshops for their country, counting clicks', function () {
     $user = User::factory()->create(['timezone' => 'Asia/Baku']);
     $book = Book::create(['ol_id' => 'OL123W', 'title' => 'Linked Book', 'author_name' => 'Ann', 'isbn' => '9780000000001']);
-    $local = \App\Models\Bookshop::create(['name' => 'Baku Books', 'emoji' => '🏪', 'kind' => 'buy', 'url' => 'https://bakubooks.example/search?q={query}', 'countries' => ['AZ'], 'is_partner' => true, 'active' => true]);
-    $turkey = \App\Models\Bookshop::where('name', 'Kitapyurdu')->first();
+    $local = Bookshop::create(['name' => 'Baku Books', 'emoji' => '🏪', 'kind' => 'buy', 'url' => 'https://bakubooks.example/search?q={query}', 'countries' => ['AZ'], 'is_partner' => true, 'active' => true]);
+    $turkey = Bookshop::where('name', 'Kitapyurdu')->first();
 
     $page = $this->actingAs($user)->get(route('books.show', $book))->assertOk()->assertSee('Find a copy')->assertSee('Baku Books')->assertSee('Partner');
     expect($page->getContent())->not->toContain(route('bookshops.go', [$turkey, $book])); // a Turkish shop isn't shown in Azerbaijan
 
     $this->actingAs($user)->get(route('bookshops.go', [$local, $book]))->assertRedirect('https://bakubooks.example/search?q=9780000000001');
-    expect(\App\Models\BookshopClick::where('bookshop_id', $local->id)->value('country'))->toBe('AZ');
+    expect(BookshopClick::where('bookshop_id', $local->id)->value('country'))->toBe('AZ');
 
     // Amazon with an affiliate code gets the tag; without one, no empty tag.
-    $amazon = \App\Models\Bookshop::where('name', 'like', 'Amazon%')->first();
+    $amazon = Bookshop::where('name', 'like', 'Amazon%')->first();
     expect($amazon->linkFor($book))->not->toContain('tag=');
     $amazon->update(['affiliate_code' => 'bookworm-20']);
     expect($amazon->linkFor($book))->toContain('tag=bookworm-20');
-    $shop = \App\Models\Bookshop::where('name', 'like', 'Bookshop.org%')->first();
+    $shop = Bookshop::where('name', 'like', 'Bookshop.org%')->first();
     expect($shop->linkFor($book))->toBe('https://bookshop.org/search?keywords=9780000000001');
 });
 
@@ -82,6 +84,6 @@ test('only admins manage bookshops', function () {
     $this->actingAs(User::factory()->create())->get(route('admin.bookshops'))->assertForbidden();
     $this->actingAs($admin)->get(route('admin.bookshops'))->assertOk()->assertSee('Bookshops & partners');
     $this->actingAs($admin)->post(route('admin.bookshops.store'), ['name' => 'Ali & Nino', 'kind' => 'buy', 'url' => 'https://alinino.az/search?q={query}', 'countries' => 'az', 'is_partner' => '1', 'active' => '1'])->assertSessionHasNoErrors();
-    expect(\App\Models\Bookshop::where('name', 'Ali & Nino')->first()->countries)->toBe(['AZ']);
+    expect(Bookshop::where('name', 'Ali & Nino')->first()->countries)->toBe(['AZ']);
     $this->actingAs($admin)->post(route('admin.bookshops.store'), ['name' => 'Bad', 'kind' => 'buy', 'url' => 'javascript:alert(1)'])->assertSessionHasErrors('url');
 });

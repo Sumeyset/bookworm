@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ReadingQuotes;
+use App\Support\Recommender;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
@@ -47,7 +49,7 @@ class WelcomeController extends Controller
 
         // Never show an error: fall back to Bookworm's own little shelf of quotes.
         $quoteFromService = $quote !== null;
-        $quote ??= \App\Support\ReadingQuotes::today();
+        $quote ??= ReadingQuotes::today();
         $quoteError = false;
 
         $user = auth()->user();
@@ -72,7 +74,7 @@ class WelcomeController extends Controller
         ];
         $gettingStartedDone = collect($gettingStarted)->where(3, true)->count();
 
-        $recommendations = array_slice(\App\Support\Recommender::for($user, includeGenres: false), 0, 1);
+        $recommendations = array_slice(Recommender::for($user, includeGenres: false), 0, 1);
 
         return view('welcome', compact('quote', 'quoteError', 'quoteFromService', 'gettingStarted', 'gettingStartedDone', 'reading', 'shelfCount', 'streak', 'readToday', 'recommendations'));
     }

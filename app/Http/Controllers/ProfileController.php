@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Support\Avatar;
+use App\Support\Pro;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,7 +44,7 @@ class ProfileController extends Controller
         $oldProfilePhotoPath = $user->profile_photo_path;
 
         if ($profilePhoto) {
-            $user->profile_photo_path = \App\Support\Avatar::store($profilePhoto);
+            $user->profile_photo_path = Avatar::store($profilePhoto);
         }
 
         $user->save();
@@ -67,7 +69,7 @@ class ProfileController extends Controller
 
         // A Pro subscription must stop billing before the account goes.
         try {
-            \App\Support\Pro::cancelNow($user);
+            Pro::cancelNow($user);
         } catch (\Throwable $e) {
             report($e);
 

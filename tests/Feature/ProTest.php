@@ -1,8 +1,15 @@
 <?php
 
+use App\Models\Book;
+use App\Models\ReadingSession;
 use App\Models\User;
+use App\Support\Acorns;
 use App\Support\Pro;
+use App\Support\Streak;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     config(['services.stripe' => ['secret' => 'sk_test_x', 'webhook_secret' => 'whsec_test', 'price_monthly' => 'price_m', 'price_yearly' => 'price_y']]);
@@ -46,9 +53,9 @@ test('signed webhooks turn Pro on and off; bad signatures and repeats are ignore
 
 test('pro perks: more acorns, more freezes, a badge', function () {
     $me = User::factory()->create(['pro_until' => now()->addMonth()]);
-    \App\Support\Acorns::award($me, 100, 'test', 'k1');
+    Acorns::award($me, 100, 'test', 'k1');
     expect($me->fresh()->acorns)->toBe(125)
-        ->and(\App\Support\Streak::maxFor($me))->toBe(Pro::FREEZES);
+        ->and(Streak::maxFor($me))->toBe(Pro::FREEZES);
     $this->actingAs($me)->get(route('users.show', $me->username))->assertSee('✦ PRO');
     $this->artisan('bookworm:pro', ['user' => $me->username, 'days' => 0])->assertSuccessful();
     expect($me->fresh()->isPro())->toBeFalse();
@@ -56,34 +63,34 @@ test('pro perks: more acorns, more freezes, a badge', function () {
 
 test('deleting a Pro account cancels the Stripe subscription first, and removes the profile photo', function () {
     config(['services.stripe.secret' => 'sk_test_x', 'services.stripe.price_monthly' => 'price_m', 'services.stripe.webhook_secret' => 'whsec_x']);
-    \Illuminate\Support\Facades\Storage::fake('public');
-    \Illuminate\Support\Facades\Storage::disk('public')->put('profile-photos/me.webp', 'x');
-    \Illuminate\Support\Facades\Http::fake(['api.stripe.com/v1/subscriptions/sub_123' => \Illuminate\Support\Facades\Http::response(['status' => 'canceled'])]);
-    $user = \App\Models\User::factory()->create(['stripe_subscription_id' => 'sub_123', 'pro_until' => now()->addMonth(), 'profile_photo_path' => 'profile-photos/me.webp']);
+    Storage::fake('public');
+    Storage::disk('public')->put('profile-photos/me.webp', 'x');
+    Http::fake(['api.stripe.com/v1/subscriptions/sub_123' => Http::response(['status' => 'canceled'])]);
+    $user = User::factory()->create(['stripe_subscription_id' => 'sub_123', 'pro_until' => now()->addMonth(), 'profile_photo_path' => 'profile-photos/me.webp']);
 
     $this->actingAs($user)->delete(route('profile.destroy'), ['password' => 'password'])->assertRedirect('/');
 
-    \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/subscriptions/sub_123'));
-    expect(\App\Models\User::find($user->id))->toBeNull();
-    \Illuminate\Support\Facades\Storage::disk('public')->assertMissing('profile-photos/me.webp');
+    Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/subscriptions/sub_123'));
+    expect(User::find($user->id))->toBeNull();
+    Storage::disk('public')->assertMissing('profile-photos/me.webp');
 });
 
 test('if Stripe can’t cancel, the account is kept so nobody is billed for a deleted account', function () {
     config(['services.stripe.secret' => 'sk_test_x', 'services.stripe.price_monthly' => 'price_m', 'services.stripe.webhook_secret' => 'whsec_x']);
-    \Illuminate\Support\Facades\Http::fake(['api.stripe.com/*' => \Illuminate\Support\Facades\Http::response(['error' => ['message' => 'down']], 500)]);
-    $user = \App\Models\User::factory()->create(['stripe_subscription_id' => 'sub_9']);
+    Http::fake(['api.stripe.com/*' => Http::response(['error' => ['message' => 'down']], 500)]);
+    $user = User::factory()->create(['stripe_subscription_id' => 'sub_9']);
 
     $this->actingAs($user)->from(route('profile.edit'))->delete(route('profile.destroy'), ['password' => 'password'])->assertSessionHasErrorsIn('userDeletion', 'password');
-    expect(\App\Models\User::find($user->id))->not->toBeNull();
+    expect(User::find($user->id))->not->toBeNull();
 });
 
 test('reading insights: full for Pro, a preview for free readers', function () {
-    $free = \App\Models\User::factory()->create();
-    $pro = \App\Models\User::factory()->create(['pro_until' => now()->addMonth()]);
-    $book = \App\Models\Book::create(['ol_id' => 'OL-INS', 'title' => 'Insightful', 'author_name' => 'Ina Author', 'page_count' => 300]);
+    $free = User::factory()->create();
+    $pro = User::factory()->create(['pro_until' => now()->addMonth()]);
+    $book = Book::create(['ol_id' => 'OL-INS', 'title' => 'Insightful', 'author_name' => 'Ina Author', 'page_count' => 300]);
     foreach ([$free, $pro] as $u) {
         $u->shelfItems()->create(['book_id' => $book->id, 'status' => 'read', 'read_at' => now(), 'started_at' => now()->subDays(6)]);
-        \App\Models\ReadingSession::log($u->id, $book->id, 40);
+        ReadingSession::log($u->id, $book->id, 40);
     }
 
     $this->actingAs($free)->get(route('insights.show'))->assertOk()->assertSee('Books this year')->assertSee('See all your insights with Pro');
@@ -91,22 +98,22 @@ test('reading insights: full for Pro, a preview for free readers', function () {
 });
 
 test('free readers get 500 MB for their own books, Pro readers 10 GB', function () {
-    \Illuminate\Support\Facades\Storage::fake('local');
-    $user = \App\Models\User::factory()->create();
-    $book = \App\Models\Book::create(['ol_id' => 'OL-Q', 'title' => 'Big Book']);
+    Storage::fake('local');
+    $user = User::factory()->create();
+    $book = Book::create(['ol_id' => 'OL-Q', 'title' => 'Big Book']);
     $user->bookPdfs()->create(['book_id' => $book->id, 'path' => 'x.pdf', 'original_name' => 'x.pdf', 'size_bytes' => 499 * 1024 * 1024]);
 
-    $file = \Illuminate\Http\UploadedFile::fake()->create('more.pdf', 2048, 'application/pdf');
+    $file = UploadedFile::fake()->create('more.pdf', 2048, 'application/pdf');
     $this->actingAs($user)->postJson(route('books.pdfs.store', $book), ['pdfs' => [$file]])->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'Bookworm Pro'));
 
     $user->forceFill(['pro_until' => now()->addMonth()])->save();
-    $this->actingAs($user->fresh())->postJson(route('books.pdfs.store', $book), ['pdfs' => [\Illuminate\Http\UploadedFile::fake()->create('more.pdf', 2048, 'application/pdf')]])->assertSuccessful();
+    $this->actingAs($user->fresh())->postJson(route('books.pdfs.store', $book), ['pdfs' => [UploadedFile::fake()->create('more.pdf', 2048, 'application/pdf')]])->assertSuccessful();
     expect($user->bookPdfs()->latest('id')->value('size_bytes'))->toBeGreaterThan(0);
 });
 
 test('Paddle: signed webhooks turn Pro on, an in-app cancel keeps Pro until the period ends', function () {
     config(['services.paddle' => ['environment' => 'sandbox', 'api_key' => 'pdl_key', 'client_token' => 'test_tok', 'webhook_secret' => 'pdl_secret', 'price_monthly' => 'pri_m', 'price_yearly' => 'pri_y']]);
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     $ends = now()->addMonth()->startOfSecond();
     $body = json_encode(['event_id' => 'evt_1', 'event_type' => 'subscription.created', 'data' => [
         'id' => 'sub_p1', 'status' => 'trialing', 'customer_id' => 'ctm_1', 'custom_data' => ['user_id' => (string) $user->id],
@@ -123,17 +130,17 @@ test('Paddle: signed webhooks turn Pro on, an in-app cancel keeps Pro until the 
     $this->call('POST', route('paddle.webhook'), [], [], [], ['HTTP_PADDLE_SIGNATURE' => $sig, 'CONTENT_TYPE' => 'application/json'], $body)->assertSee('Already handled');
 
     // Pro page uses Paddle's checkout; cancelling in Bookworm asks Paddle to stop at the period end.
-    $this->actingAs(\App\Models\User::factory()->create())->get(route('pro.show'))->assertSee('data-paddle-checkout="pri_m"', false)->assertSee('No ads. Ever.');
-    \Illuminate\Support\Facades\Http::fake(['sandbox-api.paddle.com/subscriptions/sub_p1/cancel' => \Illuminate\Support\Facades\Http::response(['data' => ['id' => 'sub_p1', 'scheduled_change' => ['action' => 'cancel', 'effective_at' => $ends->toIso8601String()]]])]);
+    $this->actingAs(User::factory()->create())->get(route('pro.show'))->assertSee('data-paddle-checkout="pri_m"', false)->assertSee('No ads. Ever.');
+    Http::fake(['sandbox-api.paddle.com/subscriptions/sub_p1/cancel' => Http::response(['data' => ['id' => 'sub_p1', 'scheduled_change' => ['action' => 'cancel', 'effective_at' => $ends->toIso8601String()]]])]);
     $this->actingAs($user)->post(route('pro.cancel'))->assertSessionHas('status', fn ($s) => str_contains($s, 'won’t be charged again'));
-    \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r['effective_from'] === 'next_billing_period');
+    Http::assertSent(fn ($r) => $r['effective_from'] === 'next_billing_period');
     expect($user->fresh()->pro_cancels_at->timestamp)->toBe($ends->timestamp)->and($user->fresh()->isPro())->toBeTrue();
     $this->actingAs($user->fresh())->get(route('pro.show'))->assertSee('Cancelled — you keep Pro until');
 });
 
 test('Paddle: an older event arriving late does not undo a newer one, and a failed event can be retried', function () {
     config(['services.paddle' => ['environment' => 'sandbox', 'api_key' => 'k', 'client_token' => 't', 'webhook_secret' => 'pdl_secret', 'price_monthly' => 'pri_m', 'price_yearly' => 'pri_y']]);
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     $send = function (array $event) {
         $body = json_encode($event);
         $ts = time();
@@ -155,7 +162,7 @@ test('Paddle: an older event arriving late does not undo a newer one, and a fail
 
 test('a webhook that fails while being applied is not marked as handled', function () {
     config(['services.paddle' => ['environment' => 'sandbox', 'api_key' => 'k', 'client_token' => 't', 'webhook_secret' => 'pdl_secret', 'price_monthly' => 'pri_m', 'price_yearly' => 'pri_y']]);
-    $user = \App\Models\User::factory()->create();
+    $user = User::factory()->create();
     $body = json_encode(['event_id' => 'boom', 'event_type' => 'subscription.created', 'occurred_at' => now()->toIso8601String(), 'data' => [
         'id' => 'sub_b', 'status' => 'active', 'customer_id' => 'c', 'custom_data' => ['user_id' => (string) $user->id],
         'current_billing_period' => ['ends_at' => 'not a date'], 'scheduled_change' => null]]);
@@ -166,5 +173,5 @@ test('a webhook that fails while being applied is not marked as handled', functi
     } catch (Throwable) {
         // expected: the bad date makes applying fail
     }
-    expect(\Illuminate\Support\Facades\DB::table('stripe_events')->where('id', 'paddle:boom')->exists())->toBeFalse();
+    expect(DB::table('stripe_events')->where('id', 'paddle:boom')->exists())->toBeFalse();
 });

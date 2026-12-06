@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasColumn('users', 'bio')) {
+        if (! Schema::hasColumn('users', 'bio')) {
             Schema::table('users', function (Blueprint $table) {
                 $table->string('bio', 280)->nullable()->after('username');
             });

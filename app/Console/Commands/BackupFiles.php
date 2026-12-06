@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\OffsiteBackup;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
@@ -37,7 +38,7 @@ class BackupFiles extends Command
             ->each(fn ($old) => File::delete($old));
 
         $this->info('Files saved: ' . basename($target) . ' (' . round(filesize($target) / 1024 / 1024, 1) . ' MB)');
-        if ($error = \App\Support\OffsiteBackup::push($target, 'files_', (int) $this->option('keep'))) {
+        if ($error = OffsiteBackup::push($target, 'files_', (int) $this->option('keep'))) {
             $this->error($error);
 
             return self::FAILURE;

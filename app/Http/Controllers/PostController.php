@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use App\Models\QuoteCard;
+use App\Support\ImageSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use RuntimeException;
 use Illuminate\View\View;
+use RuntimeException;
 
 class PostController extends Controller
 {
@@ -92,7 +93,7 @@ class PostController extends Controller
 
             foreach (array_values($photos) as $position => $file) {
                 // Re-save on the server: smaller, and without hidden location data.
-                [$width, $height] = \App\Support\ImageSanitizer::clean($file) ?? [null, null];
+                [$width, $height] = ImageSanitizer::clean($file) ?? [null, null];
                 $path = $file->store('post-photos/' . $user->id, 'public');
                 if ($path === false) {
                     throw new RuntimeException('Failed to store an uploaded photo.');

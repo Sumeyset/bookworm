@@ -3,11 +3,18 @@
 namespace App\Support;
 
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
@@ -45,7 +52,7 @@ class Alerts
             . "Where: {$where}\n"
             . "Request: {$url}\n"
             . 'Time: ' . now()->toDateTimeString() . "\n\n"
-            . "More in storage/logs and on /admin. (Similar errors are grouped for 30 minutes.)",
+            . 'More in storage/logs and on /admin. (Similar errors are grouped for 30 minutes.)',
         );
     }
 
@@ -69,7 +76,7 @@ class Alerts
         }
 
         try {
-            $failed = \Illuminate\Support\Facades\DB::table('failed_jobs')->where('failed_at', '>=', now()->subHour())->count();
+            $failed = DB::table('failed_jobs')->where('failed_at', '>=', now()->subHour())->count();
             if ($failed >= 5) {
                 $problems[] = "{$failed} background jobs failed in the last hour (`php artisan queue:failed`).";
             }
@@ -88,15 +95,15 @@ class Alerts
     {
         // Normal "not found / not allowed / invalid form / too many requests" aren't problems.
         foreach ([
-            \Illuminate\Validation\ValidationException::class,
-            \Illuminate\Auth\AuthenticationException::class,
-            \Illuminate\Auth\Access\AuthorizationException::class,
-            \Illuminate\Database\Eloquent\ModelNotFoundException::class,
-            \Illuminate\Session\TokenMismatchException::class,
-            \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface::class,
+            ValidationException::class,
+            AuthenticationException::class,
+            AuthorizationException::class,
+            ModelNotFoundException::class,
+            TokenMismatchException::class,
+            HttpExceptionInterface::class,
         ] as $ignored) {
             if ($e instanceof $ignored) {
-                return $e instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface && $e->getStatusCode() >= 500;
+                return $e instanceof HttpExceptionInterface && $e->getStatusCode() >= 500;
             }
         }
 

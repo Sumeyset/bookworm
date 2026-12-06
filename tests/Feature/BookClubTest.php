@@ -4,6 +4,7 @@ use App\Http\Controllers\BookClubController;
 use App\Models\Book;
 use App\Models\BookClub;
 use App\Models\User;
+use App\Support\Challenges;
 use Illuminate\Support\Carbon;
 
 function clubBook(): Book
@@ -80,6 +81,6 @@ test('joining a club counts for the reading together challenge', function () {
     $club->members()->attach($owner->id, ['role' => 'owner', 'joined_at' => now()]);
     $this->actingAs($reader)->post(route('clubs.join', $club));
 
-    $together = (new ReflectionMethod(\App\Support\Challenges::class, 'joinedTogether'));
+    $together = (new ReflectionMethod(Challenges::class, 'joinedTogether'));
     expect($together->invoke(null, $reader, now()->startOfMonth(), now()->endOfMonth()))->toBe(1);
 });

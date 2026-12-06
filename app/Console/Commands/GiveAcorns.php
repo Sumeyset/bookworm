@@ -23,9 +23,7 @@ class GiveAcorns extends Command
             return self::FAILURE;
         }
 
-        $user = User::whereRaw('LOWER(username) = ?', [mb_strtolower($search)])
-            ->orWhereRaw('LOWER(email) = ?', [mb_strtolower($search)])
-            ->first();
+        $user = User::findByLogin($search);
 
         if (! $user) {
             $matches = User::whereRaw('LOWER(name) LIKE ?', ['%' . mb_strtolower($search) . '%'])

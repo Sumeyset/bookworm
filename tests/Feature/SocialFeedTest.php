@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\Book;
+use App\Models\Conversation;
+use App\Models\Message;
 use App\Models\Post;
 use App\Models\Review;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 test('a reader can write a post and share a typed quote on the feed', function () {
     $user = User::factory()->create();
@@ -89,13 +92,13 @@ test('following someone and reviewing a book they want to read sends notificatio
 });
 
 test('a calmer feed: show only posts about books or quotes, and mute words', function () {
-    $me = \App\Models\User::factory()->create();
-    $friend = \App\Models\User::factory()->create();
+    $me = User::factory()->create();
+    $friend = User::factory()->create();
     $me->following()->attach($friend->id);
-    $book = \App\Models\Book::create(['ol_id' => 'OL-FEED', 'title' => 'Feed Book']);
-    \App\Models\Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'My lunch today']);
-    \App\Models\Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'Loving this chapter', 'book_id' => $book->id]);
-    \App\Models\Post::create(['user_id' => $friend->id, 'type' => 'quote', 'quote_text' => 'The ending twist was wild', 'book_id' => $book->id]);
+    $book = Book::create(['ol_id' => 'OL-FEED', 'title' => 'Feed Book']);
+    Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'My lunch today']);
+    Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'Loving this chapter', 'book_id' => $book->id]);
+    Post::create(['user_id' => $friend->id, 'type' => 'quote', 'quote_text' => 'The ending twist was wild', 'book_id' => $book->id]);
 
     $this->actingAs($me)->get(route('feed.index'))->assertSee('My lunch today')->assertSee('Loving this chapter');
     $this->actingAs($me)->get(route('feed.index', ['kind' => 'books']))->assertDontSee('My lunch today')->assertSee('Loving this chapter');
@@ -107,30 +110,30 @@ test('a calmer feed: show only posts about books or quotes, and mute words', fun
 });
 
 test('follower lists page through everyone, and respect private accounts', function () {
-    $star = \App\Models\User::factory()->create();
-    $fans = \App\Models\User::factory()->count(35)->create();
+    $star = User::factory()->create();
+    $fans = User::factory()->count(35)->create();
     $star->followers()->attach($fans->pluck('id'));
     $viewer = $fans->first();
 
     $this->actingAs($viewer)->get(route('users.followers', $star->username))->assertOk()->assertSee('Followers')->assertSee('?page=2', false);
     $this->actingAs($viewer)->get(route('users.followers', ['user' => $star->username, 'page' => 2]))->assertOk();
 
-    $private = \App\Models\User::factory()->create(['is_private' => true]);
+    $private = User::factory()->create(['is_private' => true]);
     $this->actingAs($viewer)->get(route('users.following', $private->username))->assertForbidden();
 });
 
 test('you can unsend your own messages (voice and files too), but not other people’s', function () {
-    \Illuminate\Support\Facades\Storage::fake('local');
-    $a = \App\Models\User::factory()->create();
-    $b = \App\Models\User::factory()->create();
-    $conversation = \App\Models\Conversation::between($a, $b);
+    Storage::fake('local');
+    $a = User::factory()->create();
+    $b = User::factory()->create();
+    $conversation = Conversation::between($a, $b);
     $mine = $conversation->messages()->create(['user_id' => $a->id, 'body' => null]);
-    \Illuminate\Support\Facades\Storage::disk('local')->put('message-attachments/' . $a->id . '/v.webm', 'voice');
+    Storage::disk('local')->put('message-attachments/' . $a->id . '/v.webm', 'voice');
     $mine->attachments()->create(['type' => 'audio', 'path' => 'message-attachments/' . $a->id . '/v.webm', 'original_name' => 'v.webm', 'mime' => 'audio/webm', 'size' => 5, 'duration' => 3]);
     $theirs = $conversation->messages()->create(['user_id' => $b->id, 'body' => 'hi']);
 
     $this->actingAs($a)->delete(route('messages.unsend', $theirs))->assertForbidden();
     $this->actingAs($a)->delete(route('messages.unsend', $mine))->assertRedirect(route('messages.show', $conversation));
-    expect(\App\Models\Message::find($mine->id))->toBeNull();
-    \Illuminate\Support\Facades\Storage::disk('local')->assertMissing('message-attachments/' . $a->id . '/v.webm');
+    expect(Message::find($mine->id))->toBeNull();
+    Storage::disk('local')->assertMissing('message-attachments/' . $a->id . '/v.webm');
 });

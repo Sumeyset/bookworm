@@ -7,13 +7,18 @@ use App\Models\Post;
 use App\Models\ReadingSession;
 use App\Models\Report;
 use App\Models\User;
+use App\Support\AdminLog;
 use App\Support\Barnaby\BarnabyClient;
+use App\Support\Moderation;
+use App\Support\OffsiteBackup;
 use App\Support\Pro;
 use App\Support\Push;
+use App\Support\RecentErrors;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
 
 /** One page for whoever runs Bookworm: growth, activity, reports and server health. */
@@ -47,9 +52,9 @@ class AdminController extends Controller
             'chart' => $chart,
             'chartMax' => max(1, $chart->max('signups'), $chart->max('readers')),
             'health' => $this->health(),
-            'readerBooks' => \App\Models\Book::where('ol_id', 'like', 'user:%')->with('addedBy:id,name,username')->withCount('shelfItems')->latest()->take(10)->get(),
-            'adminActions' => \Illuminate\Support\Facades\DB::table('admin_actions')->leftJoin('users', 'users.id', '=', 'admin_actions.admin_id')->orderByDesc('admin_actions.id')->limit(12)->get(['admin_actions.*', 'users.username']),
-            'recentErrors' => \App\Support\RecentErrors::lastDay(),
+            'readerBooks' => Book::where('ol_id', 'like', 'user:%')->with('addedBy:id,name,username')->withCount('shelfItems')->latest()->take(10)->get(),
+            'adminActions' => DB::table('admin_actions')->leftJoin('users', 'users.id', '=', 'admin_actions.admin_id')->orderByDesc('admin_actions.id')->limit(12)->get(['admin_actions.*', 'users.username']),
+            'recentErrors' => RecentErrors::lastDay(),
             'search' => $search,
             'users' => User::query()
                 ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('username', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
@@ -62,10 +67,10 @@ class AdminController extends Controller
     {
         abort_unless($book->isReaderAdded(), 422);
         $title = $book->title;
-        \App\Models\Report::where('reportable_type', 'book')->where('reportable_id', $book->id)->where('status', 'open')
+        Report::where('reportable_type', 'book')->where('reportable_id', $book->id)->where('status', 'open')
             ->update(['status' => 'actioned', 'resolved_by' => auth()->id(), 'resolved_at' => now()]);
         $book->delete();
-        \App\Support\AdminLog::record('remove book', $title);
+        AdminLog::record('remove book', $title);
 
         return back()->with('status', '“' . $title . '” was removed from Bookworm.');
     }
@@ -74,13 +79,13 @@ class AdminController extends Controller
     {
         abort_if($user->is_admin || $user->is($request->user()), 422);
         if ($user->suspended_at) {
-            \App\Support\Moderation::unsuspend($user);
-            \App\Support\AdminLog::record('unsuspend', '@' . $user->username);
+            Moderation::unsuspend($user);
+            AdminLog::record('unsuspend', '@' . $user->username);
         } else {
             // Never silent: the reader is told why (and how to appeal).
             $reason = trim((string) $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']], ['reason.required' => 'Write the reason — the reader will see it.'])['reason']);
-            \App\Support\Moderation::suspend($user, $reason);
-            \App\Support\AdminLog::record('suspend', '@' . $user->username, $reason);
+            Moderation::suspend($user, $reason);
+            AdminLog::record('suspend', '@' . $user->username, $reason);
         }
 
         return back()->with('status', $user->suspended_at ? "@{$user->username} is suspended." : "@{$user->username} can sign in again.");
@@ -100,14 +105,14 @@ class AdminController extends Controller
         $free = @disk_free_space(storage_path());
         $logSize = is_file($log = storage_path('logs/laravel.log')) ? filesize($log) : 0;
 
-        $errorCount = count(\App\Support\RecentErrors::lastDay());
-        $lastBackup = collect(\Illuminate\Support\Facades\File::glob(config('backup.path') . '/bookworm_*'))->map(fn ($f) => filemtime($f))->max();
+        $errorCount = count(RecentErrors::lastDay());
+        $lastBackup = collect(File::glob(config('backup.path') . '/bookworm_*'))->map(fn ($f) => filemtime($f))->max();
         $backupOk = $lastBackup && $lastBackup > now()->subHours(36)->getTimestamp();
 
         return [
             ['Database', $db[0], $db[1]],
             ['Errors (24 h)', $errorCount === 0, $errorCount === 0 ? 'none' : $errorCount . ' — see below'],
-            ['Backups', $backupOk, ($lastBackup ? 'last ' . \Illuminate\Support\Carbon::createFromTimestamp($lastBackup)->diffForHumans() : 'none yet') . (\App\Support\OffsiteBackup::enabled() ? ' · copied off-server' : ' · only on this server')],
+            ['Backups', $backupOk, ($lastBackup ? 'last ' . Carbon::createFromTimestamp($lastBackup)->diffForHumans() : 'none yet') . (OffsiteBackup::enabled() ? ' · copied off-server' : ' · only on this server')],
             ['Queue', $failed === 0, "{$pending} waiting · {$failed} failed"],
             ['Disk space', $free === false || $free > 1024 ** 3, $free === false ? 'unknown' : round($free / 1024 ** 3, 1) . ' GB free'],
             ['Log file', $logSize < 50 * 1024 ** 2, round($logSize / 1024 ** 2, 1) . ' MB'],

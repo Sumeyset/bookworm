@@ -2,8 +2,14 @@
 
 namespace App\Models;
 
+use App\Notifications\BookwormNotification;
+use App\Support\Acorns;
+use App\Support\Challenges;
+use App\Support\FriendActivity;
+use App\Support\ShelfScene;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class UserBookShelf extends Model
 {
@@ -73,7 +79,7 @@ class UserBookShelf extends Model
             $finished = $item->wasChanged('status') && $item->status === 'read';
             $minutesForward = $item->wasChanged('audio_position') ? max(0, (int) $item->audio_position - (int) $item->getOriginal('audio_position')) : 0;
             if (($item->wasChanged('current_page') && $pagesForward > 0) || $minutesForward > 0 || $finished) {
-                \App\Models\ReadingSession::log($item->user_id, $item->book_id, $item->wasChanged('current_page') ? $pagesForward : 0, $minutesForward);
+                ReadingSession::log($item->user_id, $item->book_id, $item->wasChanged('current_page') ? $pagesForward : 0, $minutesForward);
             }
 
             if ($finished) {
@@ -88,24 +94,24 @@ class UserBookShelf extends Model
             $earnsActivity = ($item->wasChanged('current_page') && $pagesForward > 0) || $minutesForward > 0 || $finished;
             if (($earnsFinish || $earnsActivity) && $item->user) {
                 if ($earnsFinish) {
-                    \App\Support\Acorns::finishedBook($item);
+                    Acorns::finishedBook($item);
                 }
                 if ($earnsActivity) {
-                    \App\Support\Acorns::readingActivity($item->user);
+                    Acorns::readingActivity($item->user);
                 }
             }
 
             // Monthly challenges and badges.
             if (($finished || $pagesForward > 0 || ($item->wasRecentlyCreated && $item->status === 'read')) && $item->user) {
-                \App\Support\Challenges::check($item->user);
+                Challenges::check($item->user);
             }
 
             // Tell followers when a book is started or finished.
             $statusMoved = $item->wasRecentlyCreated || $item->wasChanged('status');
             if ($statusMoved && in_array($item->status, ['reading', 'read'], true) && $item->user && $item->book) {
                 $item->status === 'read'
-                    ? \App\Support\FriendActivity::finishedReading($item->user, $item->book)
-                    : \App\Support\FriendActivity::startedReading($item->user, $item->book);
+                    ? FriendActivity::finishedReading($item->user, $item->book)
+                    : FriendActivity::startedReading($item->user, $item->book);
             }
         });
     }
@@ -125,7 +131,7 @@ class UserBookShelf extends Model
         $owner = User::find($userId);
         for ($slot = 0; $slot < self::MAX_SHELVES; $slot++) {
             $used = (int) ($counts[$slot] ?? 0);
-            if ($used < ($owner ? \App\Support\ShelfScene::capacityFor($owner, $slot) : self::MAX_BOOKS_PER_SHELF)) {
+            if ($used < ($owner ? ShelfScene::capacityFor($owner, $slot) : self::MAX_BOOKS_PER_SHELF)) {
                 return [$slot, $used];
             }
         }
@@ -137,14 +143,14 @@ class UserBookShelf extends Model
     private static function suggestNextInSeries(UserBookShelf $item): void
     {
         $book = $item->book;
-        if (! $book?->series_name || $book->series_number === null || \App\Support\FriendActivity::$quiet) {
+        if (! $book?->series_name || $book->series_number === null || FriendActivity::$quiet) {
             return;
         }
         $next = Book::where('series_name', $book->series_name)->where('series_number', '>', $book->series_number)->orderBy('series_number')->first();
         if (! $next || static::where('user_id', $item->user_id)->where('book_id', $next->id)->exists()) {
             return;
         }
-        \App\Notifications\BookwormNotification::send($item->user, 'series', '📚 Next in ' . $book->series_name . ': “' . $next->title . '” (book ' . rtrim(rtrim((string) $next->series_number, '0'), '.') . ').', route('books.show', $next));
+        BookwormNotification::send($item->user, 'series', '📚 Next in ' . $book->series_name . ': “' . $next->title . '” (book ' . rtrim(rtrim((string) $next->series_number, '0'), '.') . ').', route('books.show', $next));
     }
 
     /** Cheer the reader on at 50%, 80% and 100% of their yearly goal. */
@@ -160,8 +166,8 @@ class UserBookShelf extends Model
 
         foreach ([100 => 'You reached your reading goal for ' . now()->year . '! 🎉', 80 => '80% of your yearly goal — the finish line is in sight.', 50 => 'Halfway to your yearly reading goal!'] as $percent => $message) {
             if ($finished === (int) ceil($goal * $percent / 100)) {
-                \App\Notifications\BookwormNotification::send($user, 'goal', $message . " ({$finished} of {$goal} books)", route('users.show', $user->username));
-                \App\Support\Acorns::goal($user, $percent, now()->year);
+                BookwormNotification::send($user, 'goal', $message . " ({$finished} of {$goal} books)", route('users.show', $user->username));
+                Acorns::goal($user, $percent, now()->year);
                 break;
             }
         }
@@ -203,7 +209,7 @@ class UserBookShelf extends Model
         return min(100, (int) round(($this->current_page ?? 0) / $this->total_pages * 100));
     }
 
-    public function stickyNotes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function stickyNotes(): HasMany
     {
         return $this->hasMany(ShelfNote::class, 'user_book_shelf_id')->latest();
     }

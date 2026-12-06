@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\BookClub;
+use App\Models\BookClubSection;
 use App\Models\BuddyRead;
 use App\Models\UserBookShelf;
 use App\Support\Barnaby\Barnaby;
@@ -15,9 +17,7 @@ use Illuminate\Http\Request;
 /** Barnaby the worm: chat, recommendations, passage help, recaps, discussion questions. */
 class BarnabyController extends Controller
 {
-    public function __construct(private Barnaby $barnaby)
-    {
-    }
+    public function __construct(private Barnaby $barnaby) {}
 
     public function chat(Request $request): JsonResponse
     {
@@ -101,7 +101,7 @@ class BarnabyController extends Controller
     }
 
     /** Questions for one section of a book club's schedule (only up to that section's last page). */
-    public function clubQuestions(Request $request, \App\Models\BookClub $club, \App\Models\BookClubSection $section): JsonResponse
+    public function clubQuestions(Request $request, BookClub $club, BookClubSection $section): JsonResponse
     {
         abort_unless($club->hasMember($request->user()) && $section->round->book_club_id === $club->id, 404);
         $book = $section->round->book;

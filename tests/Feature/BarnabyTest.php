@@ -4,7 +4,9 @@ use App\Models\Book;
 use App\Models\BookPdf;
 use App\Models\BookPdfHighlight;
 use App\Models\BuddyRead;
+use App\Models\ReadingSession;
 use App\Models\User;
+use App\Support\Barnaby\WeeklyPicks;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -118,7 +120,7 @@ test('buddy-read questions stay behind the slowest reader, for members only', fu
     $me->shelfItems()->create(['book_id' => $book->id, 'status' => 'reading', 'current_page' => 200]);
     $friend->shelfItems()->create(['book_id' => $book->id, 'status' => 'reading', 'current_page' => 75]);
 
-    Http::fake(['generativelanguage.googleapis.com/*' => Http::response(geminiSays("1. What do you think of…"))]);
+    Http::fake(['generativelanguage.googleapis.com/*' => Http::response(geminiSays('1. What do you think of…'))]);
 
     $this->actingAs($me)->postJson(route('barnaby.discussion', $read))->assertOk()->assertJsonPath('page', 75);
     Http::assertSent(fn (Request $request) => str_contains(json_encode($request->data()), 'at least page 75'));
@@ -141,7 +143,7 @@ test('the weekly pick is one book, the same all week, and notifies active reader
     $me = User::factory()->create();
     $read = Book::create(['ol_id' => 'OL-READ', 'title' => 'Rebecca']);
     $me->shelfItems()->create(['book_id' => $read->id, 'status' => 'read', 'current_page' => 10]);
-    \App\Models\ReadingSession::create(['user_id' => $me->id, 'book_id' => $read->id, 'read_on' => today(), 'pages_read' => 10]);
+    ReadingSession::create(['user_id' => $me->id, 'book_id' => $read->id, 'read_on' => today(), 'pages_read' => 10]);
 
     Http::fake([
         'generativelanguage.googleapis.com/*' => Http::response(geminiSays("You loved Rebecca's gothic house.\n```books\n[{\"title\":\"The Thirteenth Tale\",\"author\":\"Diane Setterfield\",\"why\":\"Another house full of secrets.\"}]\n```")),
@@ -152,6 +154,6 @@ test('the weekly pick is one book, the same all week, and notifies active reader
     $this->actingAs($me)->getJson(route('barnaby.weekly'))->assertOk();
     Http::assertSentCount(2); // one AI call + one Open Library lookup, then cached
 
-    expect(\App\Support\Barnaby\WeeklyPicks::send())->toBe(1)
+    expect(WeeklyPicks::send())->toBe(1)
         ->and($me->notifications()->where('data->kind', 'barnaby')->first()->data['message'])->toContain('The Thirteenth Tale');
 });

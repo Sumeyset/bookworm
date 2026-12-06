@@ -2,8 +2,11 @@
 
 use App\Models\Conversation;
 use App\Models\Message;
+use App\Models\MessageAttachment;
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('friends can message each other and see unread chats', function () {
     $me = User::factory()->create(['name' => 'Me Reader']);
@@ -114,26 +117,26 @@ test('photos, voice messages and files can be sent, and only chat members can op
     // Two photos and a caption in one message.
     $this->postJson(route('messages.store', $conversation), [
         'body' => 'My new shelf!',
-        'photos' => [\Illuminate\Http\UploadedFile::fake()->image('a.jpg', 800, 600), \Illuminate\Http\UploadedFile::fake()->image('b.png', 600, 800)],
+        'photos' => [UploadedFile::fake()->image('a.jpg', 800, 600), UploadedFile::fake()->image('b.png', 600, 800)],
     ])->assertCreated()->assertSee('dm-photos--2', false);
 
     // A voice message.
     $this->postJson(route('messages.store', $conversation), [
-        'voice' => \Illuminate\Http\UploadedFile::fake()->create('voice-message.webm', 40, 'audio/webm'),
+        'voice' => UploadedFile::fake()->create('voice-message.webm', 40, 'audio/webm'),
         'voice_duration' => 7.4,
     ])->assertCreated()->assertSee('0:07');
 
     // A PDF.
     $this->postJson(route('messages.store', $conversation), [
-        'files' => [\Illuminate\Http\UploadedFile::fake()->create('chapter-notes.pdf', 120, 'application/pdf')],
+        'files' => [UploadedFile::fake()->create('chapter-notes.pdf', 120, 'application/pdf')],
     ])->assertCreated()->assertSee('chapter-notes.pdf');
 
-    $attachments = \App\Models\MessageAttachment::orderBy('id')->get();
+    $attachments = MessageAttachment::orderBy('id')->get();
     expect($attachments->pluck('type')->all())->toBe(['image', 'image', 'audio', 'file'])
         ->and($attachments[0]->width)->toBe(800)
         ->and($attachments[2]->duration)->toBe(7.4)
         ->and($attachments[0]->path)->toStartWith('message-attachments/' . $me->id . '/');
-    \Illuminate\Support\Facades\Storage::disk('local')->assertExists($attachments[0]->path);
+    Storage::disk('local')->assertExists($attachments[0]->path);
 
     // The inbox preview says what was sent.
     $this->actingAs($friend)->get(route('messages.index'))->assertSee('Sent a file');
@@ -145,7 +148,7 @@ test('photos, voice messages and files can be sent, and only chat members can op
 
     // Unsafe or empty sends are refused.
     $this->actingAs($me)->postJson(route('messages.store', $conversation), [
-        'files' => [\Illuminate\Http\UploadedFile::fake()->create('virus.exe', 10, 'application/x-msdownload')],
+        'files' => [UploadedFile::fake()->create('virus.exe', 10, 'application/x-msdownload')],
     ])->assertUnprocessable()->assertJsonValidationErrors('files.0');
     $this->postJson(route('messages.store', $conversation), [])->assertUnprocessable()->assertJsonValidationErrors('body');
 });
@@ -156,8 +159,8 @@ test('the list refreshes, shows "Seen", and attachment files go when a request i
 
     $this->actingAs($me)->get(route('messages.start', $other->username));
     $conversation = Conversation::firstOrFail();
-    $this->postJson(route('messages.store', $conversation), ['photos' => [\Illuminate\Http\UploadedFile::fake()->image('p.jpg')]]);
-    $path = \App\Models\MessageAttachment::firstOrFail()->path;
+    $this->postJson(route('messages.store', $conversation), ['photos' => [UploadedFile::fake()->image('p.jpg')]]);
+    $path = MessageAttachment::firstOrFail()->path;
 
     // Not seen yet…
     expect($this->getJson(route('messages.poll', $conversation))->json('seen_id'))->toBeNull();
@@ -170,24 +173,24 @@ test('the list refreshes, shows "Seen", and attachment files go when a request i
 
     // …and now it's seen.
     $this->actingAs($me)->getJson(route('messages.poll', $conversation))
-        ->assertJsonPath('seen_id', \App\Models\Message::firstOrFail()->id);
+        ->assertJsonPath('seen_id', Message::firstOrFail()->id);
 
     // Deleting the request removes the stored photo too.
     $this->actingAs($other)->delete(route('messages.destroy', $conversation));
-    \Illuminate\Support\Facades\Storage::disk('local')->assertMissing($path);
+    Storage::disk('local')->assertMissing($path);
 });
 
 test('you can only share posts you can see, and never to readers who blocked you', function () {
-    $me = \App\Models\User::factory()->create();
-    $friend = \App\Models\User::factory()->create();
-    $blocker = \App\Models\User::factory()->create();
-    $private = \App\Models\User::factory()->create(['is_private' => true]);
-    $hidden = \App\Models\Post::create(['user_id' => $private->id, 'type' => 'post', 'body' => 'Followers only']);
-    $open = \App\Models\Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'Hello all']);
+    $me = User::factory()->create();
+    $friend = User::factory()->create();
+    $blocker = User::factory()->create();
+    $private = User::factory()->create(['is_private' => true]);
+    $hidden = Post::create(['user_id' => $private->id, 'type' => 'post', 'body' => 'Followers only']);
+    $open = Post::create(['user_id' => $friend->id, 'type' => 'post', 'body' => 'Hello all']);
     $blocker->blockedUsers()->attach($me->id);
 
     $this->actingAs($me)->postJson(route('posts.send', $hidden), ['recipients' => [$friend->username]])->assertNotFound();
     $this->actingAs($me)->postJson(route('posts.send', $open), ['recipients' => [$friend->username, $blocker->username]])
         ->assertCreated()->assertJsonPath('sent', 1);
-    expect(\App\Models\Message::where('post_id', $open->id)->count())->toBe(1);
+    expect(Message::where('post_id', $open->id)->count())->toBe(1);
 });

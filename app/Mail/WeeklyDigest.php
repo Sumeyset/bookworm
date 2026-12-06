@@ -15,9 +15,7 @@ class WeeklyDigest extends Mailable
 {
     use Queueable;
 
-    public function __construct(public User $user, public array $digest)
-    {
-    }
+    public function __construct(public User $user, public array $digest) {}
 
     public function envelope(): Envelope
     {

@@ -2,6 +2,7 @@
 
 use App\Models\AcornEvent;
 use App\Models\Book;
+use App\Models\ReadingSession;
 use App\Models\Review;
 use App\Models\User;
 use App\Support\Acorns;
@@ -56,7 +57,7 @@ test('reviews and a 7-day streak earn acorns; imports earn nothing', function ()
     expect(AcornEvent::where('reason', 'review')->sum('amount'))->toEqual(15);
 
     foreach (range(6, 1) as $daysAgo) {
-        \App\Models\ReadingSession::create(['user_id' => $me->id, 'book_id' => $book->id, 'read_on' => today()->subDays($daysAgo), 'pages_read' => 5]);
+        ReadingSession::create(['user_id' => $me->id, 'book_id' => $book->id, 'read_on' => today()->subDays($daysAgo), 'pages_read' => 5]);
     }
     $item = $me->shelfItems()->create(['book_id' => $book->id, 'status' => 'reading', 'total_pages' => 100]);
     $item->update(['current_page' => 5]);
@@ -96,7 +97,7 @@ test('seasonal decorations are only for sale in season', function () {
 });
 
 test('acorns can be given by hand', function () {
-    $jack = \App\Models\User::factory()->create(['name' => 'Jack Reed', 'username' => 'jackreads']);
+    $jack = User::factory()->create(['name' => 'Jack Reed', 'username' => 'jackreads']);
 
     $this->artisan('acorns:give', ['user' => 'jack', 'amount' => 1000])->assertSuccessful();
 
@@ -104,9 +105,9 @@ test('acorns can be given by hand', function () {
 });
 
 test('a decoration can be gifted to a reader you follow', function () {
-    $me = \App\Models\User::factory()->create(['acorns' => 500]);
-    $friend = \App\Models\User::factory()->create();
-    $stranger = \App\Models\User::factory()->create();
+    $me = User::factory()->create(['acorns' => 500]);
+    $friend = User::factory()->create();
+    $stranger = User::factory()->create();
     $me->following()->attach($friend->id);
 
     $this->actingAs($me)->post(route('shop.gift', 'owl'), ['friend_id' => $friend->id])->assertSessionHasNoErrors();

@@ -15,7 +15,7 @@ class MakeAdmin extends Command
     public function handle(): int
     {
         $search = mb_strtolower($this->argument('user'));
-        $user = User::whereRaw('LOWER(username) = ?', [$search])->orWhereRaw('LOWER(email) = ?', [$search])->first();
+        $user = User::findByLogin($search);
         if (! $user) {
             $this->error("No reader with username or email “{$search}”.");
 

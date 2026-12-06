@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\ReadingQuotes;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -47,7 +48,7 @@ it('shows the daily ZenQuotes quote and attribution to signed-in readers', funct
         ->assertSee('https://zenquotes.io/')
         ->assertSee('z-50')
         ->assertSee('max-w-3xl')
-        ->assertSee('Welcome, '.$this->app['auth']->user()->name.'!')
+        ->assertSee('Welcome, ' . $this->app['auth']->user()->name . '!')
         ->assertDontSee('Welcome, reader.')
         ->assertDontSee('Join Bookworm');
 });
@@ -61,7 +62,7 @@ it('shows a built-in reading quote when ZenQuotes is unavailable', function () {
     $this->actingAs(User::factory()->create())
         ->get('/')
         ->assertOk()
-        ->assertSee(\App\Support\ReadingQuotes::today()['author'])
+        ->assertSee(ReadingQuotes::today()['author'])
         ->assertDontSee('couldn’t be loaded')
         ->assertDontSee('ZenQuotes API');
 });

@@ -4,6 +4,7 @@ use App\Models\Book;
 use App\Models\BookPdf;
 use App\Models\ReaderDrawing;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 function drawingSetup(): array
 {
@@ -79,8 +80,8 @@ test('strokes are validated', function () {
 
 test('the readers include the drawing tools', function () {
     [$user, $book, $pdf] = drawingSetup();
-    Illuminate\Support\Facades\Storage::fake('local');
-    Illuminate\Support\Facades\Storage::disk('local')->put($pdf->path, '%PDF-1.4');
+    Storage::fake('local');
+    Storage::disk('local')->put($pdf->path, '%PDF-1.4');
 
     $this->actingAs($user)->get(route('books.pdfs.reader', [$book, $pdf]))
         ->assertOk()

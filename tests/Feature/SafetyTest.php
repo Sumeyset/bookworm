@@ -1,8 +1,11 @@
 <?php
 
+use App\Models\Book;
+use App\Models\Conversation;
 use App\Models\Post;
 use App\Models\Report;
 use App\Models\User;
+use App\Notifications\BookwormNotification;
 
 test('blocking hides readers from each other and ends follows', function () {
     $me = User::factory()->create();
@@ -24,7 +27,7 @@ test('blocking hides readers from each other and ends follows', function () {
     // No following, messaging or notifications across a block.
     $this->actingAs($troll)->post(route('users.follow', $me->username))->assertNotFound();
     $this->actingAs($troll)->get(route('messages.start', $me->username))->assertSessionHasErrors('message');
-    \App\Notifications\BookwormNotification::send($me, 'like', 'Troll liked your post', '/', $troll);
+    BookwormNotification::send($me, 'like', 'Troll liked your post', '/', $troll);
     expect($me->notifications()->count())->toBe(0);
 
     // Unblock.
@@ -57,7 +60,7 @@ test('going public lets everyone waiting in, and hiding activity stops friend no
     $this->actingAs($me)->patch(route('settings.privacy'), ['hide_activity' => '1'])->assertRedirect();
     expect($waiting->isFollowing($me))->toBeTrue()->and($me->fresh()->hide_activity)->toBeTrue();
 
-    $book = \App\Models\Book::create(['ol_id' => 'OL-HIDE', 'title' => 'Hidden Book']);
+    $book = Book::create(['ol_id' => 'OL-HIDE', 'title' => 'Hidden Book']);
     $me->shelfItems()->create(['book_id' => $book->id, 'status' => 'reading']);
     expect($waiting->notifications()->where('data->kind', 'reading')->count())->toBe(0);
 });
@@ -92,7 +95,7 @@ test('you cannot report a message from a chat you are not in', function () {
     $a = User::factory()->create();
     $b = User::factory()->create();
     $outsider = User::factory()->create();
-    $chat = \App\Models\Conversation::between($a, $b);
+    $chat = Conversation::between($a, $b);
     $message = $chat->messages()->create(['user_id' => $a->id, 'body' => 'hello']);
 
     $this->actingAs($outsider)->post(route('reports.store'), ['type' => 'message', 'id' => $message->id, 'reason' => 'spam'])->assertNotFound();

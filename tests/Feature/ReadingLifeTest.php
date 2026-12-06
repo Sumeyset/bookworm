@@ -7,6 +7,7 @@ use App\Models\QuoteCard;
 use App\Models\Review;
 use App\Models\User;
 use App\Models\UserBookShelf;
+use App\Notifications\BookwormNotification;
 use Illuminate\Support\Facades\Storage;
 
 test('a reader can track shelf status and page progress without losing progress on status changes', function () {
@@ -296,15 +297,15 @@ test('saved quotes are private by default and sharing can be revoked', function 
 });
 
 test('readers can switch off kinds of notifications', function () {
-    $me = \App\Models\User::factory()->create();
-    $fan = \App\Models\User::factory()->create();
+    $me = User::factory()->create();
+    $fan = User::factory()->create();
 
     $this->actingAs($me)->get(route('profile.edit'))->assertSee('Notify me about')->assertSee('Likes on my posts');
     // Keep everything except likes and new followers.
     $this->actingAs($me)->patch(route('settings.reminders'), ['reminder_hour' => 20, 'notify' => ['comments', 'friends', 'together', 'reading']])->assertSessionHasNoErrors();
     expect($me->fresh()->muted_notifications)->toEqualCanonicalizing(['likes', 'follows']);
 
-    \App\Notifications\BookwormNotification::send($me->fresh(), 'like', 'Someone liked your post', '/', $fan);
-    \App\Notifications\BookwormNotification::send($me->fresh(), 'comment', 'Someone replied', '/', $fan);
+    BookwormNotification::send($me->fresh(), 'like', 'Someone liked your post', '/', $fan);
+    BookwormNotification::send($me->fresh(), 'comment', 'Someone replied', '/', $fan);
     expect($me->fresh()->notifications()->pluck('data')->pluck('kind')->all())->toBe(['comment']);
 });

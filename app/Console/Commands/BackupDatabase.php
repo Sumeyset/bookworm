@@ -2,12 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Support\OffsiteBackup;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
 /**
- * Copies the database to storage/app/backups and keeps the newest N copies.
+ * Saves the database to the backup folder (gzipped, optionally encrypted) and keeps the newest N copies.
  * SQLite is copied directly; MySQL/MariaDB and PostgreSQL use their dump tools.
  */
 class BackupDatabase extends Command
@@ -25,9 +26,19 @@ class BackupDatabase extends Command
         $stamp = now()->format('Y-m-d_His');
 
         $file = match ($config['driver']) {
-            'sqlite' => $this->sqlite($config, "{$dir}/bookworm_{$stamp}.sqlite"),
-            'mysql', 'mariadb' => $this->dump(['mysqldump', '--single-transaction', '-h', $config['host'], '-P', (string) $config['port'], '-u', $config['username'], $config['database']], "{$dir}/bookworm_{$stamp}.sql", ['MYSQL_PWD' => (string) $config['password']]),
-            'pgsql' => $this->dump(['pg_dump', '-h', $config['host'], '-p', (string) $config['port'], '-U', $config['username'], $config['database']], "{$dir}/bookworm_{$stamp}.sql", ['PGPASSWORD' => (string) $config['password']]),
+            'sqlite' => is_file($config['database'])
+                ? $this->stream('cat "$SOURCE"', "{$dir}/bookworm_{$stamp}.sqlite", ['SOURCE' => $config['database']])
+                : null,
+            'mysql', 'mariadb' => $this->stream(
+                'mysqldump --single-transaction --quick -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "$DB_NAME"',
+                "{$dir}/bookworm_{$stamp}.sql",
+                ['DB_HOST' => $config['host'], 'DB_PORT' => (string) $config['port'], 'DB_USER' => $config['username'], 'DB_NAME' => $config['database'], 'MYSQL_PWD' => (string) $config['password']],
+            ),
+            'pgsql' => $this->stream(
+                'pg_dump -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" "$DB_NAME"',
+                "{$dir}/bookworm_{$stamp}.sql",
+                ['DB_HOST' => $config['host'], 'DB_PORT' => (string) $config['port'], 'DB_USER' => $config['username'], 'DB_NAME' => $config['database'], 'PGPASSWORD' => (string) $config['password']],
+            ),
             default => null,
         };
 
@@ -45,7 +56,7 @@ class BackupDatabase extends Command
             ->each(fn ($f) => File::delete($f->getPathname()));
 
         $this->info('Backup saved: ' . basename($file));
-        if ($error = \App\Support\OffsiteBackup::push($file, 'bookworm_', (int) $this->option('keep'))) {
+        if ($error = OffsiteBackup::push($file, 'bookworm_', (int) $this->option('keep'))) {
             $this->error($error);
 
             return self::FAILURE;
@@ -54,27 +65,32 @@ class BackupDatabase extends Command
         return self::SUCCESS;
     }
 
-    private function sqlite(array $config, string $target): ?string
+    /**
+     * Streams the dump straight through gzip (and openssl, when a key is set) into the file,
+     * so even a large database never has to fit in PHP's memory.
+     */
+    private function stream(string $source, string $target, array $env): ?string
     {
-        $source = $config['database'];
-        if (! is_file($source)) {
-            return null;
+        $target .= '.gz';
+        $pipeline = "{$source} | gzip -6";
+        if ($key = config('backup.encryption_key')) {
+            $target .= '.enc';
+            $pipeline .= ' | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_ENCRYPTION_KEY';
+            $env['BACKUP_ENCRYPTION_KEY'] = $key;
         }
-        copy($source, $target);
+        $pipeline .= ' > "$TARGET"';
 
-        return $target;
-    }
-
-    private function dump(array $command, string $target, array $env): ?string
-    {
-        $process = new Process($command, null, $env, null, 600);
+        // bash with pipefail, so a failing dump fails the backup. Values travel as environment
+        // variables, never pasted into the command line.
+        $process = new Process(['bash', '-o', 'pipefail', '-c', $pipeline], null, $env + ['TARGET' => $target], null, 1800);
         $process->run();
         if (! $process->isSuccessful()) {
-            $this->error(trim($process->getErrorOutput()));
+            $this->error(trim($process->getErrorOutput()) ?: 'The backup failed.');
+            File::delete($target); // never keep a half-written backup
 
             return null;
         }
-        file_put_contents($target, $process->getOutput());
+        @chmod($target, 0600);
 
         return $target;
     }

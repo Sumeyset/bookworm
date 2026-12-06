@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\BookPdf;
 use App\Models\BookPdfHighlight;
 use App\Models\QuoteCard;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -12,7 +13,7 @@ use Illuminate\View\View;
 
 class QuoteController extends Controller
 {
-    public function store(Request $request, BookPdf $bookPdf, BookPdfHighlight $highlight): RedirectResponse|\Illuminate\Http\JsonResponse
+    public function store(Request $request, BookPdf $bookPdf, BookPdfHighlight $highlight): RedirectResponse|JsonResponse
     {
         abort_unless($bookPdf->user_id === $request->user()->id, 404);
         abort_unless($highlight->book_pdf_id === $bookPdf->id && $highlight->user_id === $request->user()->id, 404);

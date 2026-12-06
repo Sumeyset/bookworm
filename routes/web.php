@@ -1,56 +1,75 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Auth\OtherDevicesController;
+use App\Http\Controllers\Auth\TwoFactorController;
+use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\BarnabyController;
+use App\Http\Controllers\BookClubController;
 use App\Http\Controllers\BookController;
-use App\Http\Controllers\BookRatingController;
-use App\Http\Controllers\ReviewController;
-use App\Http\Controllers\WelcomeController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\FollowController;
+use App\Http\Controllers\BookEntryController;
 use App\Http\Controllers\BookPdfController;
 use App\Http\Controllers\BookPdfHighlightController;
-use App\Http\Controllers\ReaderDrawingController;
-use App\Http\Controllers\FeedController;
-use App\Http\Controllers\LibraryController;
-use App\Http\Controllers\OnboardingController;
-use App\Http\Controllers\QuoteController;
-use App\Http\Controllers\ShelfEntryController;
-use App\Http\Controllers\MessageController;
-use App\Http\Controllers\PostController;
-use App\Http\Controllers\ReactionController;
-use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\CoverController;
-use App\Http\Controllers\QuoteWallController;
-use App\Http\Controllers\ImportController;
-use App\Http\Controllers\YearInReadingController;
-use App\Http\Controllers\ShareController;
-use App\Http\Controllers\ShelfStyleController;
-use App\Http\Controllers\ShopController;
+use App\Http\Controllers\BookRatingController;
+use App\Http\Controllers\BookshopController;
 use App\Http\Controllers\BuddyReadController;
 use App\Http\Controllers\ChallengeController;
-use App\Http\Controllers\SettingsController;
-use App\Http\Controllers\BookClubController;
+use App\Http\Controllers\CoverController;
+use App\Http\Controllers\DecorPositionController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\FeedController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\ImportController;
+use App\Http\Controllers\InsightsController;
+use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OnboardingController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\ProController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
-use App\Http\Controllers\SafetyController;
+use App\Http\Controllers\QuoteController;
+use App\Http\Controllers\QuoteWallController;
+use App\Http\Controllers\ReactionController;
+use App\Http\Controllers\ReaderDrawingController;
+use App\Http\Controllers\ReadingLogController;
+use App\Http\Controllers\ReadingRoomController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SafetyController;
+use App\Http\Controllers\SecurityTxtController;
+use App\Http\Controllers\SeriesController;
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\ShareController;
+use App\Http\Controllers\ShelfEntryController;
+use App\Http\Controllers\ShelfNoteController;
+use App\Http\Controllers\ShelfStyleController;
+use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SupportController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\YearInReadingController;
+use App\Http\Middleware\EnsureAdmin;
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', WelcomeController::class)->name('home');
 Route::view('/offline', 'offline')->name('offline');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
-Route::get('/.well-known/security.txt', \App\Http\Controllers\SecurityTxtController::class)->name('security.txt');
-Route::post('/locale', \App\Http\Controllers\LocaleController::class)->middleware('throttle:30,1')->name('locale.switch');
-Route::get('/help', [\App\Http\Controllers\SupportController::class, 'show'])->name('help.show');
-Route::post('/help', [\App\Http\Controllers\SupportController::class, 'store'])->middleware('throttle:5,10')->name('help.store');
-Route::match(['get', 'post'], '/email/unsubscribe/{user}', function (\App\Models\User $user) {
+Route::get('/.well-known/security.txt', SecurityTxtController::class)->name('security.txt');
+Route::post('/locale', LocaleController::class)->middleware('throttle:30,1')->name('locale.switch');
+Route::get('/help', [SupportController::class, 'show'])->name('help.show');
+Route::post('/help', [SupportController::class, 'store'])->middleware('throttle:5,10')->name('help.store');
+Route::match(['get', 'post'], '/email/unsubscribe/{user}', function (User $user) {
     $user->forceFill(['weekly_email' => false])->save();
 
     return view('emails.unsubscribed');
 })->middleware('signed')->name('email.unsubscribe');
-Route::post('/stripe/webhook', [\App\Http\Controllers\ProController::class, 'webhook'])->middleware('throttle:120,1')->name('stripe.webhook');
-Route::post('/paddle/webhook', [\App\Http\Controllers\ProController::class, 'paddleWebhook'])->middleware('throttle:120,1')->name('paddle.webhook');
+Route::post('/stripe/webhook', [ProController::class, 'webhook'])->middleware('throttle:120,1')->name('stripe.webhook');
+Route::post('/paddle/webhook', [ProController::class, 'paddleWebhook'])->middleware('throttle:120,1')->name('paddle.webhook');
 Route::get('/quotes/{quote:share_token}', [QuoteController::class, 'showPublic'])->name('quotes.public');
 Route::get('/covers/{book}', [CoverController::class, 'show'])->name('covers.show');
 // Public share pages (only for readers who turned sharing on)
@@ -61,11 +80,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::post('/two-factor/enable', [\App\Http\Controllers\Auth\TwoFactorController::class, 'enable'])->middleware('throttle:6,1')->name('two-factor.enable');
-    Route::post('/two-factor/confirm', [\App\Http\Controllers\Auth\TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('two-factor.confirm');
-    Route::post('/two-factor/recovery-codes', [\App\Http\Controllers\Auth\TwoFactorController::class, 'recoveryCodes'])->middleware('throttle:6,1')->name('two-factor.recovery-codes');
-    Route::delete('/two-factor', [\App\Http\Controllers\Auth\TwoFactorController::class, 'disable'])->middleware('throttle:6,1')->name('two-factor.disable');
-    Route::delete('/sessions/others', [\App\Http\Controllers\Auth\OtherDevicesController::class, 'destroy'])->middleware('throttle:6,1')->name('other-devices.destroy');
+    Route::post('/two-factor/enable', [TwoFactorController::class, 'enable'])->middleware('throttle:6,1')->name('two-factor.enable');
+    Route::post('/two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('two-factor.confirm');
+    Route::post('/two-factor/recovery-codes', [TwoFactorController::class, 'recoveryCodes'])->middleware('throttle:6,1')->name('two-factor.recovery-codes');
+    Route::delete('/two-factor', [TwoFactorController::class, 'disable'])->middleware('throttle:6,1')->name('two-factor.disable');
+    Route::delete('/sessions/others', [OtherDevicesController::class, 'destroy'])->middleware('throttle:6,1')->name('other-devices.destroy');
     Route::post('/push/subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push.subscribe');
     Route::delete('/push/subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
     Route::patch('/settings/privacy', [SafetyController::class, 'privacy'])->name('settings.privacy');
@@ -75,16 +94,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/users/{user:username}/block', [SafetyController::class, 'block'])->name('users.block');
     Route::delete('/users/{user:username}/block', [SafetyController::class, 'unblock'])->name('users.unblock');
     Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:20,1')->name('reports.store');
-    Route::middleware(\App\Http\Middleware\EnsureAdmin::class)->group(function () {
-        Route::get('/admin', [\App\Http\Controllers\AdminController::class, 'index'])->name('admin.index');
-        Route::post('/admin/users/{user}/suspend', [\App\Http\Controllers\AdminController::class, 'suspend'])->name('admin.users.suspend');
-        Route::delete('/admin/books/{book}', [\App\Http\Controllers\AdminController::class, 'destroyBook'])->name('admin.books.destroy');
-        Route::get('/admin/help', [\App\Http\Controllers\SupportController::class, 'index'])->name('admin.help');
-        Route::post('/admin/help/{ticket}', [\App\Http\Controllers\SupportController::class, 'reply'])->name('admin.help.reply');
-        Route::get('/admin/bookshops', [\App\Http\Controllers\BookshopController::class, 'index'])->name('admin.bookshops');
-        Route::post('/admin/bookshops', [\App\Http\Controllers\BookshopController::class, 'store'])->name('admin.bookshops.store');
-        Route::put('/admin/bookshops/{bookshop}', [\App\Http\Controllers\BookshopController::class, 'update'])->name('admin.bookshops.update');
-        Route::delete('/admin/bookshops/{bookshop}', [\App\Http\Controllers\BookshopController::class, 'destroy'])->name('admin.bookshops.destroy');
+    Route::middleware(EnsureAdmin::class)->group(function () {
+        Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+        Route::post('/admin/users/{user}/suspend', [AdminController::class, 'suspend'])->name('admin.users.suspend');
+        Route::delete('/admin/books/{book}', [AdminController::class, 'destroyBook'])->name('admin.books.destroy');
+        Route::get('/admin/help', [SupportController::class, 'index'])->name('admin.help');
+        Route::post('/admin/help/{ticket}', [SupportController::class, 'reply'])->name('admin.help.reply');
+        Route::get('/admin/bookshops', [BookshopController::class, 'index'])->name('admin.bookshops');
+        Route::post('/admin/bookshops', [BookshopController::class, 'store'])->name('admin.bookshops.store');
+        Route::put('/admin/bookshops/{bookshop}', [BookshopController::class, 'update'])->name('admin.bookshops.update');
+        Route::delete('/admin/bookshops/{bookshop}', [BookshopController::class, 'destroy'])->name('admin.bookshops.destroy');
     });
     Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports');
     Route::post('/admin/reports/{report}', [ReportController::class, 'resolve'])->name('admin.reports.resolve');
@@ -93,8 +112,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/books', [BookController::class, 'index'])->middleware('throttle:search')->name('books.index');
     Route::get('/library', [LibraryController::class, 'index'])->name('library.index');
     Route::post('/books/{book}/shelf', [LibraryController::class, 'update'])->name('books.shelf.update');
-    Route::post('/books/{book}/series', [\App\Http\Controllers\SeriesController::class, 'update'])->middleware('throttle:30,1')->name('books.series');
-    Route::post('/books/{book}/log', [\App\Http\Controllers\ReadingLogController::class, 'store'])->name('books.log');
+    Route::post('/books/{book}/series', [SeriesController::class, 'update'])->middleware('throttle:30,1')->name('books.series');
+    Route::post('/books/{book}/log', [ReadingLogController::class, 'store'])->name('books.log');
     Route::post('/shelves/{slot}/title', [LibraryController::class, 'updateShelfTitle'])->name('shelves.title.update');
     Route::patch('/shelf/{book}', [ShelfEntryController::class, 'update'])->name('shelf.entry.update');
     Route::patch('/shelf/{book}/move', [ShelfEntryController::class, 'move'])->name('shelf.entry.move');
@@ -107,12 +126,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/quotes/{quote}/share', [QuoteController::class, 'share'])->name('quotes.share');
     Route::delete('/quotes/{quote}', [QuoteController::class, 'destroy'])->name('quotes.destroy');
     Route::post('/books/rating', [BookRatingController::class, 'store'])->name('books.rate');
-    Route::get('/books/new', [\App\Http\Controllers\BookEntryController::class, 'create'])->name('books.create');
-    Route::post('/books/new', [\App\Http\Controllers\BookEntryController::class, 'store'])->middleware('throttle:20,1')->name('books.store');
-    Route::get('/books/{book}/edit', [\App\Http\Controllers\BookEntryController::class, 'edit'])->name('books.edit');
-    Route::put('/books/{book}', [\App\Http\Controllers\BookEntryController::class, 'update'])->middleware('throttle:30,1')->name('books.update');
+    Route::get('/books/new', [BookEntryController::class, 'create'])->name('books.create');
+    Route::post('/books/new', [BookEntryController::class, 'store'])->middleware('throttle:20,1')->name('books.store');
+    Route::get('/books/{book}/edit', [BookEntryController::class, 'edit'])->name('books.edit');
+    Route::put('/books/{book}', [BookEntryController::class, 'update'])->middleware('throttle:30,1')->name('books.update');
     Route::get('/books/{book}', [BookController::class, 'show'])->name('books.show');
-    Route::get('/authors/{name}', [\App\Http\Controllers\AuthorController::class, 'show'])->where('name', '.+')->name('authors.show');
+    Route::get('/authors/{name}', [AuthorController::class, 'show'])->where('name', '.+')->name('authors.show');
     Route::post('/books/{book}/pdfs', [BookPdfController::class, 'store'])->name('books.pdfs.store');
     Route::get('/books/{book}/pdfs/{bookPdf}', [BookPdfController::class, 'download'])->name('books.pdfs.download');
     Route::get('/books/{book}/pdfs/{bookPdf}/read', [BookPdfController::class, 'reader'])->name('books.pdfs.reader');
@@ -171,8 +190,8 @@ Route::middleware('auth')->group(function () {
 
     // Import from Goodreads / StoryGraph
     Route::get('/import', [ImportController::class, 'show'])->name('import.show');
-    Route::get('/export', \App\Http\Controllers\ExportController::class)->middleware('throttle:10,1')->name('export');
-    Route::get('/export/everything', [\App\Http\Controllers\ExportController::class, 'everything'])->middleware('throttle:3,1')->name('export.everything');
+    Route::get('/export', ExportController::class)->middleware('throttle:10,1')->name('export');
+    Route::get('/export/everything', [ExportController::class, 'everything'])->middleware('throttle:3,1')->name('export.everything');
     Route::post('/import', [ImportController::class, 'store'])->middleware('throttle:import')->name('import.store');
     Route::get('/import/{token}', [ImportController::class, 'preview'])->name('import.preview');
     Route::post('/import/{token}', [ImportController::class, 'confirm'])->middleware('throttle:import')->name('import.confirm');
@@ -182,17 +201,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/share/toggle', [ShareController::class, 'toggle'])->name('share.toggle');
     Route::post('/shelf-style', ShelfStyleController::class)->name('shelf.style');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
-    Route::post('/shelf-notes/{item}', [\App\Http\Controllers\ShelfNoteController::class, 'store'])->middleware('throttle:20,1')->name('shelf-notes.store');
-    Route::delete('/shelf-notes/{note}', [\App\Http\Controllers\ShelfNoteController::class, 'destroy'])->name('shelf-notes.destroy');
-    Route::get('/pro', [\App\Http\Controllers\ProController::class, 'show'])->name('pro.show');
-    Route::get('/insights', \App\Http\Controllers\InsightsController::class)->name('insights.show');
-    Route::get('/go/{bookshop}/{book}', [\App\Http\Controllers\BookshopController::class, 'go'])->middleware('throttle:60,1')->name('bookshops.go');
-    Route::post('/pro/checkout', [\App\Http\Controllers\ProController::class, 'checkout'])->middleware('throttle:10,1')->name('pro.checkout');
-    Route::post('/pro/portal', [\App\Http\Controllers\ProController::class, 'portal'])->name('pro.portal');
-    Route::post('/pro/cancel', [\App\Http\Controllers\ProController::class, 'cancel'])->middleware('throttle:10,1')->name('pro.cancel');
-    Route::post('/pro/resume', [\App\Http\Controllers\ProController::class, 'resume'])->middleware('throttle:10,1')->name('pro.resume');
-    Route::post('/decor-positions', [\App\Http\Controllers\DecorPositionController::class, 'store'])->middleware('throttle:60,1')->name('decor.positions');
-    Route::delete('/decor-positions', [\App\Http\Controllers\DecorPositionController::class, 'destroy'])->name('decor.positions.reset');
+    Route::post('/shelf-notes/{item}', [ShelfNoteController::class, 'store'])->middleware('throttle:20,1')->name('shelf-notes.store');
+    Route::delete('/shelf-notes/{note}', [ShelfNoteController::class, 'destroy'])->name('shelf-notes.destroy');
+    Route::get('/pro', [ProController::class, 'show'])->name('pro.show');
+    Route::get('/insights', InsightsController::class)->name('insights.show');
+    Route::get('/go/{bookshop}/{book}', [BookshopController::class, 'go'])->middleware('throttle:60,1')->name('bookshops.go');
+    Route::post('/pro/checkout', [ProController::class, 'checkout'])->middleware('throttle:10,1')->name('pro.checkout');
+    Route::post('/pro/portal', [ProController::class, 'portal'])->name('pro.portal');
+    Route::post('/pro/cancel', [ProController::class, 'cancel'])->middleware('throttle:10,1')->name('pro.cancel');
+    Route::post('/pro/resume', [ProController::class, 'resume'])->middleware('throttle:10,1')->name('pro.resume');
+    Route::post('/decor-positions', [DecorPositionController::class, 'store'])->middleware('throttle:60,1')->name('decor.positions');
+    Route::delete('/decor-positions', [DecorPositionController::class, 'destroy'])->name('decor.positions.reset');
     Route::post('/shop/streak-freeze', [ShopController::class, 'freeze'])->name('shop.freeze');
     Route::post('/shop/{item}', [ShopController::class, 'buy'])->whereAlpha('item')->name('shop.buy');
     Route::post('/shop/{item}/gift', [ShopController::class, 'gift'])->whereAlpha('item')->middleware('throttle:posting')->name('shop.gift');
@@ -202,13 +221,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/challenges', [ChallengeController::class, 'index'])->name('challenges.index');
 
     // Reading rooms
-    Route::get('/rooms', [\App\Http\Controllers\ReadingRoomController::class, 'index'])->name('rooms.index');
-    Route::post('/rooms', [\App\Http\Controllers\ReadingRoomController::class, 'store'])->middleware('throttle:10,1')->name('rooms.store');
-    Route::get('/rooms/{room}', [\App\Http\Controllers\ReadingRoomController::class, 'show'])->name('rooms.show');
-    Route::post('/rooms/{room}/join', [\App\Http\Controllers\ReadingRoomController::class, 'join'])->name('rooms.join');
-    Route::delete('/rooms/{room}/leave', [\App\Http\Controllers\ReadingRoomController::class, 'leave'])->name('rooms.leave');
-    Route::get('/rooms/{room}/state', [\App\Http\Controllers\ReadingRoomController::class, 'state'])->middleware('throttle:60,1')->name('rooms.state');
-    Route::post('/rooms/{room}/messages', [\App\Http\Controllers\ReadingRoomController::class, 'message'])->middleware('throttle:30,1')->name('rooms.message');
+    Route::get('/rooms', [ReadingRoomController::class, 'index'])->name('rooms.index');
+    Route::post('/rooms', [ReadingRoomController::class, 'store'])->middleware('throttle:10,1')->name('rooms.store');
+    Route::get('/rooms/{room}', [ReadingRoomController::class, 'show'])->name('rooms.show');
+    Route::post('/rooms/{room}/join', [ReadingRoomController::class, 'join'])->name('rooms.join');
+    Route::delete('/rooms/{room}/leave', [ReadingRoomController::class, 'leave'])->name('rooms.leave');
+    Route::get('/rooms/{room}/state', [ReadingRoomController::class, 'state'])->middleware('throttle:60,1')->name('rooms.state');
+    Route::post('/rooms/{room}/messages', [ReadingRoomController::class, 'message'])->middleware('throttle:30,1')->name('rooms.message');
 
     // Book clubs
     Route::get('/clubs', [BookClubController::class, 'index'])->name('clubs.index');
@@ -233,11 +252,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/buddy-reads/{buddyRead}/leave', [BuddyReadController::class, 'leave'])->name('buddy.leave');
     Route::post('/buddy-reads/{buddyRead}/invite', [BuddyReadController::class, 'invite'])->middleware('throttle:posting')->name('buddy.invite');
     Route::post('/buddy-reads/{buddyRead}/comments', [BuddyReadController::class, 'comment'])->middleware('throttle:posting')->name('buddy.comment');
-    Route::get('/users/{user:username}',[UserController::class,'show'])->name('users.show');
+    Route::get('/users/{user:username}', [UserController::class, 'show'])->name('users.show');
     Route::get('/users/{user:username}/followers', [UserController::class, 'connections'])->defaults('list', 'followers')->name('users.followers');
     Route::get('/users/{user:username}/following', [UserController::class, 'connections'])->defaults('list', 'following')->name('users.following');
     Route::post('/users/{user:username}/follow', [FollowController::class, 'store'])->name('users.follow');
     Route::delete('/users/{user:username}/follow', [FollowController::class, 'destroy'])->name('users.unfollow');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

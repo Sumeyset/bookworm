@@ -1,7 +1,13 @@
 <?php
 
+use App\Models\Book;
+use App\Models\Review;
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 test('pages send security headers', function () {
     $this->get('/')->assertHeader('X-Content-Type-Options', 'nosniff')
@@ -35,7 +41,7 @@ test('changing your password keeps you signed in on this device', function () {
 
 test('readers can download their shelf as a CSV, safe for spreadsheets', function () {
     $user = User::factory()->create();
-    $book = \App\Models\Book::create(['ol_id' => 'OL-EXP', 'title' => '=cmd|calc', 'author_name' => 'Ann Author']);
+    $book = Book::create(['ol_id' => 'OL-EXP', 'title' => '=cmd|calc', 'author_name' => 'Ann Author']);
     $user->shelfItems()->create(['book_id' => $book->id, 'status' => 'read', 'read_at' => now(), 'note' => 'Loved it']);
 
     $response = $this->actingAs($user)->get(route('export'))->assertOk();
@@ -55,11 +61,11 @@ test('pages carry link-preview tags', function () {
 
 test('with email confirmation on, new readers confirm before using Bookworm', function () {
     config(['auth.require_email_verification' => true]);
-    \Illuminate\Support\Facades\Notification::fake();
+    Notification::fake();
 
     $this->post('/register', ['name' => 'New Reader', 'username' => 'newreader', 'email' => 'new@example.test', 'password' => 'reading123', 'password_confirmation' => 'reading123']);
     $user = User::where('username', 'newreader')->firstOrFail();
-    \Illuminate\Support\Facades\Notification::assertSentTo($user, \Illuminate\Auth\Notifications\VerifyEmail::class);
+    Notification::assertSentTo($user, VerifyEmail::class);
 
     $this->get('/feed')->assertRedirect(route('verification.notice'));
     $this->get(route('verification.notice'))->assertOk()->assertSee('Check your email');
@@ -69,23 +75,23 @@ test('with email confirmation on, new readers confirm before using Bookworm', fu
 });
 
 test('with email confirmation off (the default), nobody is blocked and no email is sent', function () {
-    \Illuminate\Support\Facades\Notification::fake();
+    Notification::fake();
     $this->post('/register', ['name' => 'Free Reader', 'username' => 'freereader', 'email' => 'free@example.test', 'password' => 'reading123', 'password_confirmation' => 'reading123']);
     $user = User::where('username', 'freereader')->firstOrFail();
-    \Illuminate\Support\Facades\Notification::assertNothingSentTo($user);
+    Notification::assertNothingSentTo($user);
     $this->get('/feed')->assertOk();
 });
 
 test('readers can download everything they added as one ZIP', function () {
-    \Illuminate\Support\Facades\Storage::fake('public');
+    Storage::fake('public');
     $user = User::factory()->create(['bio' => 'I read at night']);
-    $book = \App\Models\Book::create(['ol_id' => 'OL-ZIP', 'title' => 'Zipped Tales']);
+    $book = Book::create(['ol_id' => 'OL-ZIP', 'title' => 'Zipped Tales']);
     $user->shelfItems()->create(['book_id' => $book->id, 'status' => 'read', 'read_at' => now()]);
-    \App\Models\Review::withoutEvents(fn () => \App\Models\Review::create(['user_id' => $user->id, 'book_id' => $book->id, 'rating' => 4, 'body' => 'Lovely.']));
+    Review::withoutEvents(fn () => Review::create(['user_id' => $user->id, 'book_id' => $book->id, 'rating' => 4, 'body' => 'Lovely.']));
     $user->posts()->create(['type' => 'post', 'body' => 'My first post']);
 
     $response = $this->actingAs($user)->get(route('export.everything'))->assertOk();
-    $zip = new ZipArchive();
+    $zip = new ZipArchive;
     $zip->open($response->getFile()->getPathname());
     expect($zip->getFromName('shelf.csv'))->toContain('Zipped Tales')
         ->and(json_decode($zip->getFromName('account.json'), true)['bio'])->toBe('I read at night')
@@ -113,7 +119,7 @@ test('behind Cloudflare the real visitor address is used, and others cannot fake
 
         return config_path('trustedproxy.php');
     })()]);
-    Route::get('/_ip', fn (Illuminate\Http\Request $request) => $request->ip());
+    Route::get('/_ip', fn (Request $request) => $request->ip());
 
     // Through Cloudflare: the visitor's address.
     $this->call('GET', '/_ip', [], [], [], ['REMOTE_ADDR' => '172.64.1.1', 'HTTP_X_FORWARDED_FOR' => '203.0.113.7'])->assertSee('203.0.113.7');

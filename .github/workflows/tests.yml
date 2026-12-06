@@ -25,6 +25,9 @@ jobs:
       - name: Install PHP dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Check code style (fix locally with vendor/bin/pint)
+        run: vendor/bin/pint --test
+
       - name: Install and build front-end
         run: |
           npm ci

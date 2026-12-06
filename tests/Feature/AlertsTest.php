@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Support\Alerts;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 beforeEach(fn () => config(['services.alerts.always' => true, 'services.alerts.email' => 'ops@example.test']));
 
@@ -15,8 +17,8 @@ test('alerts are sent for real errors and grouped', function () {
     $fail = fn () => new RuntimeException('Kaboom');
     Alerts::exception($fail());
     Alerts::exception($fail()); // the same error from the same place: grouped
-    Alerts::exception(new Symfony\Component\HttpKernel\Exception\NotFoundHttpException());
-    Alerts::exception(Illuminate\Validation\ValidationException::withMessages(['a' => 'b']));
+    Alerts::exception(new NotFoundHttpException);
+    Alerts::exception(ValidationException::withMessages(['a' => 'b']));
 
     expect($sent)->toHaveCount(1)->and($sent[0])->toContain('Kaboom');
 });

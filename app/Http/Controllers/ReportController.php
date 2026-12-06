@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Book;
 use App\Models\BookClubPost;
 use App\Models\Comment;
 use App\Models\Message;
@@ -10,6 +11,8 @@ use App\Models\Report;
 use App\Models\Review;
 use App\Models\User;
 use App\Notifications\BookwormNotification;
+use App\Support\AdminLog;
+use App\Support\Moderation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,7 +31,7 @@ class ReportController extends Controller
         'message' => Message::class,
         'club_post' => BookClubPost::class,
         'user' => User::class,
-        'book' => \App\Models\Book::class, // only books readers added themselves
+        'book' => Book::class, // only books readers added themselves
     ];
 
     public function store(Request $request): JsonResponse|RedirectResponse
@@ -41,12 +44,12 @@ class ReportController extends Controller
         ]);
         $me = $request->user();
         $item = self::TYPES[$validated['type']]::findOrFail($validated['id']);
-        if ($item instanceof \App\Models\Book) {
+        if ($item instanceof Book) {
             abort_unless($item->isReaderAdded(), 404);
         }
         $owner = match (true) {
             $item instanceof User => $item,
-            $item instanceof \App\Models\Book => $item->addedBy,
+            $item instanceof Book => $item->addedBy,
             default => $item->user,
         };
         abort_if($owner && $owner->is($me), 422, 'You can’t report yourself.');
@@ -67,9 +70,7 @@ class ReportController extends Controller
         );
 
         if ($report->wasRecentlyCreated) {
-            User::where('is_admin', true)->get()->each(fn (User $admin) => BookwormNotification::send(
-                $admin, 'report', 'New report: ' . Report::REASONS[$validated['reason']] . ' (' . str_replace('_', ' ', $validated['type']) . ').', route('admin.reports'),
-            ));
+            BookwormNotification::toAdmins('New report: ' . Report::REASONS[$validated['reason']] . ' (' . str_replace('_', ' ', $validated['type']) . ').', route('admin.reports'));
         }
 
         $message = 'Thanks for telling us. We’ll take a look — you can also block ' . ($owner ? '@' . $owner->username : 'them') . ' so you don’t see them.';
@@ -102,14 +103,14 @@ class ReportController extends Controller
             'dismiss' => 'Report dismissed.',
             'remove' => $item && ! $item instanceof User ? tap('Content removed.', fn () => $item->delete()) : 'Nothing to remove.',
             'suspend' => $report->reportedUser && ! $report->reportedUser->is_admin
-                ? tap('@' . $report->reportedUser->username . ' is suspended and told why.', fn () => \App\Support\Moderation::suspend($report->reportedUser, trim((string) $request->input('reason')) ?: (Report::REASONS[$report->reason] ?? 'Breaking the community rules') . ' (after a report).'))
+                ? tap('@' . $report->reportedUser->username . ' is suspended and told why.', fn () => Moderation::suspend($report->reportedUser, trim((string) $request->input('reason')) ?: (Report::REASONS[$report->reason] ?? 'Breaking the community rules') . ' (after a report).'))
                 : 'That account can’t be suspended.',
             'unsuspend' => $report->reportedUser
-                ? tap('@' . $report->reportedUser->username . ' can sign in again.', fn () => \App\Support\Moderation::unsuspend($report->reportedUser))
+                ? tap('@' . $report->reportedUser->username . ' can sign in again.', fn () => Moderation::unsuspend($report->reportedUser))
                 : 'No account.',
         };
 
-        \App\Support\AdminLog::record('report: ' . $validated['action'], $report->reportable_type . ' #' . $report->reportable_id, $note);
+        AdminLog::record('report: ' . $validated['action'], $report->reportable_type . ' #' . $report->reportable_id, $note);
 
         // Close every open report about the same thing.
         Report::where('reportable_type', $report->reportable_type)->where('reportable_id', $report->reportable_id)->where('status', 'open')
@@ -127,7 +128,7 @@ class ReportController extends Controller
             $item instanceof User => '@' . $item->username . ' — ' . $item->name . ($item->bio ? ': ' . $item->bio : ''),
             $item instanceof Post => trim(($item->quote_text ? '“' . $item->quote_text . '” ' : '') . ($item->body ?? '')) ?: '(photo post)',
             $item instanceof Message => $item->body ?? '(attachment)',
-            $item instanceof \App\Models\Book => '📚 ' . $item->title . ($item->author_name ? ' — ' . $item->author_name : '') . ($item->description ? ': ' . $item->description : ''),
+            $item instanceof Book => '📚 ' . $item->title . ($item->author_name ? ' — ' . $item->author_name : '') . ($item->description ? ': ' . $item->description : ''),
             default => (string) ($item->body ?? ''),
         };
     }

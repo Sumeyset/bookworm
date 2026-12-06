@@ -2,6 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\User;
+use App\Models\UserBookShelf;
+use Illuminate\Support\Collection;
+
 /**
  * Photo bookshelves (public/images/shelves). Each scene lists where its
  * shelves are in the picture, in image pixels: books stand on the line y,
@@ -221,7 +225,7 @@ class ShelfScene
             return 0;
         }
         $per = count($grow['slots']);
-        $most = intdiv(\App\Models\UserBookShelf::MAX_SHELVES - $base, $per);
+        $most = intdiv(UserBookShelf::MAX_SHELVES - $base, $per);
 
         return min($most, (int) ceil(($needed - $base) / $per));
     }
@@ -229,28 +233,28 @@ class ShelfScene
     /** @return array<int, int> slot => how many books fit, for every slot of the scene */
     public static function capacities(string $key, int $bands = 0): array
     {
-        return array_map(fn ($slot) => $slot['cap'] ?? \App\Models\UserBookShelf::MAX_BOOKS_PER_SHELF, self::slots($key, $bands));
+        return array_map(fn ($slot) => $slot['cap'] ?? UserBookShelf::MAX_BOOKS_PER_SHELF, self::slots($key, $bands));
     }
 
     /** How many books fit on one of this reader's shelves, in their current shelf style. */
-    public static function capacityFor(\App\Models\User $user, int $slot): int
+    public static function capacityFor(User $user, int $slot): int
     {
         $scene = ShelfStyle::for($user)['scene'];
 
-        return $scene ? (self::capacities($scene, self::bandsFor($scene, $slot + 1))[$slot] ?? \App\Models\UserBookShelf::MAX_BOOKS_PER_SHELF) : \App\Models\UserBookShelf::MAX_BOOKS_PER_SHELF;
+        return $scene ? (self::capacities($scene, self::bandsFor($scene, $slot + 1))[$slot] ?? UserBookShelf::MAX_BOOKS_PER_SHELF) : UserBookShelf::MAX_BOOKS_PER_SHELF;
     }
 
     /**
      * Place a reader's books on a photo scene, growing it as far as needed.
      * Returns the shelves (as BookTree::build does) for exactly the scene's slots.
      */
-    public static function shelves(string $key, \App\Models\User $owner, \Illuminate\Support\Collection $items, bool $isOwner): \Illuminate\Support\Collection
+    public static function shelves(string $key, User $owner, Collection $items, bool $isOwner): Collection
     {
         $capacities = self::capacities($key);
         if (! isset(self::SCENES[$key]['grow'])) {
             // A scene that can't grow has no room past its last shelf: books
             // saved further along move onto the first free shelf instead.
-            $capacities += array_fill(0, \App\Models\UserBookShelf::MAX_SHELVES, 0);
+            $capacities += array_fill(0, UserBookShelf::MAX_SHELVES, 0);
         }
         $first = BookTree::build($owner, $items, $isOwner, self::slotCount($key), $capacities);
         $bands = self::bandsFor($key, $first->count());
@@ -297,7 +301,7 @@ class ShelfScene
                 'bottom' => $pct($h - $s['y'], $h),
                 'h' => $s['h'],
                 'align' => $s['align'],
-                'cap' => $s['cap'] ?? \App\Models\UserBookShelf::MAX_BOOKS_PER_SHELF,
+                'cap' => $s['cap'] ?? UserBookShelf::MAX_BOOKS_PER_SHELF,
                 'pile' => $s['pile'] ?? false,
                 'lean' => $s['lean'] ?? 0,
                 'room' => $s['room'] ?? 0,

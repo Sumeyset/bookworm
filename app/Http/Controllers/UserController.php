@@ -15,6 +15,9 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    /** Most books drawn on a profile's tree at once. */
+    private const TREE_LIMIT = 1500;
+
     public function index(Request $request): View
     {
         $query = trim((string) $request->query('q', ''));
@@ -191,6 +194,10 @@ class UserController extends Controller
                 // Sticky notes in one query (the owner sees all; a friend only their own).
                 'stickyNotes' => fn ($notes) => $notes->with('author:id,name')->when(! $isOwnProfile, fn ($q) => $q->where('author_id', $viewer->id)),
             ])
+            // A bound, so a library of tens of thousands of books can't take the page down.
+            // The tree shows the most recently touched ones; the shelf list below pages through all.
+            ->latest('updated_at')
+            ->take(self::TREE_LIMIT)
             ->get();
 
         $readThisYear = $allUserShelfItems->filter(

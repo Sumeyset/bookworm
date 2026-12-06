@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Support\Acorns;
+use App\Support\Streak;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /** The Tree shop: spend acorns on decorations for your tree, and switch them on or off. */
@@ -26,7 +29,7 @@ class ShopController extends Controller
 
     public function freeze(Request $request): RedirectResponse
     {
-        $error = \App\Support\Streak::buyFreeze($request->user());
+        $error = Streak::buyFreeze($request->user());
 
         return $error
             ? back()->withErrors(['shop' => $error])
@@ -48,10 +51,10 @@ class ShopController extends Controller
     public function gift(Request $request, string $item): RedirectResponse
     {
         $validated = $request->validate([
-            'friend_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('user_follows', 'followed_id')->where('follower_id', $request->user()->id)],
+            'friend_id' => ['required', 'integer', Rule::exists('user_follows', 'followed_id')->where('follower_id', $request->user()->id)],
         ], ['friend_id.required' => 'Pick a friend to give it to.']);
 
-        $friend = \App\Models\User::findOrFail($validated['friend_id']);
+        $friend = User::findOrFail($validated['friend_id']);
         $error = Acorns::gift($request->user(), $friend, $item);
 
         return $error

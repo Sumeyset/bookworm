@@ -1,8 +1,11 @@
 <?php
 
 use App\Models\Book;
+use App\Models\Report;
 use App\Models\User;
+use App\Support\CoverCache;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 test('a reader can add a book that is not on Open Library, with a cover', function () {
@@ -28,7 +31,7 @@ test('a reader can add a book that is not on Open Library, with a cover', functi
         ->and($book->added_by)->toBe($user->id)
         ->and($book->isbn)->toBe('9781234567897')
         ->and($book->cover_url)->toStartWith('upload:');
-    Storage::disk('local')->assertExists(\App\Support\CoverCache::relativePath($book));
+    Storage::disk('local')->assertExists(CoverCache::relativePath($book));
     expect($user->shelfItems()->where('book_id', $book->id)->value('status'))->toBe('reading');
 
     $this->get(route('covers.show', $book))->assertOk();
@@ -64,7 +67,7 @@ test('only the reader who added a book (or an admin) can edit it', function () {
 });
 
 test('the search page offers to add a missing book', function () {
-    \Illuminate\Support\Facades\Http::fake(['openlibrary.org/*' => \Illuminate\Support\Facades\Http::response(['docs' => []])]);
+    Http::fake(['openlibrary.org/*' => Http::response(['docs' => []])]);
     $this->actingAs(User::factory()->create())->get(route('books.index', ['q' => 'Nowhere Book']))
         ->assertOk()->assertSee('No books found')->assertSee('yourself');
 });
@@ -76,12 +79,12 @@ test('readers can report a reader-added book and admins can remove it, files and
     $admin = User::factory()->create(['is_admin' => true]);
     $this->actingAs($adder)->post(route('books.store'), ['title' => 'Buy My Crypto', 'status' => 'read', 'cover' => UploadedFile::fake()->image('c.jpg', 200, 300)]);
     $book = Book::where('title', 'Buy My Crypto')->firstOrFail();
-    $coverPath = \App\Support\CoverCache::relativePath($book);
+    $coverPath = CoverCache::relativePath($book);
     Storage::disk('local')->assertExists($coverPath);
 
     $this->actingAs($reader)->get(route('books.show', $book))->assertSee('data-report="book:' . $book->id . '"', false);
     $this->actingAs($reader)->postJson(route('reports.store'), ['type' => 'book', 'id' => $book->id, 'reason' => 'spam'])->assertOk();
-    expect(\App\Models\Report::where('reportable_type', 'book')->where('reportable_id', $book->id)->value('reported_user_id'))->toBe($adder->id);
+    expect(Report::where('reportable_type', 'book')->where('reportable_id', $book->id)->value('reported_user_id'))->toBe($adder->id);
 
     // Open Library books can't be reported or removed this way.
     $ol = Book::create(['ol_id' => 'OL-SAFE', 'title' => 'A Real Classic']);
@@ -93,7 +96,7 @@ test('readers can report a reader-added book and admins can remove it, files and
     $this->actingAs($admin)->delete(route('admin.books.destroy', $book))->assertRedirect();
     expect(Book::find($book->id))->toBeNull()
         ->and($adder->shelfItems()->count())->toBe(0)
-        ->and(\App\Models\Report::where('reportable_type', 'book')->value('status'))->toBe('actioned');
+        ->and(Report::where('reportable_type', 'book')->value('status'))->toBe('actioned');
     Storage::disk('local')->assertMissing($coverPath);
 });
 
@@ -101,10 +104,10 @@ test('books readers added show up in search, even when Open Library is down', fu
     $user = User::factory()->create();
     $this->actingAs($user)->post(route('books.store'), ['title' => 'The Lighthouse Zine', 'author_name' => 'Kay Coast', 'status' => 'read']);
 
-    \Illuminate\Support\Facades\Http::fake(['openlibrary.org/*' => \Illuminate\Support\Facades\Http::response(['docs' => []])]);
+    Http::fake(['openlibrary.org/*' => Http::response(['docs' => []])]);
     $this->actingAs($user)->get(route('books.index', ['q' => 'lighthouse zine']))->assertOk()->assertSee('The Lighthouse Zine')->assertDontSee('No books found');
     $this->actingAs($user)->get(route('books.index', ['q' => 'Kay Coast']))->assertOk()->assertSee('The Lighthouse Zine');
 
-    \Illuminate\Support\Facades\Http::fake(['openlibrary.org/*' => \Illuminate\Support\Facades\Http::response([], 503)]);
+    Http::fake(['openlibrary.org/*' => Http::response([], 503)]);
     $this->actingAs($user)->get(route('books.index', ['q' => 'lighthouse']))->assertOk()->assertSee('The Lighthouse Zine')->assertDontSee('a little slow');
 });

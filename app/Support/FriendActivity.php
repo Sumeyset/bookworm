@@ -55,10 +55,12 @@ class FriendActivity
             return;
         }
 
-        $reader->followers()
+        // Fan out to followers in the background (the queue), in batches.
+        $url = route('books.show', $book);
+        dispatch(fn () => $reader->followers()
             ->with(['shelfItems' => fn ($items) => $items->where('book_id', $book->id)])
-            ->get()
-            ->each(function (User $follower) use ($reader, $book, $kind, $message, $skip) {
+            ->lazyById(200, 'users.id')
+            ->each(function (User $follower) use ($reader, $book, $kind, $message, $skip, $url) {
                 if (! $follower->wantsNotification($kind) || self::alreadyTold($follower, $kind, $reader, $book) || ($skip && $skip($follower))) {
                     return;
                 }
@@ -67,11 +69,11 @@ class FriendActivity
                 $follower->notify(new BookwormNotification(
                     $kind,
                     $message . ($wantsIt ? ' It’s on your Want to read list.' : ''),
-                    route('books.show', $book),
+                    $url,
                     $reader,
                     self::key($kind, $reader, $book),
                 ));
-            });
+            }));
     }
 
     private static function key(string $kind, User $reader, Book $book): string
