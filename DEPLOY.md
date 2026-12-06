@@ -350,6 +350,18 @@ site on the same one, e.g. `staging.your-domain.com`) with **its own database an
   (email, Barnaby keys, push keys, Stripe, HTTPS, debug mode).
 - `https://your-domain.com/up` returns *OK* when the app is running.
 
+## When one server isn't enough
+
+Bookworm is built to run well on one small server. When it gets busy, in this order:
+
+1. **Run the queue worker as a service** (step 6) instead of once a minute from the scheduler.
+2. **Redis** for cache, sessions and the queue (`sudo apt install redis-server php8.3-redis`, then
+   `CACHE_STORE=redis`, `SESSION_DRIVER=redis`, `QUEUE_CONNECTION=redis`). Needed before a second web server,
+   because file caches and sessions live on one machine.
+3. **Files on object storage** (S3/R2) instead of the local disk, so every web server sees the same uploads.
+4. **Live updates over WebSockets** ([Laravel Reverb](https://reverb.laravel.com)) instead of the current
+   polling in messages and reading rooms, once polling shows up as real load in the server's graphs.
+
 ## Built-in protection
 
 - Login: 5 attempts per minute. Sign-up: 5 per minute per address.
