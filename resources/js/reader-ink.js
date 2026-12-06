@@ -39,6 +39,8 @@ function distanceToSegment(px, py, ax, ay, bx, by) {
     return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
+import { requestJson } from './http.js';
+
 export function createInkLayer({ stage, toolbar, toggle, adapter, urls, csrfToken, announce, onModeChange }) {
     const canvas = document.createElement('canvas');
     canvas.className = 'reader-ink';
@@ -56,21 +58,7 @@ export function createInkLayer({ stage, toolbar, toggle, adapter, urls, csrfToke
 
     /* ---------------- server ---------------- */
 
-    async function request(url, method = 'GET', body = null) {
-        const response = await fetch(url, {
-            method,
-            credentials: 'same-origin',
-            headers: {
-                Accept: 'application/json',
-                ...(body ? { 'Content-Type': 'application/json' } : {}),
-                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
-            },
-            body: body ? JSON.stringify(body) : null,
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.message || 'Your drawing could not be saved.');
-        return payload;
-    }
+    const request = (url, method = 'GET', body = null) => requestJson(url, { method, body, fallback: 'Your drawing could not be saved.' });
 
     async function load() {
         try {

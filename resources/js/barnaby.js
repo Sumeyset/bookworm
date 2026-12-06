@@ -1,6 +1,6 @@
 // Barnaby the worm: the chat bubble, plus helpers the reader and buddy reads use.
 
-const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+import { csrf } from './http.js';
 
 /** Ask Barnaby something. Always resolves with { reply, ... } (errors come back as a friendly reply). */
 export async function askBarnaby(url, body = {}) {

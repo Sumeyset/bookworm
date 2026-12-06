@@ -2,26 +2,9 @@
 // their own), the "New message" picker, and the "Send to" sheet for posts.
 import { fetchReaders, readerAvatar } from './reader-search.js';
 import { preparePhoto } from './photo-prep.js';
+import { csrf, requestJson } from './http.js';
 
-const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
-
-async function json(url, options = {}) {
-    const response = await fetch(url, {
-        credentials: 'same-origin',
-        ...options,
-        headers: {
-            Accept: 'application/json',
-            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-            'X-CSRF-TOKEN': csrf(),
-            ...options.headers,
-        },
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(payload.errors ? Object.values(payload.errors).flat().join(' ') : payload.message || 'Something went wrong.');
-    }
-    return payload;
-}
+const json = (url, options = {}) => requestJson(url, options);
 
 function setBadge(count) {
     document.querySelectorAll('[data-dm-badge]').forEach((badge) => {

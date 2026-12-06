@@ -1,30 +1,11 @@
 import { skyNow, showSkyDebug, viewFile } from './sky.js';
+import { requestJson } from './http.js';
 /**
  * Living book tree: drag books between branches and open a book like a real
  * book to see / edit its details. Loaded only on profile pages.
  */
 
-const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
-
-async function api(url, method, body) {
-    const response = await fetch(url, {
-        method,
-        credentials: 'same-origin',
-        headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': csrfToken(),
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: body ? JSON.stringify(body) : undefined,
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        const firstError = data.errors ? Object.values(data.errors)[0]?.[0] : null;
-        throw new Error(firstError || data.error || data.message || 'Something went wrong. Please try again.');
-    }
-    return data;
-}
+const api = (url, method, body) => requestJson(url, { method, body, fallback: 'Something went wrong. Please try again.' });
 
 const toast = (message, tone = 'success') => window.bookwormToast?.(message, tone);
 const readBook = (el) => JSON.parse(el.dataset.book || '{}');

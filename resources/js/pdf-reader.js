@@ -1,3 +1,4 @@
+import { requestJson } from './http.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import 'pdfjs-dist/web/pdf_viewer.css';
@@ -252,27 +253,6 @@ function initializeReader(reader) {
         status.textContent = message;
         if (isError || message) window.bookwormToast?.(message, isError ? 'error' : 'success');
     };
-
-    async function requestJson(url, options = {}) {
-        const response = await fetch(url, {
-            credentials: 'same-origin',
-            ...options,
-            headers: {
-                Accept: 'application/json',
-                ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-                ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
-                ...options.headers,
-            },
-        });
-
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            const validationMessage = payload.errors ? Object.values(payload.errors).flat().join(' ') : null;
-            throw new Error(validationMessage || payload.message || 'The request could not be completed.');
-        }
-
-        return payload;
-    }
 
     const debounce = (fn, wait) => {
         let timer;
