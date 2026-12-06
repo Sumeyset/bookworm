@@ -129,3 +129,21 @@ test('behind Cloudflare the real visitor address is used, and others cannot fake
     putenv('TRUSTED_PROXIES');
     unset($_ENV['TRUSTED_PROXIES'], $_SERVER['TRUSTED_PROXIES']);
 });
+
+test('inline scripts need this response’s nonce, and inline event handlers are not used', function () {
+    $response = $this->get('/');
+    $csp = $response->headers->get('Content-Security-Policy');
+
+    preg_match("/script-src [^;]*'nonce-([A-Za-z0-9+\/=]+)'/", $csp, $match);
+    expect($match)->not->toBeEmpty()
+        ->and($csp)->not->toMatch("/script-src [^;]*'unsafe-inline'/")
+        ->and($csp)->toContain("script-src-attr 'none'")
+        ->and($response->getContent())->toContain('<script nonce="' . $match[1] . '">');
+
+    // The policy blocks onclick="…" and friends, so the views must not rely on them.
+    $handlers = collect(File::allFiles(resource_path('views')))
+        ->filter(fn ($file) => preg_match('/\son(click|change|submit|load|input|error|key\w+|mouse\w+|focus|blur)\s*=/i', $file->getContents()))
+        ->map(fn ($file) => $file->getRelativePathname())
+        ->values()->all();
+    expect($handlers)->toBe([]);
+});

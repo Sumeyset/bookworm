@@ -1,5 +1,5 @@
 {{-- Shared <head> assets. Fonts are served by Bookworm itself (no third-party font host to wait for). --}}
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     (() => {
         try {
             const saved = localStorage.getItem('bookworm-theme');

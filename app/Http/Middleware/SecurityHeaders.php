@@ -12,6 +12,8 @@ class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // A fresh random nonce per response: only <script> tags carrying it (ours) may run inline.
+        Vite::useCspNonce();
         $response = $next($request);
         $headers = $response->headers;
 
@@ -32,7 +34,10 @@ class SecurityHeaders
     /**
      * Content Security Policy: scripts, styles, frames and connections may only come from Bookworm itself
      * (and Paddle's checkout). An injected script can't load code from, or send data to, another site.
-     * Inline scripts are still allowed because some pages use small inline scripts and Alpine.
+     * Inline scripts run only with this response's nonce; inline event handlers (onclick=…) never run
+     * (page behaviours use data attributes, see resources/js/page-actions.js). 'unsafe-eval' stays
+     * because Alpine evaluates its x-* attributes; 'unsafe-inline' stays for styles (style="" attributes),
+     * which can't run code.
      */
     private function policy(Request $request): string
     {
@@ -51,7 +56,8 @@ class SecurityHeaders
 
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$paddle}{$dev}",
+            "script-src 'self' 'nonce-" . Vite::cspNonce() . "' 'unsafe-eval' {$paddle}{$dev}",
+            "script-src-attr 'none'",
             "style-src 'self' 'unsafe-inline' {$paddle}{$dev}",
             "img-src 'self' data: blob: https:{$dev}",
             "font-src 'self' data:{$dev}",

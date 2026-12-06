@@ -33,7 +33,7 @@
     <span class="tree-book__cover">
         @if ($book->cover_url)
             <img src="{{ $book->cover_src }}" alt="Cover of {{ $book->title }}" loading="lazy" decoding="async" draggable="false" width="120" height="180"
-                 onerror="this.remove()">
+                 data-remove-on-error>
         @endif
         <span class="tree-book__fallback">
             <span class="tree-book__fallback-title">{{ $book->title }}</span>

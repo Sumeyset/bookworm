@@ -42,7 +42,7 @@
                 @endforeach
                 <span class="mx-1 h-6 w-px bg-warmborder dark:bg-[#4B3035]" aria-hidden="true"></span>
                 <label for="feed-kind" class="sr-only">{{ __('Show') }}</label>
-                <select id="feed-kind" class="bw-input min-h-0 w-auto py-2 text-sm" onchange="location.href = this.value">
+                <select id="feed-kind" class="bw-input min-h-0 w-auto py-2 text-sm" data-navigate>
                     @foreach (['all' => 'Everything', 'books' => '📚 About books', 'quotes' => '❝ Quotes'] as $key => $label)
                         <option value="{{ route('feed.index', array_filter(['scope' => $scope === 'following' ? 'following' : null, 'kind' => $key !== 'all' ? $key : null])) }}" @selected($kind === $key)>{{ $label }}</option>
                     @endforeach

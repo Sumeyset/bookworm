@@ -29,9 +29,9 @@
         <h1>You’re offline</h1>
         <p>Bookworm needs the internet for most things — but books you’ve opened in the reader can still be read.</p>
         <ul data-offline-books></ul>
-        <button type="button" onclick="location.reload()">Try again</button>
+        <button type="button" data-reload>Try again</button>
     </main>
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // Books opened in the reader on this device (saved by the reader page).
         try {
             const books = JSON.parse(localStorage.getItem('bookworm-offline-books') || '[]');

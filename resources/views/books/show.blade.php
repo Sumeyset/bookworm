@@ -1,6 +1,6 @@
 <x-app-layout>
     @push('scripts')
-        <script>window.bookwormBarnabyContext = @js(['book_id' => $book->id, 'title' => $book->title]);</script>
+        <script nonce="{{ Vite::cspNonce() }}">window.bookwormBarnabyContext = @js(['book_id' => $book->id, 'title' => $book->title]);</script>
     @endpush
     <x-slot name="header">
         <a href="{{ route('books.index') }}" class="focus-ring inline-flex items-center gap-2 rounded-full border border-warmborder bg-paper/70 px-4 py-2 text-sm font-semibold text-burgundy transition hover:-translate-x-0.5 hover:border-burgundy/40 dark:border-[#4B3035] dark:bg-white/5 dark:text-[#E9A2AE]">
@@ -170,7 +170,7 @@
                     <x-primary-button>{{ $myReview ? __('Update review') : __('Save review') }}</x-primary-button>
                 </form>
                 @if ($myReview)
-                    <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-3" onsubmit="return confirm('Delete your review?')">
+                    <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-3" data-confirm="Delete your review?">
                         @csrf
                         @method('DELETE')
                         <button class="text-sm text-red-600 underline">{{ __('Delete my review') }}</button>
@@ -357,7 +357,7 @@
                                         </button>
                                         <div x-show="menu" x-cloak x-transition.origin.top.right class="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-2xl border border-warmborder bg-paper py-1 text-sm shadow-xl dark:border-[#4B3035] dark:bg-raised">
                                             <a href="{{ route('books.pdfs.download', [$book, $pdf]) }}" class="block px-4 py-2.5 hover:bg-parchment dark:hover:bg-white/5">{{ __('Download') }}<span class="sr-only"> {{ $pdf->original_name }}</span></a>
-                                            <form method="POST" action="{{ route('books.pdfs.destroy', [$book, $pdf]) }}" onsubmit="return confirm('Delete “{{ addslashes($pdf->original_name) }}”? Its highlights will be deleted too.')">
+                                            <form method="POST" action="{{ route('books.pdfs.destroy', [$book, $pdf]) }}" data-confirm="Delete “{{ $pdf->original_name }}”? Its highlights will be deleted too.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="block w-full px-4 py-2.5 text-left font-semibold text-red-700 hover:bg-parchment dark:text-red-300 dark:hover:bg-white/5">{{ __('Delete') }}<span class="sr-only"> {{ $pdf->original_name }}</span></button>

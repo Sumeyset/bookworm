@@ -45,7 +45,7 @@
                             @if ($user->pro_cancels_at)
                                 <form method="POST" action="{{ route('pro.resume') }}">@csrf<button class="btn-primary">{{ __('Keep my Pro') }}</button></form>
                             @else
-                                <form method="POST" action="{{ route('pro.cancel') }}" onsubmit="return confirm('Cancel Pro? You keep it until {{ $user->pro_until->translatedFormat('j F Y') }} and won’t be charged again.')">@csrf<button class="btn-ghost !text-red-700 dark:!text-red-300">{{ __('Cancel subscription') }}</button></form>
+                                <form method="POST" action="{{ route('pro.cancel') }}" data-confirm="Cancel Pro? You keep it until {{ $user->pro_until->translatedFormat('j F Y') }} and won’t be charged again.">@csrf<button class="btn-ghost !text-red-700 dark:!text-red-300">{{ __('Cancel subscription') }}</button></form>
                             @endif
                         </div>
                     @endif
@@ -107,7 +107,7 @@
     </div>
 
     @if ($provider === 'paddle' && ! $pro)
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             document.addEventListener('DOMContentLoaded', () => {
                 if (!window.Paddle) return;
                 @if (config('services.paddle.environment') !== 'production') Paddle.Environment.set('sandbox'); @endif

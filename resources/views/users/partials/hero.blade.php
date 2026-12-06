@@ -26,7 +26,7 @@
                                 <button type="button" class="btn-ghost !px-3" @click="open = !open" @click.outside="open = false" :aria-expanded="open" aria-label="{{ __('More') }}">•••</button>
                                 <div x-show="open" x-cloak x-transition.origin.top.right class="absolute right-0 z-20 mt-1 w-52 overflow-hidden rounded-2xl border border-warmborder bg-paper py-1 text-sm shadow-xl dark:border-[#4B3035] dark:bg-raised">
                                     <button type="button" data-report="user:{{ $profile->id }}" data-report-name="{{ '@' . $profile->username }}" @click="open = false" class="block w-full px-4 py-2.5 text-left hover:bg-parchment dark:hover:bg-white/5">{{ __('Report…') }}</button>
-                                    <form method="POST" action="{{ route('users.block', $profile->username) }}" onsubmit="return confirm('Block {{ '@' . $profile->username }}? They won’t be able to see your profile, follow you or message you. They won’t be told.')">
+                                    <form method="POST" action="{{ route('users.block', $profile->username) }}" data-confirm="Block {{ '@' . $profile->username }}? They won’t be able to see your profile, follow you or message you. They won’t be told.">
                                         @csrf
                                         <button class="block w-full px-4 py-2.5 text-left font-semibold text-red-700 hover:bg-parchment dark:text-red-300 dark:hover:bg-white/5">{{ __('Block') }}</button>
                                     </form>

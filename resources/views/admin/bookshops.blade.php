@@ -35,7 +35,7 @@
                     <button class="btn-primary min-h-0 py-2">Save</button>
                 </div>
             </form>
-            <form method="POST" action="{{ route('admin.bookshops.destroy', $shop) }}" class="-mt-4 text-right" onsubmit="return confirm('Remove {{ $shop->name }}?')">@csrf @method('DELETE')
+            <form method="POST" action="{{ route('admin.bookshops.destroy', $shop) }}" class="-mt-4 text-right" data-confirm="Remove {{ $shop->name }}?">@csrf @method('DELETE')
                 <button class="text-xs font-semibold text-red-700 underline dark:text-red-300">Remove {{ $shop->name }}</button>
             </form>
         @endforeach

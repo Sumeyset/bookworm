@@ -48,7 +48,7 @@
                         <input name="body" maxlength="280" autocomplete="off" placeholder="A whisper…" class="bw-input min-w-0 flex-1 py-2" aria-label="Message">
                         <button class="btn-primary min-h-0 py-2">Send</button>
                     </form>
-                    <form method="POST" action="{{ route('rooms.leave', $room) }}" class="mt-3 text-center" onsubmit="return confirm('{{ $room->host_id === auth()->id() ? 'Leave and end the session for everyone?' : 'Leave this room?' }}')">
+                    <form method="POST" action="{{ route('rooms.leave', $room) }}" class="mt-3 text-center" data-confirm="{{ $room->host_id === auth()->id() ? 'Leave and end the session for everyone?' : 'Leave this room?' }}">
                         @csrf @method('DELETE')
                         <button class="text-sm font-semibold text-tan hover:text-burgundy hover:underline">Leave</button>
                     </form>

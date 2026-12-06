@@ -24,7 +24,7 @@
                 <input type="password" name="current_password" required autocomplete="current-password" class="bw-input mt-1 block w-56 py-2 text-sm">
             </label>
             <button class="btn-ghost min-h-0 py-2">{{ __('New recovery codes') }}</button>
-            <button formaction="{{ route('two-factor.disable') }}" name="_method" value="DELETE" class="btn-ghost min-h-0 py-2 !text-red-700 dark:!text-red-300" onclick="return confirm(this.dataset.confirm)" data-confirm="{{ __('Turn off two-step sign-in?') }}">{{ __('Turn off') }}</button>
+            <button formaction="{{ route('two-factor.disable') }}" name="_method" value="DELETE" class="btn-ghost min-h-0 py-2 !text-red-700 dark:!text-red-300" data-confirm="{{ __('Turn off two-step sign-in?') }}">{{ __('Turn off') }}</button>
         </form>
     @elseif ($pending)
         <p class="text-sm leading-6 text-walnut dark:text-[#d4c2b9]">{{ __('1. Open an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…) and scan this code — or type the key by hand.') }}</p>

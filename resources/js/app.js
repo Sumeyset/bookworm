@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import { attachReaderSuggest, fetchReaders, markMatch, readerAvatar, readerMeta } from './reader-search.js';
+import './page-actions.js';
 
 window.Alpine = Alpine;
 

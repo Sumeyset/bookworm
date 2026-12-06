@@ -50,7 +50,7 @@
                             </button>
                             <div x-show="open" x-cloak x-transition.origin.top.right class="absolute right-0 z-30 mt-1 w-52 overflow-hidden rounded-2xl border border-warmborder bg-paper py-1 text-sm shadow-xl dark:border-[#4B3035] dark:bg-raised">
                                 <button type="button" data-report="user:{{ $other->id }}" data-report-name="{{ '@' . $other->username }}" @click="open = false" class="block w-full px-4 py-2.5 text-left hover:bg-parchment dark:hover:bg-white/5">{{ __('Report…') }}</button>
-                                <form method="POST" action="{{ route('users.block', $other->username) }}" onsubmit="return confirm('Block {{ '@' . $other->username }}? They won’t be able to message you, see your profile or follow you.')">
+                                <form method="POST" action="{{ route('users.block', $other->username) }}" data-confirm="Block {{ '@' . $other->username }}? They won’t be able to message you, see your profile or follow you.">
                                     @csrf
                                     <button class="block w-full px-4 py-2.5 text-left font-semibold text-red-700 hover:bg-parchment dark:text-red-300 dark:hover:bg-white/5">{{ __('Block') }}</button>
                                 </form>
@@ -77,7 +77,7 @@
                             <p class="text-sm text-ink dark:text-[#F4E9E2]"><b>{{ $other->name }}</b> {{ __('wants to send you a message.') }}</p>
                             <p class="text-xs text-tan">{{ __('Accept to move this chat to your inbox. They won’t know you’ve seen it until you accept or reply.') }}</p>
                             <div class="mt-3 flex gap-2">
-                                <form method="POST" action="{{ route('messages.destroy', $active) }}" class="flex-1" onsubmit="return confirm('Delete this request?')">@csrf @method('DELETE')<button class="btn-ghost w-full min-h-0 py-2 !text-red-700 dark:!text-red-300">{{ __('Delete') }}</button></form>
+                                <form method="POST" action="{{ route('messages.destroy', $active) }}" class="flex-1" data-confirm="Delete this request?">@csrf @method('DELETE')<button class="btn-ghost w-full min-h-0 py-2 !text-red-700 dark:!text-red-300">{{ __('Delete') }}</button></form>
                                 <form method="POST" action="{{ route('messages.accept', $active) }}" class="flex-1">@csrf<button class="btn-primary w-full min-h-0 py-2">{{ __('Accept') }}</button></form>
                             </div>
                         </div>

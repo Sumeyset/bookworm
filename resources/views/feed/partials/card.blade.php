@@ -42,7 +42,7 @@
                     <button type="button" data-report="{{ $isReview ? 'review' : 'post' }}:{{ $item->id }}" @click="menu = false" class="block w-full px-4 py-2.5 text-left hover:bg-parchment dark:hover:bg-white/5">Report…</button>
                 @endif
                 @if (! $isReview && $item->user_id === auth()->id())
-                    <form method="POST" action="{{ route('posts.destroy', $item) }}" onsubmit="return confirm('Delete this post?')">
+                    <form method="POST" action="{{ route('posts.destroy', $item) }}" data-confirm="Delete this post?">
                         @csrf @method('DELETE')
                         <button class="block w-full px-4 py-2.5 text-left font-semibold text-red-700 hover:bg-parchment dark:text-red-300 dark:hover:bg-white/5">Delete</button>
                     </form>

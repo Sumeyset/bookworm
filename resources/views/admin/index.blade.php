@@ -63,7 +63,7 @@
                                 <span class="text-walnut dark:text-[#d4c2b9]">{{ $readerBook->author_name ? '· ' . $readerBook->author_name : '' }}</span>
                                 <span class="block text-xs text-tan">by {{ $readerBook->addedBy ? '@' . $readerBook->addedBy->username : 'a deleted account' }} · {{ $readerBook->created_at?->diffForHumans() }} · on {{ $readerBook->shelf_items_count }} {{ Str::plural('shelf', $readerBook->shelf_items_count) }}</span>
                             </span>
-                            <form method="POST" action="{{ route('admin.books.destroy', $readerBook) }}" onsubmit="return confirm('Remove this book from every shelf?')">@csrf @method('DELETE')
+                            <form method="POST" action="{{ route('admin.books.destroy', $readerBook) }}" data-confirm="Remove this book from every shelf?">@csrf @method('DELETE')
                                 <button class="btn-ghost min-h-0 py-1.5 text-xs !text-red-700 dark:!text-red-300">Remove</button>
                             </form>
                         </li>
@@ -126,7 +126,7 @@
                                 </td>
                                 <td class="text-right">
                                     @unless ($u->is_admin)
-                                        <form method="POST" action="{{ route('admin.users.suspend', $u) }}" @if ($u->suspended_at) onsubmit="return confirm('Lift the suspension?')" @else onsubmit="const r = prompt('Why are you suspending @{{ $u->username }}? They will see this reason.'); if (!r) return false; this.reason.value = r;" @endif>@csrf<input type="hidden" name="reason">
+                                        <form method="POST" action="{{ route('admin.users.suspend', $u) }}" @if ($u->suspended_at) data-confirm="Lift the suspension?" @else data-ask-reason="Why are you suspending {{ '@' . $u->username }}? They will see this reason." @endif>@csrf<input type="hidden" name="reason">
                                             <button class="btn-ghost min-h-0 py-1.5 text-xs">{{ $u->suspended_at ? 'Unsuspend' : 'Suspend' }}</button>
                                         </form>
                                     @endunless

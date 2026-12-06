@@ -5,7 +5,7 @@
     <label class="lang-switch__label">
         <span aria-hidden="true">🌐</span>
         <span class="sr-only">{{ __('Language') }}</span>
-        <select name="locale" onchange="this.form.submit()" aria-label="{{ __('Language') }}">
+        <select name="locale" data-autosubmit aria-label="{{ __('Language') }}">
             @foreach (config('app.locales') as $code => $name)
                 <option value="{{ $code }}" @selected(app()->getLocale() === $code) lang="{{ $code }}">{{ $name }}</option>
             @endforeach

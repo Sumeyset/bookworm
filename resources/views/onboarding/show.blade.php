@@ -65,7 +65,7 @@
         </form>
         <form id="skip-onboarding" method="POST" action="{{ route('onboarding.skip') }}">@csrf</form>
     </div>
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         const onboarding = document.querySelector('[data-onboarding]');
         if (onboarding) {
             const steps = [...onboarding.querySelectorAll('[data-onboarding-step]')];

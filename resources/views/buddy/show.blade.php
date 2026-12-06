@@ -180,7 +180,7 @@
                                     <button class="btn-primary w-full min-h-0 py-2">Send invitations</button>
                                 </form>
                             @endif
-                            <form method="POST" action="{{ route('buddy.leave', $read) }}" class="mt-3 text-center" onsubmit="return confirm('Leave this buddy read?')">
+                            <form method="POST" action="{{ route('buddy.leave', $read) }}" class="mt-3 text-center" data-confirm="Leave this buddy read?">
                                 @csrf @method('DELETE')
                                 <button class="text-sm font-semibold text-tan hover:text-burgundy hover:underline">Leave buddy read</button>
                             </form>

@@ -118,7 +118,7 @@
                                                         <p class="mb-1 px-1 text-xs text-tan">
                                                             <span class="font-semibold text-ink dark:text-[#F4E9E2]">{{ $mine ? 'You' : $post->user->name }}</span> · {{ $post->created_at->diffForHumans(short: true) }}
                                                             @if ($mine || $isOwner)
-                                                                <form method="POST" action="{{ route('clubs.posts.destroy', [$club, $post]) }}" class="inline" onsubmit="return confirm('Remove this message?')">@csrf @method('DELETE')<button class="ml-1 hover:text-burgundy hover:underline">remove</button></form>
+                                                                <form method="POST" action="{{ route('clubs.posts.destroy', [$club, $post]) }}" class="inline" data-confirm="Remove this message?">@csrf @method('DELETE')<button class="ml-1 hover:text-burgundy hover:underline">remove</button></form>
                                                             @endif
                                                             @unless ($mine)
                                                                 <button type="button" data-report="club_post:{{ $post->id }}" class="ml-1 hover:text-burgundy hover:underline">report</button>
@@ -203,7 +203,7 @@
                                     @endif
                                 </div>
                                 @if ($isOwner && $member->id !== $me->id)
-                                    <form method="POST" action="{{ route('clubs.members.remove', [$club, $member]) }}" onsubmit="return confirm('Remove {{ $member->name }} from the club?')">@csrf @method('DELETE')<button class="text-xs text-tan hover:text-burgundy" aria-label="Remove {{ $member->name }}">✕</button></form>
+                                    <form method="POST" action="{{ route('clubs.members.remove', [$club, $member]) }}" data-confirm="Remove {{ $member->name }} from the club?">@csrf @method('DELETE')<button class="text-xs text-tan hover:text-burgundy" aria-label="Remove {{ $member->name }}">✕</button></form>
                                 @endif
                             </li>
                         @endforeach
@@ -227,7 +227,7 @@
                                     <button class="btn-primary w-full min-h-0 py-2">Send invitations</button>
                                 </form>
                             @endif
-                            <form method="POST" action="{{ route('clubs.leave', $club) }}" class="mt-3 text-center" onsubmit="return confirm('{{ $isOwner ? 'Leave the club? It will pass to the longest-standing member (or close if you are the only one).' : 'Leave this club?' }}')">
+                            <form method="POST" action="{{ route('clubs.leave', $club) }}" class="mt-3 text-center" data-confirm="{{ $isOwner ? 'Leave the club? It will pass to the longest-standing member (or close if you are the only one).' : 'Leave this club?' }}">
                                 @csrf @method('DELETE')
                                 <button class="text-sm font-semibold text-tan hover:text-burgundy hover:underline">Leave club</button>
                             </form>
@@ -241,7 +241,7 @@
                         @if ($shelfBooks->isEmpty())
                             <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">Add the book to your shelf first, then pick it here. <a href="{{ route('books.index') }}" class="font-semibold text-burgundy underline dark:text-[#F0A8B4]">Find a book</a></p>
                         @else
-                            <form method="POST" action="{{ route('clubs.rounds.store', $club) }}" class="mt-3 space-y-3" @if ($round) onsubmit="return confirm('Start a new book? The current one moves to “Books we’ve read”.')" @endif>
+                            <form method="POST" action="{{ route('clubs.rounds.store', $club) }}" class="mt-3 space-y-3" @if ($round) data-confirm="Start a new book? The current one moves to “Books we’ve read”." @endif>
                                 @csrf
                                 <div>
                                     <label for="round-book" class="block text-sm font-semibold text-ink dark:text-[#F4E9E2]">Book (from your shelf)</label>

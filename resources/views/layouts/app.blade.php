@@ -19,7 +19,7 @@
         @include('layouts.partials.meta')
         @include('layouts.partials.head-assets')
         {{-- Instant pages: browsers that support it fetch a page when you hover or press a link. --}}
-        <script type="speculationrules">
+        <script type="speculationrules" nonce="{{ Vite::cspNonce() }}">
             {"prefetch": [{"where": {"and": [
                 {"href_matches": "/*"},
                 {"not": {"href_matches": ["/logout", "/notifications/*", "/messages/to/*", "/import/*", "/books/*/pdfs/*/file", "/messages/attachments/*", "/*\\?*"]}},

@@ -24,7 +24,7 @@
                     @yield('actions')
                 @else
                     <a href="{{ url('/') }}" class="btn-primary">{{ __('Back to Bookworm') }}</a>
-                    <button type="button" onclick="history.length > 1 ? history.back() : location.assign('/')" class="btn-ghost">{{ __('Go back') }}</button>
+                    <button type="button" data-back class="btn-ghost">{{ __('Go back') }}</button>
                 @endif
             </div>
             <p class="mt-8 text-xs text-tan dark:text-[#c7a491]">{{ __('Error') }} @yield('code') · {{ __('If this keeps happening, try again in a few minutes.') }}</p>

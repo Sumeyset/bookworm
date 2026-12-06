@@ -54,7 +54,7 @@
         @endif
     </div>
 </form>
-<script>
+<script nonce="{{ Vite::cspNonce() }}">
     // Fill in the reader's time zone from their browser, so reminders come at their own hour.
     document.querySelectorAll('[data-detect-timezone]').forEach((input) => {
         try {
@@ -77,7 +77,7 @@
             <span class="text-sm text-tan" data-push-note></span>
         </div>
     </div>
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         (() => {
             const box = document.querySelector('[data-push-settings]');
             const button = box.querySelector('[data-push-toggle]');
