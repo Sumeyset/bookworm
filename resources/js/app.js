@@ -392,6 +392,7 @@ Alpine.data('composer', ({ cards = [], books = [], old = null, maxPhotos = 10 } 
     page: '',
     caption: '',
     thought: '',
+    spoiler: false,
     onCard: false,
     design: 'wine',
     font: 'serif',
@@ -439,6 +440,7 @@ Alpine.data('composer', ({ cards = [], books = [], old = null, maxPhotos = 10 } 
             this.cardId = old.cardId;
             this.bookId = old.bookId;
             this.page = old.page || '';
+            this.spoiler = Boolean(old.spoiler);
             if (old.kind === 'thought') this.thought = old.body || ''; else this.caption = old.body || '';
             this.onCard = Boolean(old.design);
             this.design = old.design || 'wine';
@@ -458,6 +460,7 @@ Alpine.data('composer', ({ cards = [], books = [], old = null, maxPhotos = 10 } 
     open({ kind = null, cardId = null } = {}) {
         this.isOpen = true;
         this.submitting = false;
+        this.spoiler = false;
         if (cardId && this.cards.some((card) => card.id === cardId)) {
             this.kind = 'quote';
             this.source = 'saved';

@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Comment extends Model
 {
-    protected $fillable = ['user_id', 'commentable_type', 'commentable_id', 'body'];
+    protected $fillable = ['user_id', 'commentable_type', 'commentable_id', 'body', 'is_spoiler'];
+
+    protected function casts(): array
+    {
+        return ['is_spoiler' => 'boolean'];
+    }
 
     public function user(): BelongsTo
     {

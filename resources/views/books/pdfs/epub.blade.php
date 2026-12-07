@@ -33,6 +33,7 @@
             </header>
 
             <div class="epub__stage">
+                <div class="reader-scene" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
                 <button type="button" class="epub__turn epub__turn--prev" data-epub-prev aria-label="{{ __('Previous page') }}">‹</button>
                 <div class="epub__page" data-epub-view></div>
                 <button type="button" class="epub__turn epub__turn--next" data-epub-next aria-label="{{ __('Next page') }}">›</button>
@@ -47,6 +48,15 @@
                     <div class="epub__choices">
                         @foreach (['paper' => __('Paper'), 'sepia' => __('Sepia'), 'night' => __('Night')] as $key => $label)
                             <button type="button" data-epub-theme="{{ $key }}" class="epub__swatch epub__swatch--{{ $key }}">{{ $label }}</button>
+                        @endforeach
+                    </div>
+                    <p class="epub__label">{{ __('Reading places') }}</p>
+                    <div class="reader-places">
+                        @foreach (\App\Support\ReadingPlaces::all() as $key => $place)
+                            <button type="button" data-epub-theme="{{ $key }}" class="place-swatch place-swatch--{{ $key }}">
+                                <span class="place-swatch__scene" aria-hidden="true"><b>{{ __('Aa') }}</b></span>
+                                <span>{{ $place['emoji'] }} {{ __($place['name']) }}</span>
+                            </button>
                         @endforeach
                     </div>
                     <p class="epub__label">{{ __('Font') }}</p>

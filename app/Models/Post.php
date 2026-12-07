@@ -26,7 +26,9 @@ class Post extends Model
 
     public const MAX_PHOTOS = 10;
 
-    protected $fillable = ['user_id', 'type', 'body', 'quote_text', 'quote_page', 'book_id', 'quote_card_id', 'card_style', 'card_font', 'photo_ratio'];
+    protected $fillable = ['user_id', 'type', 'body', 'quote_text', 'quote_page', 'book_id', 'quote_card_id', 'card_style', 'card_font', 'photo_ratio', 'is_spoiler'];
+
+    protected $casts = ['is_spoiler' => 'boolean'];
 
     protected static function booted(): void
     {

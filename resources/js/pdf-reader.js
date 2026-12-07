@@ -312,6 +312,9 @@ function initializeReader(reader) {
         if (!$(`[data-setting="theme"][data-value="${settings.theme}"]`)) settings.theme = defaultSettings().theme;
         reader.dataset.theme = settings.theme;
         reader.dataset.tone = $(`[data-setting="theme"][data-value="${settings.theme}"]`)?.dataset.tone || 'light';
+        // Reading places (medieval, starship…) draw scenery around the page.
+        if ($(`[data-setting="theme"][data-value="${settings.theme}"]`)?.dataset.place) reader.dataset.place = settings.theme;
+        else delete reader.dataset.place;
         reader.dataset.align = settings.align;
         reader.dataset.view = settings.view;
         reader.style.setProperty('--reader-font', FONTS[settings.font] || FONTS.literata);

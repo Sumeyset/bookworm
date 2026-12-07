@@ -47,6 +47,7 @@ use App\Http\Controllers\ShelfEntryController;
 use App\Http\Controllers\ShelfNoteController;
 use App\Http\Controllers\ShelfStyleController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SpoilerController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WelcomeController;
@@ -179,6 +180,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/react/{type}/{id}/like', [ReactionController::class, 'like'])->whereIn('type', ['post', 'review'])->whereNumber('id')->middleware('throttle:reactions')->name('reactions.like');
     Route::post('/react/{type}/{id}/comments', [ReactionController::class, 'comment'])->whereIn('type', ['post', 'review'])->whereNumber('id')->middleware('throttle:posting')->name('reactions.comment');
     Route::delete('/comments/{comment}', [ReactionController::class, 'destroyComment'])->name('comments.destroy');
+    Route::patch('/spoiler/{type}/{id}', SpoilerController::class)->whereIn('type', ['comment', 'review', 'post'])->whereNumber('id')->middleware('throttle:reactions')->name('spoiler.toggle');
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

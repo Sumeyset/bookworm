@@ -11,9 +11,11 @@
     $verb = $isReview ? ($item->body ? 'reviewed' : 'rated') : null;
     $caption = $isReview ? $item->body : (($isQuote || $hasPhotos || ! $hasCard) ? $item->body : null);
     $comments = $item->comments;
+    $veiled = $item->is_spoiler && $item->user_id !== auth()->id();
+    $veilMedia = $veiled && ($hasPhotos || $hasCard);
     $creditMeta = collect([$item->book?->author_name, ! $isReview && $item->quote_page ? 'p. ' . $item->quote_page : null])->filter()->implode(' · ');
 @endphp
-<article id="{{ $key }}" class="ig-post scroll-mt-28" x-data="{ menu: false, all: false, more: false }">
+<article id="{{ $key }}" class="ig-post scroll-mt-28" x-data="{ menu: false, all: false, more: false, veiled: @js($veiled) }">
     {{-- Header --}}
     <header class="ig-post__head">
         <a href="{{ route('users.show', $item->user->username) }}" class="ig-ring focus-ring" aria-label="{{ $item->user->name }}’s profile">
@@ -24,6 +26,7 @@
                 <a href="{{ route('users.show', $item->user->username) }}" class="font-semibold text-ink hover:underline dark:text-[#F4E9E2]">{{ $item->user->username ?? $item->user->name }}</a>
                 @if ($verb)<span class="text-tan"> {{ $verb }}</span>@endif
                 <span class="text-tan"> · <time datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->diffForHumans(short: true) }}</time></span>
+                @if ($item->is_spoiler)<span class="bw-spoiler-tag ml-1">🙈 {{ __('Spoiler') }}</span>@endif
             </p>
             @if ($item->book)
                 <a href="{{ route('books.show', $item->book) }}" class="block truncate text-xs text-walnut hover:underline dark:text-[#d4c2b9]">{{ $item->book->title }}</a>
@@ -41,6 +44,12 @@
                 @if ($item->user_id !== auth()->id())
                     <button type="button" data-report="{{ $isReview ? 'review' : 'post' }}:{{ $item->id }}" @click="menu = false" class="block w-full px-4 py-2.5 text-left hover:bg-parchment dark:hover:bg-white/5">{{ __('Report…') }}</button>
                 @endif
+                @if ($item->user_id === auth()->id())
+                    <form method="POST" action="{{ route('spoiler.toggle', [$isReview ? 'review' : 'post', $item->id]) }}">
+                        @csrf @method('PATCH')
+                        <button class="block w-full px-4 py-2.5 text-left hover:bg-parchment dark:hover:bg-white/5">🙈 {{ $item->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button>
+                    </form>
+                @endif
                 @if (! $isReview && $item->user_id === auth()->id())
                     <form method="POST" action="{{ route('posts.destroy', $item) }}" data-confirm="{{ __('Delete this post?') }}">
                         @csrf @method('DELETE')
@@ -52,6 +61,8 @@
     </header>
 
     {{-- Media --}}
+    <div class="ig-veil" :class="veiled && 'is-veiled'">
+    @if ($veilMedia)<button type="button" class="bw-spoiler__veil" x-show="veiled" @click.stop="veiled = false"><span aria-hidden="true">🙈</span> <b>{{ __('Spoiler') }}</b> <span>· {{ __('tap to show') }}</span></button>@endif
     @if ($hasPhotos)
         <div class="ig-post__media" data-double-like>
             <div class="ig-carousel ig-ratio--{{ $item->photoRatio() }}" data-carousel>
@@ -94,6 +105,8 @@
         </div>
     @endif
 
+    </div>
+
     {{-- Actions --}}
     <div class="ig-actions {{ $photos->count() > 1 ? 'relative' : '' }}">
         @if ($photos->count() > 1)
@@ -120,6 +133,8 @@
     <div class="ig-body text-ink dark:text-[#F4E9E2]">
         <p class="ig-likes"><span data-like-total="{{ $key }}" data-count="{{ $item->likes_count }}">{{ trans_choice(':count like|:count likes', $item->likes_count) }}</span></p>
 
+        <div class="ig-veil" :class="veiled && 'is-veiled'">
+        @if ($veiled && ! $veilMedia && ($caption || (! $isReview && ! $hasCard && ! $hasPhotos)))<button type="button" class="bw-spoiler__veil" x-show="veiled" @click.stop="veiled = false"><span aria-hidden="true">🙈</span> <b>{{ __('Spoiler') }}</b> <span>· {{ __('tap to show') }}</span></button>@endif
         @if (! $isReview && ! $hasCard && ! $hasPhotos)
             {{-- A plain thought: the words are the post. --}}
             <p class="mt-1 whitespace-pre-line break-words text-[17px] leading-7">{{ $item->body }}</p>
@@ -129,6 +144,7 @@
                 <button type="button" x-show="!more" @click="more = true" class="text-sm text-tan hover:underline">{{ __('more') }}</button>
             @endif
         @endif
+        </div>
 
         <p class="ig-time"><time datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->diffForHumans() }}</time></p>
     </div>
@@ -163,11 +179,20 @@
                                         @csrf @method('DELETE')
                                         <button class="ml-1 text-tan hover:text-burgundy" aria-label="{{ __('Delete reply') }}">{{ __('Delete') }}</button>
                                     </form>
-                                @else
+                                @endif
+                                @if ($comment->user_id === auth()->id() || $item->user_id === auth()->id())
+                                    <form method="POST" action="{{ route('spoiler.toggle', ['comment', $comment->id]) }}" class="inline opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                                        @csrf @method('PATCH')
+                                        <button class="ml-1 text-tan hover:text-burgundy">{{ $comment->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button>
+                                    </form>
+                                @endif
+                                @if ($comment->user_id !== auth()->id())
                                     <button type="button" data-report="comment:{{ $comment->id }}" class="ml-1 text-tan opacity-0 transition hover:text-burgundy group-hover:opacity-100 focus:opacity-100" aria-label="{{ __('Report reply') }}">{{ __('Report') }}</button>
                                 @endif
                             </div>
-                            <p class="mt-0.5 whitespace-pre-line break-words text-sm leading-6 text-ink dark:text-[#F4E9E2]">{{ $comment->body }}</p>
+                            <x-spoiler :on="$comment->is_spoiler" :mine="$comment->user_id === auth()->id()" class="mt-0.5">
+                                <p class="whitespace-pre-line break-words text-sm leading-6 text-ink dark:text-[#F4E9E2]">{{ $comment->body }}</p>
+                            </x-spoiler>
                         </div>
                     </li>
                 @endforeach
@@ -179,6 +204,10 @@
             <x-avatar :src="auth()->user()->profile_photo_url" :name="auth()->user()->name" size="sm" />
             <label class="sr-only" for="reply-{{ $key }}">{{ __('Add a reply') }}</label>
             <input x-ref="reply" id="reply-{{ $key }}" name="body" maxlength="1000" required autocomplete="off" placeholder="{{ __('Add a reply…') }}" class="min-w-0 flex-1 border-0 bg-transparent px-0 py-1.5 text-sm placeholder:text-tan/70 focus:ring-0">
+            <label class="shrink-0 cursor-pointer" title="{{ __('Contains spoilers') }}">
+                <input type="checkbox" name="spoiler" value="1" class="peer sr-only">
+                <span class="inline-flex h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-tan opacity-70 transition hover:opacity-100 peer-checked:bg-[#F6E3E6] peer-checked:text-burgundy peer-checked:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-burgundy/40 dark:peer-checked:bg-white/10 dark:peer-checked:text-[#E9A2AE]"><span aria-hidden="true">🙈</span><span class="sr-only">{{ __('Contains spoilers') }}</span></span>
+            </label>
             <button type="submit" class="text-sm font-semibold text-burgundy hover:text-burgundy-hover dark:text-[#E9A2AE]">{{ __('Post') }}</button>
         </form>
     </section>

@@ -33,16 +33,24 @@
                         @if ($comment->user_id === auth()->id())
                             <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="inline">@csrf @method('DELETE')<button class="ml-1 underline hover:text-burgundy">{{ __('Delete') }}</button></form>
                         @endif
+                        @if ($comment->user_id === auth()->id() || $item->user_id === auth()->id())
+                            <form method="POST" action="{{ route('spoiler.toggle', ['comment', $comment->id]) }}" class="inline">@csrf @method('PATCH')<button class="ml-1 underline hover:text-burgundy">{{ $comment->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button></form>
+                        @endif
                     </p>
-                    <p class="mt-0.5 whitespace-pre-line break-words text-sm text-ink dark:text-[#F4E9E2]">{{ $comment->body }}</p>
+                    <x-spoiler :on="$comment->is_spoiler" :mine="$comment->user_id === auth()->id()" class="mt-0.5">
+                        <p class="whitespace-pre-line break-words text-sm text-ink dark:text-[#F4E9E2]">{{ $comment->body }}</p>
+                    </x-spoiler>
                 </div>
             </div>
         @endforeach
-        <form method="POST" action="{{ route('reactions.comment', [$type, $item->id]) }}" class="flex items-end gap-2">
+        <form method="POST" action="{{ route('reactions.comment', [$type, $item->id]) }}" id="reply-form-{{ $type }}-{{ $item->id }}" class="flex items-end gap-2">
             @csrf
             <label class="sr-only" for="reply-{{ $type }}-{{ $item->id }}">{{ __('Write a reply') }}</label>
             <textarea x-ref="reply" id="reply-{{ $type }}-{{ $item->id }}" name="body" rows="1" maxlength="1000" required placeholder="{{ __('Write a reply…') }}" class="bw-input min-h-10 flex-1 resize-none py-2 text-sm" @keydown.enter.prevent.exact="$el.form.requestSubmit()"></textarea>
             <button type="submit" class="btn-primary min-h-10 px-4 py-2">{{ __('Reply') }}</button>
         </form>
+        <label class="spoiler-check -mt-1" for="reply-spoiler-{{ $type }}-{{ $item->id }}">
+            <input type="checkbox" id="reply-spoiler-{{ $type }}-{{ $item->id }}" name="spoiler" value="1" form="reply-form-{{ $type }}-{{ $item->id }}"> 🙈 {{ __('Contains spoilers') }}
+        </label>
     </div>
 </div>

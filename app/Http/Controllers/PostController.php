@@ -62,6 +62,7 @@ class PostController extends Controller
             'card_style' => $validated['card_style'] ?? null,
             'card_font' => $validated['card_font'] ?? null,
             'photo_ratio' => $photos ? ($validated['photo_ratio'] ?? 'square') : null,
+            'is_spoiler' => $request->boolean('spoiler'),
         ]);
 
         if ($validated['type'] === 'quote') {

@@ -11,14 +11,14 @@ import { t } from './i18n.js';
 // Nunito Sans (the site's own font) instead of a random system font.
 const FONT_FILES = import.meta.glob([
     '/node_modules/@fontsource/{literata,eb-garamond,nunito-sans}/files/*-{latin,latin-ext,cyrillic}-400-normal.woff2',
-    '/node_modules/@fontsource/atkinson-hyperlegible/files/*-{latin,latin-ext}-400-normal.woff2',
+    '/node_modules/@fontsource/{atkinson-hyperlegible,uncial-antiqua}/files/*-{latin,latin-ext}-400-normal.woff2',
 ], { query: '?url', import: 'default', eager: true });
 const SUBSET_RANGES = {
     latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
     'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
     cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116',
 };
-const FONT_NAMES = { literata: 'Literata', 'eb-garamond': 'EB Garamond', 'atkinson-hyperlegible': 'Atkinson Hyperlegible', 'nunito-sans': 'Nunito Sans' };
+const FONT_NAMES = { literata: 'Literata', 'eb-garamond': 'EB Garamond', 'atkinson-hyperlegible': 'Atkinson Hyperlegible', 'nunito-sans': 'Nunito Sans', 'uncial-antiqua': 'Uncial Antiqua' };
 const FONT_FACES = Object.entries(FONT_FILES).map(([file, url]) => {
     const [, family, subset] = file.match(/files\/(.+?)-(latin-ext|latin|cyrillic)-400-normal/);
     return `@font-face { font-family: "${FONT_NAMES[family]}"; src: url("${new URL(url, window.location.href).href}") format("woff2"); font-display: swap; unicode-range: ${SUBSET_RANGES[subset]}; }`;
@@ -29,6 +29,29 @@ const THEMES = {
     sepia: { body: { background: '#f4ead5', color: '#4a3524' } },
     night: { body: { background: '#1d1416', color: '#e9ddd4' }, a: { color: '#f0a8b4' } },
 };
+
+// Reading places: the page itself is drawn behind the book's frame (with the scenery around it),
+// so the book's own background stays see-through and only the ink and headings change.
+const place = (ink, accent, heading, extra = {}) => ({
+    body: { background: 'transparent !important', color: `${ink} !important` },
+    a: { color: `${accent} !important` },
+    'h1, h2, h3': { 'font-family': `${heading} !important`, color: `${accent} !important` },
+    ...extra,
+});
+const PLACES = {
+    medieval: place('#2b1a0e', '#9b1c1c', '"Uncial Antiqua", "EB Garamond", Georgia, serif', {
+        'h1 + p::first-letter, h2 + p::first-letter, h3 + p::first-letter': {
+            float: 'left', 'font-family': '"Uncial Antiqua", Georgia, serif', 'font-size': '3.1em', 'line-height': '.85', margin: '.06em .1em 0 0', color: '#9b1c1c',
+        },
+    }),
+    library: place('#2a1d16', '#6d1a2b', 'Lora, Georgia, serif'),
+    space: place('#dbe4ff', '#7cc4ff', '"Nunito Sans", system-ui, sans-serif'),
+    seaside: place('#1f3447', '#1f6f8b', 'Lora, Georgia, serif'),
+    teahouse: place('#2a2622', '#9c2f2f', '"EB Garamond", Georgia, serif'),
+    desert: place('#f1dcb4', '#e0a458', 'Lora, Georgia, serif'),
+};
+const DARK = ['night', 'space', 'desert'];
+Object.assign(THEMES, PLACES);
 
 const root = document.querySelector('[data-epub-reader]');
 if (root) {
@@ -56,6 +79,7 @@ if (root) {
         if (settings.font !== 'original') rendition.themes.override('font-family', `"${settings.font}", "Nunito Sans", Georgia, serif`);
         else rendition.themes.override('font-family', '');
         root.dataset.theme = settings.theme;
+        if (PLACES[settings.theme]) root.dataset.place = settings.theme; else delete root.dataset.place;
         $('[data-epub-size-label]').textContent = `${settings.size}%`;
         root.querySelectorAll('[data-epub-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.epubTheme === settings.theme)));
         root.querySelectorAll('[data-epub-font]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.epubFont === settings.font)));
@@ -83,7 +107,7 @@ if (root) {
             },
             onModeChange: () => closePanels(),
             adapter: {
-                tone: () => (settings.theme === 'night' ? 'dark' : 'light'),
+                tone: () => (DARK.includes(settings.theme) ? 'dark' : 'light'),
                 begin(x, y) {
                     const rect = pageRect();
                     if (!currentCfi || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return null;

@@ -145,6 +145,9 @@
                         <x-input-label for="review-body" :value="__('Your thoughts (optional)')" />
                         <textarea id="review-body" name="body" rows="4" maxlength="3000"
                                   class="mt-1 block w-full rounded-lg border-warmborder bg-paper text-sm text-ink shadow-sm focus:border-burgundy focus:ring-burgundy/20 dark:border-[#4B3035] dark:bg-[#201317] dark:text-[#f4e9e2]">{{ old('body', $myReview->body ?? '') }}</textarea>
+                        <label class="spoiler-check mt-2">
+                            <input type="checkbox" name="spoiler" value="1" @checked(old('spoiler', $myReview->is_spoiler ?? false))> 🙈 {{ __('My review contains spoilers') }}
+                        </label>
                         <x-input-error :messages="$errors->get('body')" class="mt-2" />
                     </div>
                     @php($myMoods = old('moods', $myReview->moods ?? []))
@@ -247,7 +250,9 @@
                                 <span class="text-xs text-[#9a8579] dark:text-[#b39d93]">{{ $review->created_at->diffForHumans() }}</span>
                             </div>
                             @if ($review->body)
-                                <p class="mt-2 whitespace-pre-line break-words text-sm leading-6 text-[#564541] dark:text-[#e3d3ca]">{{ $review->body }}</p>
+                                <x-spoiler :on="$review->is_spoiler" :mine="$review->user_id === auth()->id()" class="mt-2">
+                                    <p class="whitespace-pre-line break-words text-sm leading-6 text-[#564541] dark:text-[#e3d3ca]">{{ $review->body }}</p>
+                                </x-spoiler>
                             @endif
                         </article>
                     @empty

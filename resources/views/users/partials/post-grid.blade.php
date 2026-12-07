@@ -29,7 +29,7 @@
                     $label = $post->isQuote() ? __('Quote') : ($firstPhoto ? __('Photo post') : __('Thought'));
                 @endphp
                 <li>
-                    <a href="{{ route('posts.show', $post) }}" class="ig-tile group" aria-label="{{ $label }} · {{ trans_choice(':count like|:count likes', $post->likes_count) }}, {{ trans_choice(':count reply|:count replies', $post->comments_count) }}">
+                    <a href="{{ route('posts.show', $post) }}" @class(['ig-tile group', 'is-spoiler' => $post->is_spoiler && $post->user_id !== auth()->id()]) aria-label="{{ $label }}{{ $post->is_spoiler ? ' · ' . __('Spoiler') : '' }} · {{ trans_choice(':count like|:count likes', $post->likes_count) }}, {{ trans_choice(':count reply|:count replies', $post->comments_count) }}">
                         @if ($firstPhoto)
                             <img src="{{ $firstPhoto->url() }}" alt="" class="{{ $firstPhoto->filterClass() }}" style="object-position: {{ $firstPhoto->focus_x }}% {{ $firstPhoto->focus_y }}%" loading="lazy" decoding="async">
                         @elseif ($post->hasCard())
@@ -38,6 +38,9 @@
                             <span class="ig-tile__text">{{ $post->body }}</span>
                         @endif
 
+                        @if ($post->is_spoiler && $post->user_id !== auth()->id())
+                            <span class="ig-tile__spoiler" aria-hidden="true">🙈 {{ __('Spoiler') }}</span>
+                        @endif
                         @if ($post->photos->count() > 1)
                             <svg class="ig-tile__badge" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="2.5" fill="currentColor"/><path d="M4 16V6.5A2.5 2.5 0 0 1 6.5 4H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                         @elseif ($post->isQuote())

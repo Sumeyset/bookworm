@@ -12,11 +12,11 @@ class Review extends Model
 {
     use HasReactions;
 
-    protected $fillable = ['user_id', 'book_id', 'rating', 'body', 'moods', 'pace'];
+    protected $fillable = ['user_id', 'book_id', 'rating', 'body', 'moods', 'pace', 'is_spoiler'];
 
     protected function casts(): array
     {
-        return ['rating' => 'decimal:1', 'moods' => 'array'];
+        return ['rating' => 'decimal:1', 'moods' => 'array', 'is_spoiler' => 'boolean'];
     }
 
     protected static function booted(): void

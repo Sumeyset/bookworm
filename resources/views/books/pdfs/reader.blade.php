@@ -58,6 +58,7 @@
 
             {{-- Book / PDF stage --}}
             <div class="reader-stage" data-stage>
+                <div class="reader-scene" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
                 <button type="button" class="reader-turn reader-turn--prev" data-previous-page disabled aria-label="{{ __('Previous page') }}">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
                 </button>
@@ -224,6 +225,18 @@
                             @endforeach
                         </div>
                     @endforeach
+                </div>
+
+                <div class="reader-setting">
+                    <p class="reader-setting__label">{{ __('Reading places') }}</p>
+                    <div class="reader-places" role="radiogroup" aria-label="{{ __('Reading places') }}">
+                        @foreach (\App\Support\ReadingPlaces::all() as $value => $place)
+                            <button type="button" role="radio" class="place-swatch place-swatch--{{ $value }}" data-setting="theme" data-value="{{ $value }}" data-tone="{{ $place['tone'] }}" data-place="1">
+                                <span class="place-swatch__scene" aria-hidden="true"><b>{{ __('Aa') }}</b></span>
+                                <span>{{ $place['emoji'] }} {{ __($place['name']) }}</span>
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
 
                 <button type="button" class="reader-link" data-reset-settings>{{ __('Reset to defaults') }}</button>

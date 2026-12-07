@@ -550,3 +550,34 @@ body {
 @media (max-width: 359px) {
     .bw-header__logo .font-serif { display: none; }
 }
+
+/* Spoilers: blurred until the reader taps "show". */
+.bw-spoiler { position: relative; border-radius: .75rem; }
+.bw-spoiler__body { filter: blur(7px); user-select: none; pointer-events: none; transition: filter .3s ease; }
+.bw-spoiler.is-shown .bw-spoiler__body { filter: none; user-select: auto; pointer-events: auto; }
+.bw-spoiler__veil {
+    position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: .35rem;
+    min-height: 2.5rem; padding: .5rem 1rem; border-radius: inherit; font-size: .85rem; color: #4A1220;
+    background: rgb(251 246 239 / .55); cursor: pointer;
+}
+.bw-spoiler__veil b { font-weight: 700; }
+.bw-spoiler__veil:hover, .bw-spoiler__veil:focus-visible { background: rgb(251 246 239 / .75); outline: 2px solid #8B2A3D; outline-offset: -2px; }
+.dark .bw-spoiler__veil { color: #F4E9E2; background: rgb(32 19 23 / .55); }
+.dark .bw-spoiler__veil:hover, .dark .bw-spoiler__veil:focus-visible { background: rgb(32 19 23 / .8); outline-color: #E9A2AE; }
+.bw-spoiler-tag {
+    display: inline-flex; align-items: center; gap: .25rem; margin: 0 .35rem .15rem 0; padding: .05rem .5rem; border-radius: 999px;
+    font-size: .7rem; font-weight: 700; letter-spacing: .02em; color: #8B2A3D; background: #F6E3E6; vertical-align: middle;
+}
+.dark .bw-spoiler-tag { color: #E9A2AE; background: rgb(233 162 174 / .14); }
+.spoiler-check { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: #8a7065; cursor: pointer; user-select: none; }
+.spoiler-check input { width: 1rem; height: 1rem; border-radius: .25rem; border-color: #d9c6bb; color: #8B2A3D; }
+.spoiler-check input:focus { --tw-ring-color: rgb(139 42 61 / .25); }
+.dark .spoiler-check { color: #c7a491; }
+.ig-veil { position: relative; }
+.ig-veil.is-veiled > :not(.bw-spoiler__veil) { filter: blur(14px); user-select: none; pointer-events: none; }
+.ig-veil.is-veiled .bw-spoiler__veil { font-size: .95rem; }
+.ig-tile.is-spoiler > :not(.ig-tile__spoiler):not(.ig-tile__badge) { filter: blur(12px); }
+.ig-tile__spoiler {
+    position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700; color: #FFF8EF; background: rgb(42 26 29 / .35); text-shadow: 0 1px 2px rgb(0 0 0 / .4);
+}

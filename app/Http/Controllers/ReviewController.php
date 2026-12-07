@@ -19,6 +19,7 @@ class ReviewController extends Controller
             'moods' => ['nullable', 'array', 'max:3'],
             'moods.*' => [Rule::in(array_keys(BookInsights::MOODS))],
             'pace' => ['nullable', Rule::in(array_keys(BookInsights::PACES))],
+            'spoiler' => ['nullable', 'boolean'],
         ], ['moods.max' => __('Pick up to 3 moods.')]);
 
         $book->reviews()->updateOrCreate(
@@ -28,6 +29,7 @@ class ReviewController extends Controller
                 'body' => $validated['body'] ?? null,
                 'moods' => array_values(array_unique($validated['moods'] ?? [])) ?: null,
                 'pace' => $validated['pace'] ?? null,
+                'is_spoiler' => $request->boolean('spoiler'),
             ],
         );
         $request->user()->shelfItems()

@@ -23,6 +23,7 @@
         'body' => old('body', ''),
         'design' => old('card_style'),
         'font' => old('card_font'),
+        'spoiler' => (bool) old('spoiler'),
     ] : null;
     $photoFilters = ['normal' => __('Normal'), 'warm' => __('Warm'), 'cool' => __('Cool'), 'vintage' => __('Vintage'), 'fade' => __('Fade'), 'golden' => __('Golden'), 'rose' => 'Rosé', 'vivid' => __('Vivid'), 'mono' => __('Mono'), 'noir' => __('Noir')];
 @endphp
@@ -46,6 +47,7 @@
             <input type="hidden" name="card_style" :value="design" :disabled="kind === 'photo' || (kind === 'thought' && !onCard)">
             <input type="hidden" name="card_font" :value="font" :disabled="kind === 'photo' || (kind === 'thought' && !onCard)">
             <input type="hidden" name="photo_ratio" :value="ratio" :disabled="kind !== 'photo'">
+            <input type="hidden" name="spoiler" :value="spoiler ? 1 : 0">
             <template x-for="(photo, index) in photos" :key="photo.id">
                 <span>
                     <input type="hidden" :name="`photo_meta[${index}][focus_x]`" :value="Math.round(photo.focusX)" :disabled="kind !== 'photo'">
@@ -173,6 +175,7 @@
                     <div class="min-w-0 flex-1">
                         <label for="composer-photo-caption" class="sr-only">{{ __('Caption') }}</label>
                         <textarea id="composer-photo-caption" x-model="caption" x-ref="photoCaption" rows="6" maxlength="2000" placeholder="{{ __('Write a caption…') }}" class="bw-input w-full text-[15px] leading-7"></textarea>
+                        <label class="spoiler-check mt-2"><input type="checkbox" x-model="spoiler"> 🙈 {{ __('Contains spoilers') }}</label>
                         <p class="mt-1 text-right text-xs text-tan"><span x-text="caption.length"></span>/2000</p>
                     </div>
                 </div>
@@ -223,6 +226,7 @@
                     <div>
                         <label for="composer-thought" class="sr-only">{{ __('Your thought') }}</label>
                         <textarea id="composer-thought" x-model="thought" x-ref="thought" rows="7" maxlength="2000" placeholder="{{ __('What are you reading, thinking, or loving lately?') }}" class="bw-input w-full text-lg leading-8"></textarea>
+                        <label class="spoiler-check mt-2"><input type="checkbox" x-model="spoiler"> 🙈 {{ __('Contains spoilers') }}</label>
                         <p class="mt-1 text-right text-xs text-tan"><span x-text="thought.length"></span>/2000</p>
                     </div>
                 </template>
@@ -280,6 +284,7 @@
                     <div x-show="kind === 'quote'">
                         <label for="composer-caption" class="eyebrow">{{ __('Caption') }}</label>
                         <textarea id="composer-caption" x-model="caption" rows="4" maxlength="2000" placeholder="{{ __('Why did this line stay with you? (optional)') }}" class="bw-input mt-2 w-full text-sm leading-6"></textarea>
+                        <label class="spoiler-check mt-2"><input type="checkbox" x-model="spoiler"> 🙈 {{ __('Contains spoilers') }}</label>
                     </div>
 
                     <div x-show="kind === 'thought'">

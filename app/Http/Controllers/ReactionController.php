@@ -45,7 +45,7 @@ class ReactionController extends Controller
         $user = $request->user();
         abort_unless($item->user?->visibleTo($user) ?? true, 404);
 
-        $comment = $item->comments()->create(['user_id' => $user->id, 'body' => trim($validated['body'])]);
+        $comment = $item->comments()->create(['user_id' => $user->id, 'body' => trim($validated['body']), 'is_spoiler' => $request->boolean('spoiler')]);
         BookwormNotification::send($item->user, 'comment', fn () => __(':name replied to your :thing: “:reply”', ['name' => $user->name, 'thing' => __($this->noun($item)), 'reply' => str($comment->body)->limit(60)]), $this->url($item), $user);
 
         return redirect()->to(url()->previous() . '#' . $type . '-' . $id)->with('status', __('Reply posted.'));
