@@ -81,3 +81,21 @@ test('the reader can share a highlight to the feed as a designed card', function
         ->postJson(route('posts.store'), ['type' => 'quote', 'quote_card_id' => $cardId])
         ->assertUnprocessable();
 });
+
+test('a busy thread shows only its newest replies in the feed, and all of them on the post page', function () {
+    $viewer = User::factory()->create();
+    $post = Post::create(['user_id' => User::factory()->create()->id, 'type' => 'post', 'body' => 'What did you think of the ending?']);
+    foreach (range(1, Post::INLINE_REPLIES + 5) as $n) {
+        $post->comments()->create(['user_id' => $viewer->id, 'body' => "Reply number {$n}.", 'created_at' => now()->subMinutes(100 - $n)]);
+    }
+
+    $this->actingAs($viewer)->get(route('feed.index'))
+        ->assertOk()
+        ->assertDontSee('Reply number 5.')
+        ->assertSeeInOrder(['Reply number 6.', 'Reply number 15.'])
+        ->assertSee('View all 15')
+        ->assertSee(route('posts.show', $post) . '#replies-post-' . $post->id, false);
+
+    $this->get(route('quotes.index'))->assertOk();
+    $this->get(route('posts.show', $post))->assertOk()->assertSee('Reply number 1.')->assertSee('Reply number 15.');
+});

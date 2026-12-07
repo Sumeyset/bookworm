@@ -10,7 +10,8 @@
     $permalink = $isReview ? route('books.show', $item->book) : route('posts.show', $item);
     $verb = $isReview ? ($item->body ? 'reviewed' : 'rated') : null;
     $caption = $isReview ? $item->body : (($isQuote || $hasPhotos || ! $hasCard) ? $item->body : null);
-    $comments = $item->comments;
+    $comments = $item->inlineReplies();
+    $replyCount = $item->comments_count ?? $comments->count();
     $veiled = $item->is_spoiler && $item->user_id !== auth()->id();
     $veilMedia = $veiled && ($hasPhotos || $hasCard);
     $creditMeta = collect([$item->book?->author_name, ! $isReview && $item->quote_page ? 'p. ' . $item->quote_page : null])->filter()->implode(' · ');
@@ -150,14 +151,16 @@
     </div>
 
     {{-- Replies: their own section, separate from the caption --}}
-    <section class="ig-replies" aria-label="{{ __('Replies') }}">
+    <section id="replies-{{ $key }}" class="ig-replies scroll-mt-28" aria-label="{{ __('Replies') }}">
         <div class="flex items-center justify-between">
             <h3 class="ig-replies__title">
                 {{ __('Replies') }}
-                @if ($comments->isNotEmpty())<span class="ig-replies__count">{{ $comments->count() }}</span>@endif
+                @if ($replyCount)<span class="ig-replies__count">{{ $replyCount }}</span>@endif
             </h3>
-            @if ($comments->count() > 2)
-                <button type="button" @click="all = !all" class="text-xs font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]" x-text="all ? @js(__('Show fewer')) : 'View all {{ $comments->count() }}'">{{ __('View all :count', ['count' => $comments->count()]) }}</button>
+            @if ($replyCount > $comments->count() && ! $isReview)
+                <a href="{{ $permalink }}#replies-{{ $key }}" class="text-xs font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]">{{ __('View all :count', ['count' => $replyCount]) }}</a>
+            @elseif ($comments->count() > 2)
+                <button type="button" @click="all = !all" class="text-xs font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]" x-text="all ? @js(__('Show fewer')) : @js(__('View all :count', ['count' => $comments->count()]))">{{ __('View all :count', ['count' => $comments->count()]) }}</button>
             @endif
         </div>
 

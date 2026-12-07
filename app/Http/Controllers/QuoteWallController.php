@@ -23,7 +23,7 @@ class QuoteWallController extends Controller
                     ->orWhereHas('book', fn ($books) => $books->where('title', 'like', '%' . $search . '%')->orWhere('author_name', 'like', '%' . $search . '%'));
             }))
             ->with(['user', 'book'])
-            ->withReactions($user)
+            ->withReactions($user, Post::INLINE_REPLIES)
             ->latest()
             ->paginate(18)
             ->withQueryString();

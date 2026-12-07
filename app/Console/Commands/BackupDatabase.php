@@ -4,12 +4,13 @@ namespace App\Console\Commands;
 
 use App\Support\OffsiteBackup;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
 /**
  * Saves the database to the backup folder (gzipped, optionally encrypted) and keeps the newest N copies.
- * SQLite is copied directly; MySQL/MariaDB and PostgreSQL use their dump tools.
+ * SQLite is snapshotted with VACUUM INTO (consistent even in WAL mode, while readers write); MySQL/MariaDB and PostgreSQL use their dump tools.
  */
 class BackupDatabase extends Command
 {
@@ -26,9 +27,7 @@ class BackupDatabase extends Command
         $stamp = now()->format('Y-m-d_His');
 
         $file = match ($config['driver']) {
-            'sqlite' => is_file($config['database'])
-                ? $this->stream('cat "$SOURCE"', "{$dir}/bookworm_{$stamp}.sqlite", ['SOURCE' => $config['database']])
-                : null,
+            'sqlite' => is_file($config['database']) ? $this->sqlite($connection, "{$dir}/bookworm_{$stamp}.sqlite") : null,
             'mysql', 'mariadb' => $this->stream(
                 'mysqldump --single-transaction --quick -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "$DB_NAME"',
                 "{$dir}/bookworm_{$stamp}.sql",
@@ -63,6 +62,26 @@ class BackupDatabase extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Copying the file itself can miss recent writes that still sit in the -wal file,
+     * so SQLite writes a consistent snapshot first, and that snapshot is packed.
+     */
+    private function sqlite(string $connection, string $target): ?string
+    {
+        $snapshot = dirname($target) . '/.snapshot-' . bin2hex(random_bytes(6)) . '.sqlite';
+        try {
+            DB::connection($connection)->statement('VACUUM INTO ?', [$snapshot]);
+
+            return $this->stream('cat "$SOURCE"', $target, ['SOURCE' => $snapshot]);
+        } catch (\Throwable $e) {
+            $this->error('The SQLite snapshot failed: ' . $e->getMessage());
+
+            return null;
+        } finally {
+            File::delete($snapshot);
+        }
     }
 
     /**

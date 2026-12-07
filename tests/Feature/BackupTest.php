@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\Process\Process;
@@ -26,7 +27,15 @@ test('database backups are streamed, gzipped and can be encrypted', function () 
     File::ensureDirectoryExists($dir);
     $database = "{$dir}/source.sqlite";
     $originalConnection = config('database.default');
-    file_put_contents($database, 'SQLite format 3 pretend database');
+    $source = new PDO("sqlite:{$database}");
+    $source->exec("PRAGMA journal_mode = WAL; CREATE TABLE shelf (title TEXT); INSERT INTO shelf VALUES ('pretend database')");
+    $titleIn = function (string $sqlite) use ($dir): string {
+        file_put_contents("{$dir}/restored.sqlite", $sqlite);
+        $title = (new PDO("sqlite:{$dir}/restored.sqlite"))->query('SELECT title FROM shelf')->fetchColumn();
+        unlink("{$dir}/restored.sqlite");
+
+        return $title;
+    };
     config([
         'database.connections.backup_source' => ['driver' => 'sqlite', 'database' => $database],
         'database.default' => 'backup_source',
@@ -37,7 +46,9 @@ test('database backups are streamed, gzipped and can be encrypted', function () 
     // Plain: gzipped.
     $this->artisan('backup:database')->assertSuccessful();
     $plain = File::glob("{$dir}/out/bookworm_*.sqlite.gz");
-    expect($plain)->toHaveCount(1)->and(gzdecode(file_get_contents($plain[0])))->toBe('SQLite format 3 pretend database');
+    // The snapshot includes rows still waiting in the WAL file, and leaves no temporary copy behind.
+    expect($plain)->toHaveCount(1)->and($titleIn(gzdecode(file_get_contents($plain[0]))))->toBe('pretend database')
+        ->and(File::glob("{$dir}/out/.snapshot-*"))->toBe([]);
 
     // With a key: encrypted, and openssl gets the original back.
     config(['backup.encryption_key' => 'correct horse battery staple']);
@@ -51,8 +62,10 @@ test('database backups are streamed, gzipped and can be encrypted', function () 
         null, ['KEY' => 'correct horse battery staple', 'FILE' => $encrypted[0]],
     );
     $process->mustRun();
-    expect($process->getOutput())->toBe('SQLite format 3 pretend database');
+    expect($titleIn($process->getOutput()))->toBe('pretend database');
 
     config(['database.default' => $originalConnection]);
+    DB::purge('backup_source');
+    $source = null;
     File::deleteDirectory($dir);
 });

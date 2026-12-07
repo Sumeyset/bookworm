@@ -50,7 +50,7 @@ class FeedController extends Controller
             ->latest('id')
             ->take(self::PAGE + 1)
             ->with(['user', 'book', 'photos'])
-            ->withReactions($user)
+            ->withReactions($user, Post::INLINE_REPLIES)
             ->get();
 
         $items = $posts->take(self::PAGE)->values();

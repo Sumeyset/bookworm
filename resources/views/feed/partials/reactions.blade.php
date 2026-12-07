@@ -23,7 +23,10 @@
     </div>
 
     <div x-show="open" x-cloak class="space-y-3 bg-parchment/40 px-4 pb-4 pt-3 dark:bg-white/[0.03] sm:px-5">
-        @foreach ($item->comments as $comment)
+        @if ($item->comments_count > $item->comments->count() && $item instanceof \App\Models\Post)
+            <a href="{{ route('posts.show', $item) }}#replies-post-{{ $item->id }}" class="block text-sm font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]">{{ __('View all :count', ['count' => $item->comments_count]) }}</a>
+        @endif
+        @foreach ($item->inlineReplies() as $comment)
             <div class="flex gap-2.5">
                 <x-avatar :src="$comment->user->profile_photo_url" :name="$comment->user->name" size="sm" />
                 <div class="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-paper px-3.5 py-2 shadow-sm dark:bg-raised">
