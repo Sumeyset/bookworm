@@ -1317,18 +1317,64 @@ svg.tree-lantern {
 .book-tree.is-arranging [data-decor-piece].is-moving { cursor: grabbing; outline-style: solid; outline-color: #f5d590; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 40%)); }
 .book-tree.is-arranging .tree-book { opacity: .55; pointer-events: none; }
 
-/* ---- The window nook's window opens ---- */
-.photo-shelf__sash {
+/* ---- The window nook's window: two casement leaves that swing into the room ---- */
+.photo-casement {
     position: absolute;
+    inset: 0;
     z-index: 1;
-    max-width: none;
     pointer-events: none;
-    user-select: none;
-    transform: translateY(0);
-    transition: transform 1.1s cubic-bezier(.45,.05,.2,1);
-    filter: drop-shadow(0 6px 6px rgb(0 0 0 / 18%));
+    perspective: calc(var(--u) * 1150);
+    perspective-origin: var(--hinge-x) var(--hinge-y);
 }
-.photo-shelf.is-window-open .photo-shelf__sash { transform: translateY(var(--open)); }
+.photo-casement__leaf {
+    position: absolute;
+    transform-style: preserve-3d;
+    transition: transform 1.4s cubic-bezier(.3, .12, .18, 1), filter 1.4s ease;
+    will-change: transform;
+}
+.photo-casement__leaf img { display: block; width: 100%; height: 100%; max-width: none; user-select: none; }
+.photo-casement__leaf--left { transform-origin: 0 50%; }
+.photo-casement__leaf--right { transform-origin: 100% 50%; }
+/* light catching the glass, and the leaf darkening as it turns away from the light */
+.photo-casement__glint {
+    position: absolute;
+    inset: 2.5%;
+    background: linear-gradient(115deg, rgb(255 255 255 / 0%) 30%, rgb(255 255 255 / 16%) 42%, rgb(255 255 255 / 0%) 52%, rgb(255 255 255 / 8%) 64%, rgb(255 255 255 / 0%) 70%);
+    transition: background-color 1.4s ease;
+    pointer-events: none;
+}
+/* a brass lever handle on the meeting stile */
+.photo-casement__handle {
+    position: absolute;
+    top: 49%;
+    width: calc(var(--u) * 7);
+    height: calc(var(--u) * 34);
+    border-radius: calc(var(--u) * 4);
+    background: linear-gradient(90deg, #7a5620, #f2d48f 45%, #b8893b);
+    box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 3) rgb(0 0 0 / 35%);
+    transform-origin: 50% 12%;
+    transition: transform .35s ease;
+}
+.photo-casement__handle::before {
+    /* the round rose the lever turns on */
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: calc(var(--u) * 13);
+    height: calc(var(--u) * 13);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fbe6ad, #b8893b 60%, #6e4718);
+    transform: translate(-50%, -30%);
+}
+.photo-casement__leaf--left .photo-casement__handle { right: 3.5%; }
+.photo-casement__leaf--right .photo-casement__handle { left: 3.5%; }
+
+/* open: the handles turn, then the leaves swing in on their hinges */
+.photo-shelf.is-window-open .photo-casement__handle { transform: rotate(-90deg); }
+.photo-shelf.is-window-open .photo-casement__leaf--left { transform: rotateY(-58deg); transition-delay: .25s; filter: drop-shadow(calc(var(--u) * 14) calc(var(--u) * 10) calc(var(--u) * 14) rgb(30 15 5 / 35%)); }
+.photo-shelf.is-window-open .photo-casement__leaf--right { transform: rotateY(58deg); transition-delay: .35s; filter: drop-shadow(calc(var(--u) * -14) calc(var(--u) * 10) calc(var(--u) * 14) rgb(30 15 5 / 35%)); }
+.photo-shelf.is-window-open .photo-casement__glint { background-color: rgb(40 20 5 / 18%); }
 
 .photo-shelf__window-toggle {
     position: absolute;
@@ -1359,7 +1405,7 @@ svg.tree-lantern {
 .book-tree.is-arranging .photo-shelf__window-toggle, .book-tree.is-dragging .photo-shelf__window-toggle { pointer-events: none; }
 
 /* a breeze comes in while it's open: petals, fireflies, leaves or snow, by season */
-.photo-shelf__breeze { position: absolute; z-index: 3; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .8s ease .6s; }
+.photo-shelf__breeze { position: absolute; z-index: 3; overflow: visible; pointer-events: none; opacity: 0; transition: opacity .8s ease 1s; }
 .photo-shelf.is-window-open .photo-shelf__breeze { opacity: 1; }
 .photo-shelf__breeze span {
     position: absolute;
@@ -1384,143 +1430,110 @@ svg.tree-lantern {
     80% { opacity: .9; }
     100% { transform: translate(var(--drift), calc(var(--u) * 260)) rotate(220deg); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-    .photo-shelf__sash { transition: none; }
-    .photo-shelf__breeze { display: none; }
-}
 
-/* ---- Curtains in the window nook ---- */
-.photo-curtains { position: absolute; z-index: 2; pointer-events: none; }
-.photo-curtains__rod {
+/* ---- A linen Roman blind over the window nook ---- */
+.photo-shade { position: absolute; z-index: 3; pointer-events: none; }
+.photo-shade__headrail {
     position: absolute;
-    left: -1.5%;
-    right: -1.5%;
+    left: -.6%;
+    right: -.6%;
     top: 0;
-    height: calc(var(--u) * 11);
-    border-radius: 999px;
-    background: linear-gradient(180deg, #e8c27a, #a8742c 55%, #6e4718);
-    box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 5) rgb(0 0 0 / 35%);
+    height: calc(var(--u) * 16);
+    border-radius: calc(var(--u) * 3);
+    background: linear-gradient(180deg, #f6eddc, #dccbaf 70%, #b9a27e);
+    box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 6) rgb(40 20 10 / 30%);
 }
-.photo-curtains__rod i {
-    position: absolute;
-    top: 50%;
-    width: calc(var(--u) * 24);
-    height: calc(var(--u) * 24);
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fbe3a6, #c48f3a 55%, #6e4718);
-    transform: translateY(-50%);
-}
-.photo-curtains__rod i:first-child { left: calc(var(--u) * -14); }
-.photo-curtains__rod i:last-child { right: calc(var(--u) * -14); }
-
-.photo-curtains__panel {
-    position: absolute;
-    top: calc(var(--u) * 5);
-    bottom: 0;
-    width: 50.6%;
-    padding: 0;
-    pointer-events: auto;
-    cursor: pointer;
-    background: none;
-    transition: transform 1.1s cubic-bezier(.45,.05,.2,1), clip-path 1.1s cubic-bezier(.45,.05,.2,1);
-}
-.photo-curtains__panel--left { left: 0; transform-origin: 0 0; }
-.photo-curtains__panel--right { right: 0; transform-origin: 100% 0; }
-
-/* the cloth: soft linen in a dusty rose, with deep folds and a hem */
-.photo-curtains__fabric {
-    position: absolute;
-    inset: 0;
-    transform-origin: 50% 0;
-    background:
-        linear-gradient(180deg, rgb(0 0 0 / 18%), transparent 4%, transparent 94%, rgb(0 0 0 / 14%) 96%, rgb(255 255 255 / 12%) 97%, rgb(0 0 0 / 20%)),
-        repeating-linear-gradient(90deg, rgb(0 0 0 / 0%) 0, rgb(0 0 0 / 16%) 5%, rgb(255 255 255 / 14%) 9%, rgb(0 0 0 / 0%) 12.5%),
-        linear-gradient(180deg, #e7c3bd, #d9aaa3);
-    box-shadow: inset 0 0 0 1px rgb(80 30 30 / 18%), 0 calc(var(--u) * 8) calc(var(--u) * 14) rgb(40 15 10 / 30%);
-}
-.photo-curtains__fabric::before {
-    /* curtain rings along the top */
-    content: "";
+.photo-shade__blind {
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(var(--u) * -9);
-    height: calc(var(--u) * 14);
-    background: radial-gradient(circle, transparent calc(var(--u) * 3.5), #b8893b calc(var(--u) * 4), #b8893b calc(var(--u) * 5.5), transparent calc(var(--u) * 6)) 0 0 / 12.5% 100% repeat-x;
-}
-
-/* tiebacks: only seen when the curtains are open */
-.photo-curtains__tie {
-    position: absolute;
-    top: 62.4%;
-    height: calc(var(--u) * 16);
-    border-radius: 999px;
-    background: linear-gradient(180deg, #f2cf86, #b8893b);
-    box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 3) rgb(0 0 0 / 30%);
-    opacity: 1;
-    transition: opacity .4s ease .7s;
-}
-
-/* open (the default): gathered to each side and pinched at the tieback */
-.photo-curtains__panel--left { transform: scaleX(.26); clip-path: polygon(0 0, 100% 0, 100% 28%, 92% 44%, 74% 56%, 60% 64%, 70% 74%, 88% 86%, 100% 100%, 0 100%); }
-.photo-curtains__panel--right { transform: scaleX(.26); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 12% 86%, 30% 74%, 40% 64%, 26% 56%, 8% 44%, 0 28%); }
-
-/* closed: drawn across the window */
-.photo-shelf.is-curtains-closed .photo-curtains__panel { transform: none; clip-path: polygon(0 0, 100% 0, 100% 28%, 100% 44%, 100% 56%, 100% 64%, 100% 74%, 100% 86%, 100% 100%, 0 100%); }
-.photo-shelf.is-curtains-closed .photo-curtains__panel--right { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 86%, 0 74%, 0 64%, 0 56%, 0 44%, 0 28%); }
-.photo-shelf.is-curtains-closed .photo-curtains__tie { opacity: 0; transition-delay: 0s; }
-.photo-shelf.is-curtains-closed .photo-shelf__window-toggle { pointer-events: none; }
-
-/* a breeze through the open window moves them */
-.photo-shelf.is-window-open .photo-curtains__fabric { animation: curtain-breeze 4.5s ease-in-out infinite; }
-.photo-shelf.is-window-open .photo-curtains__panel--right .photo-curtains__fabric { animation-delay: -2.2s; }
-@keyframes curtain-breeze {
-    0%, 100% { transform: skewX(0deg) scaleX(1); }
-    35% { transform: skewX(2.4deg) scaleX(1.03); }
-    65% { transform: skewX(-1.2deg) scaleX(.99); }
-}
-
-/* the pull tassel on the right */
-.photo-curtains__tassel {
-    position: absolute;
-    right: -3.4%;
     top: calc(var(--u) * 10);
-    width: calc(var(--u) * 26);
+    height: 8.5%; /* folded up (the default) */
+    padding: 0;
+    background: none;
+    pointer-events: auto;
+    cursor: pointer;
+    transform-origin: 50% 0;
+    transition: height 1.6s cubic-bezier(.45, .05, .2, 1);
+}
+.photo-shelf.is-shade-down .photo-shade__blind { height: calc(100% - var(--u) * 10); }
+/* the cloth: oatmeal linen with a fine weave; the pleats are a sixth of its height each,
+   so as it rises they squeeze together into the stacked folds of a real Roman blind */
+.photo-shade__cloth {
+    position: absolute;
+    inset: 0 0 calc(var(--u) * 8) 0;
+    background:
+        repeating-linear-gradient(180deg, rgb(255 255 255 / 0%) 0, rgb(255 255 255 / 10%) 30%, rgb(0 0 0 / 0%) 62%, rgb(70 45 20 / 14%) 88%, rgb(70 45 20 / 28%) 97%, rgb(255 250 240 / 30%) 100%) 0 0 / 100% calc(100% / 6),
+        repeating-linear-gradient(90deg, rgb(90 60 30 / 4%) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(0deg, rgb(90 60 30 / 3%) 0 1px, transparent 1px 4px),
+        linear-gradient(90deg, #e4d6bd, #f1e7d4 30%, #f4ebda 55%, #e2d2b6);
+    box-shadow: inset 0 0 0 1px rgb(120 90 60 / 14%), 0 calc(var(--u) * 10) calc(var(--u) * 18) rgb(40 20 10 / 26%);
+}
+/* folded up, the pleats puff out more */
+.photo-shelf:not(.is-shade-down) .photo-shade__cloth {
+    background-image:
+        repeating-linear-gradient(180deg, rgb(255 255 255 / 18%) 0, rgb(255 255 255 / 8%) 40%, rgb(70 45 20 / 22%) 85%, rgb(40 25 10 / 40%) 100%),
+        repeating-linear-gradient(90deg, rgb(90 60 30 / 4%) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(0deg, rgb(90 60 30 / 3%) 0 1px, transparent 1px 4px),
+        linear-gradient(90deg, #e4d6bd, #f1e7d4 30%, #f4ebda 55%, #e2d2b6);
+    background-size: 100% calc(100% / 3), auto, auto, auto;
+}
+/* the weighted bar sewn into the hem */
+.photo-shade__batten {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--u) * 12);
+    border-radius: 0 0 calc(var(--u) * 4) calc(var(--u) * 4);
+    background: linear-gradient(180deg, #efe3cd, #d4c09d 60%, #b39c76);
+    box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 6) rgb(40 20 10 / 25%);
+}
+/* the pull cord with a wooden bead, on the right */
+.photo-shade__cord {
+    position: absolute;
+    right: 3%;
+    top: calc(var(--u) * 14);
+    width: calc(var(--u) * 28);
     height: 46%;
     padding: 0;
     pointer-events: auto;
     cursor: pointer;
-    background: linear-gradient(90deg, transparent 46%, #b8893b 46% 54%, transparent 54%) top / 100% calc(100% - var(--u) * 40) no-repeat;
+    background: linear-gradient(90deg, transparent 47%, #cdb894 47% 53%, transparent 53%) top / 100% calc(100% - var(--u) * 30) no-repeat;
 }
-.photo-curtains__tassel span {
+.photo-shade__cord span {
     position: absolute;
     left: 50%;
     bottom: 0;
     width: calc(var(--u) * 18);
-    height: calc(var(--u) * 42);
-    border-radius: 45% 45% 30% 30% / 25% 25% 75% 75%;
-    background: repeating-linear-gradient(90deg, #f2cf86 0 2px, #b8893b 2px 4px);
+    height: calc(var(--u) * 30);
+    border-radius: 50% 50% 45% 45%;
+    background: radial-gradient(circle at 35% 30%, #d9b07a, #9a6a3a 60%, #5e3a1c);
     box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 4) rgb(0 0 0 / 30%);
     transform: translateX(-50%);
-    transform-origin: 50% 0;
     transition: transform .3s ease;
 }
-.photo-curtains__tassel:hover span { transform: translateX(-50%) translateY(calc(var(--u) * 6)); }
-.photo-curtains__panel:focus-visible, .photo-curtains__tassel:focus-visible { outline: 3px solid #f5d590; outline-offset: 2px; }
+.photo-shade__cord:hover span { transform: translateX(-50%) translateY(calc(var(--u) * 6)); }
+.photo-shade__blind:focus-visible, .photo-shade__cord:focus-visible { outline: 3px solid #f5d590; outline-offset: 2px; }
 
-/* closed curtains take the room's light evenly (the light no longer skips the glass) */
-.photo-shelf.is-curtains-closed .photo-shelf__light { clip-path: none; }
-.book-tree.is-arranging .photo-curtains *, .book-tree.is-dragging .photo-curtains * { pointer-events: none; }
-@media (prefers-reduced-motion: reduce) {
-    .photo-curtains__panel { transition: none; }
-    .photo-shelf.is-window-open .photo-curtains__fabric { animation: none; }
+/* while the window is open, the breeze stirs the blind */
+.photo-shelf.is-window-open:not(.is-shade-down) .photo-shade__blind { animation: shade-breeze 5s ease-in-out infinite; }
+@keyframes shade-breeze {
+    0%, 100% { transform: rotateX(0) skewX(0); }
+    40% { transform: rotateX(8deg) skewX(.6deg); }
+    70% { transform: rotateX(3deg) skewX(-.4deg); }
 }
 
-.photo-curtains__panel--left .photo-curtains__tie { left: -4%; width: 66%; }
-.photo-curtains__panel--right .photo-curtains__tie { right: -4%; width: 66%; }
-/* a soft shade where the two curtains meet, and gentler folds when drawn */
-.photo-shelf.is-curtains-closed .photo-curtains__panel--left .photo-curtains__fabric { box-shadow: inset calc(var(--u) * -10) 0 calc(var(--u) * 12) rgb(80 30 30 / 18%), 0 calc(var(--u) * 8) calc(var(--u) * 14) rgb(40 15 10 / 30%); }
-.photo-shelf.is-curtains-closed .photo-curtains__panel--right .photo-curtains__fabric { box-shadow: inset calc(var(--u) * 10) 0 calc(var(--u) * 12) rgb(80 30 30 / 18%), 0 calc(var(--u) * 8) calc(var(--u) * 14) rgb(40 15 10 / 30%); }
+/* the blind down: the window can't be opened, and the room's light falls evenly */
+.photo-shelf.is-shade-down .photo-shelf__window-toggle { pointer-events: none; }
+.photo-shelf.is-shade-down .photo-shelf__light { clip-path: none; }
+.book-tree.is-arranging .photo-shade *, .book-tree.is-dragging .photo-shade * { pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .photo-casement__leaf, .photo-casement__handle, .photo-shade__blind { transition: none; }
+    .photo-shelf__breeze { display: none; }
+    .photo-shelf.is-window-open .photo-shade__blind { animation: none; }
+}
 
 /* ---- Shelf objects (Tree shop) ---- */
 .tree-object { position: absolute; transform: translate(-50%, -100%); filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 3) rgb(40 20 10 / 30%)); }

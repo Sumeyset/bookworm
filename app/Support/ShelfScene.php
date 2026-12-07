@@ -139,11 +139,14 @@ class ShelfScene
             'min_width' => 900,
             'decor_scale' => 1.5,
             // the glass, so the view can sit behind it
-            'window' => ['x1' => 645, 'y1' => 130, 'x2' => 1356, 'y2' => 872],
-            // the bottom sashes (images/shelves/window-sash.webp): they slide up this far to open the window
-            // curtains on a rod across the top of the recess (drawn over the picture)
-            'curtains' => ['x1' => 552, 'y1' => 26, 'x2' => 1448, 'y2' => 884],
-            'sash' => ['image' => 'images/shelves/window-sash.webp', 'x1' => 645, 'y1' => 530, 'x2' => 1356, 'y2' => 872, 'open_by' => 330],
+            'window' => ['x1' => 645, 'y1' => 100, 'x2' => 1356, 'y2' => 872],
+            // two casement leaves (scripts/make-window-casement.py) that swing into the room on side hinges
+            'casement' => [
+                'left' => ['image' => 'images/shelves/window-leaf-left.webp', 'x1' => 651, 'y1' => 110, 'x2' => 983, 'y2' => 869],
+                'right' => ['image' => 'images/shelves/window-leaf-right.webp', 'x1' => 1017, 'y1' => 110, 'x2' => 1352, 'y2' => 869],
+            ],
+            // a linen Roman blind across the window recess (drawn over the picture)
+            'shade' => ['x1' => 606, 'y1' => 40, 'x2' => 1394, 'y2' => 884],
             'decor' => [
                 'star' => [1000, 78],
                 'ornaments' => [[730, 112], [850, 116], [1150, 116], [1270, 112], [620, 300], [1380, 300]],
@@ -348,27 +351,17 @@ class ShelfScene
             'window' => null,   // the window nook has a real window
         ] : null;
 
-        $sash = null;
-        if (isset($scene['sash'])) {
-            $s = $scene['sash'];
-            $sash = [
-                'image' => $s['image'],
-                'left' => $pct($s['x1'], $w),
-                'top' => $pct($s['y1'], $h),
-                'width' => $pct($s['x2'] - $s['x1'], $w),
-                'height' => $pct($s['y2'] - $s['y1'], $h),
-                // how far it slides, as a share of its own height
-                'open' => round($s['open_by'] / ($s['y2'] - $s['y1']) * 100, 2),
-            ];
-        }
+        $box = fn (array $b) => [
+            'left' => $pct($b['x1'], $w),
+            'top' => $pct($b['y1'], $h),
+            'width' => $pct($b['x2'] - $b['x1'], $w),
+            'height' => $pct($b['y2'] - $b['y1'], $h),
+        ];
+        $casement = isset($scene['casement'])
+            ? array_map(fn ($leaf) => ['image' => $leaf['image']] + $box($leaf), $scene['casement'])
+            : null;
+        $shade = isset($scene['shade']) ? $box($scene['shade']) : null;
 
-        $curtains = isset($scene['curtains']) ? [
-            'left' => $pct($scene['curtains']['x1'], $w),
-            'top' => $pct($scene['curtains']['y1'], $h),
-            'width' => $pct($scene['curtains']['x2'] - $scene['curtains']['x1'], $w),
-            'height' => $pct($scene['curtains']['y2'] - $scene['curtains']['y1'], $h),
-        ] : null;
-
-        return ['height' => $h, 'pieces' => $pieces, 'shelves' => $shelves, 'glass' => $window, 'decor' => $decor, 'sash' => $sash, 'curtains' => $curtains] + $scene;
+        return ['height' => $h, 'pieces' => $pieces, 'shelves' => $shelves, 'glass' => $window, 'decor' => $decor, 'casement' => $casement, 'shade' => $shade] + $scene;
     }
 }

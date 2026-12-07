@@ -4,7 +4,7 @@
         'tree' => [\App\Support\StaticAsset::url(\App\Support\TreeBackdrop::IMAGE), '52% 35%'],
         'christmas' => [\App\Support\StaticAsset::url('images/shelves/christmas-tree-shelf.webp'), '50% 45%'],
         'wall' => [\App\Support\StaticAsset::url('images/shelves/wall-shelf.webp'), '50% 50%'],
-        'window' => [\App\Support\StaticAsset::url('images/shelves/window-nook.webp'), '50% 40%'],
+        'window' => [\App\Support\StaticAsset::url('images/shelves/window-nook-thumb.webp'), '50% 40%'],
     ];
 @endphp
 <dialog id="shelf-style-dialog" class="bw-dialog shelf-styles" aria-labelledby="shelf-style-title">
@@ -24,7 +24,7 @@
                     @csrf
                     <input type="hidden" name="style" value="{{ $key }}">
                     <button type="submit" class="shelf-style-card {{ $current === $key ? 'is-current' : '' }}" @if ($current === $key) aria-current="true" @endif>
-                        <span class="shelf-style-thumb" style="--thumb: url('{{ $thumbs[$key][0] }}'); --thumb-pos: {{ $thumbs[$key][1] }}; {{ $key === 'window' ? 'background-color: #9fc0dc;' : '' }}" aria-hidden="true"></span>
+                        <span class="shelf-style-thumb" style="--thumb: url('{{ $thumbs[$key][0] }}'); --thumb-pos: {{ $thumbs[$key][1] }}; " aria-hidden="true"></span>
                         <span class="mt-2 block font-semibold text-ink dark:text-[#f4e9e2]">{{ $name }} @if ($current === $key)<span class="text-xs font-semibold text-burgundy dark:text-[#E9A2AE]">· Current</span>@endif</span>
                         <span class="mt-0.5 block text-xs leading-snug text-tan">{{ $description }}</span>
                     </button>

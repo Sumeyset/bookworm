@@ -15,7 +15,7 @@ class ShelfStyle
     public const STYLES = [
         'tree' => ['Living tree', 'Your tree, dressed with the decorations you collect in the Acorn shop.'],
         'christmas' => ['Christmas tree shelf', 'A tree-shaped bookshelf by a crackling fireplace.'],
-        'wall' => ['Wooden wall shelves', 'Warm wooden shelves with your covers on show.'],
+        'wall' => ['Library bookcase', 'A walnut and library-green bookcase, lit shelf by shelf, with your covers on show.'],
         'window' => ['Window nook', 'Built-in shelves around a window seat. The view changes with the time of day and the season.'],
     ];
 

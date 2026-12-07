@@ -742,53 +742,56 @@ document.querySelectorAll('[data-scroll-frame]').forEach((frame) => {
     tree.addEventListener('pointercancel', end);
 })();
 
-// Window nook: tap the window to open it (the bottom sashes slide up); remembered on this device.
-document.querySelectorAll('[data-window-toggle]').forEach((button) => {
-    const shelf = button.closest('.photo-shelf');
-    const key = 'bookworm-window-open';
-    const set = (open) => {
-        shelf.classList.toggle('is-window-open', open);
-        button.setAttribute('aria-pressed', String(open));
-        button.setAttribute('aria-label', open ? 'Close the window' : 'Open the window');
-    };
+// Window nook: tap the window to swing its two leaves open; tap the blind (or its cord) to lower
+// it or fold it up. Both are remembered on this device.
+const remember = (key, value) => {
     try {
-        if (localStorage.getItem(key) === '1') set(true);
+        localStorage.setItem(key, value ? '1' : '0');
     } catch {
         // storage blocked
     }
-    button.addEventListener('click', () => {
-        const open = !shelf.classList.contains('is-window-open');
-        set(open);
-        try {
-            localStorage.setItem(key, open ? '1' : '0');
-        } catch {
-            // storage blocked
-        }
-    });
-});
-
-// Window nook curtains: tap them (or the tassel) to draw them; remembered on this device.
-document.querySelectorAll('.photo-curtains').forEach((curtains) => {
-    const shelf = curtains.closest('.photo-shelf');
-    const toggles = curtains.querySelectorAll('[data-curtains-toggle]');
-    const key = 'bookworm-curtains-closed';
-    const set = (closed) => {
-        shelf.classList.toggle('is-curtains-closed', closed);
-        toggles.forEach((t) => t.setAttribute('aria-label', closed ? 'Open the curtains' : 'Close the curtains'));
-    };
+};
+const recall = (key) => {
     try {
-        set(localStorage.getItem(key) === '1');
+        return localStorage.getItem(key) === '1';
     } catch {
-        set(false);
+        return false;
     }
-    toggles.forEach((toggle) => toggle.addEventListener('click', (event) => {
+};
+
+document.querySelectorAll('[data-window-scene]').forEach((shelf) => {
+    const windowToggle = shelf.querySelector('[data-window-toggle]');
+    const shadeToggles = shelf.querySelectorAll('[data-shade-toggle]');
+
+    const setWindow = (open) => {
+        shelf.classList.toggle('is-window-open', open);
+        windowToggle?.setAttribute('aria-pressed', String(open));
+        windowToggle?.setAttribute('aria-label', open ? 'Close the window' : 'Open the window');
+    };
+    const setShade = (down) => {
+        shelf.classList.toggle('is-shade-down', down);
+        shadeToggles.forEach((toggle) => toggle.setAttribute('aria-label', down ? 'Raise the blind' : 'Lower the blind'));
+    };
+
+    setShade(recall('bookworm-shade-down'));
+    setWindow(!shelf.classList.contains('is-shade-down') && recall('bookworm-window-open'));
+
+    windowToggle?.addEventListener('click', () => {
+        const open = !shelf.classList.contains('is-window-open');
+        setWindow(open);
+        remember('bookworm-window-open', open);
+    });
+    shadeToggles.forEach((toggle) => toggle.addEventListener('click', (event) => {
         event.stopPropagation();
-        const closed = !shelf.classList.contains('is-curtains-closed');
-        set(closed);
-        try {
-            localStorage.setItem(key, closed ? '1' : '0');
-        } catch {
-            // storage blocked
+        const down = !shelf.classList.contains('is-shade-down');
+        if (down && shelf.classList.contains('is-window-open')) {
+            // close the window first, then let the blind down
+            setWindow(false);
+            remember('bookworm-window-open', false);
+            window.setTimeout(() => setShade(true), 700);
+        } else {
+            setShade(down);
         }
+        remember('bookworm-shade-down', down);
     }));
 });

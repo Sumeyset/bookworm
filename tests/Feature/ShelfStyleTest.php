@@ -131,9 +131,13 @@ test('decorations can be moved and their spots are kept per shelf style', functi
     expect($me->fresh()->decor_positions)->toBeNull();
 });
 
-test('the window nook window can be opened', function () {
+test('the window nook has casement windows that swing open and a blind', function () {
     $me = User::factory()->create(['shelf_style' => 'window']);
     $this->actingAs($me)->get(route('users.show', $me->username))
-        ->assertSee('data-window-toggle', false)->assertSee('window-sash.webp', false)->assertSee('data-curtains-toggle', false);
-    expect(file_exists(public_path('images/shelves/window-sash.webp')))->toBeTrue();
+        ->assertSee('data-window-toggle', false)
+        ->assertSee('window-leaf-left.webp', false)->assertSee('window-leaf-right.webp', false)
+        ->assertSee('data-shade-toggle', false);
+    foreach (['window-leaf-left', 'window-leaf-right', 'window-nook-thumb', 'wall-shelf'] as $picture) {
+        expect(file_exists(public_path("images/shelves/{$picture}.webp")))->toBeTrue();
+    }
 });

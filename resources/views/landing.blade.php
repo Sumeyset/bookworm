@@ -87,8 +87,10 @@
                         <div class="landing-room__scene" style="--glass-l: {{ $glass['x1'] / $W * 100 }}%; --glass-t: {{ $glass['y1'] / $H * 100 }}%; --glass-w: {{ ($glass['x2'] - $glass['x1']) / $W * 100 }}%; --glass-h: {{ ($glass['y2'] - $glass['y1']) / $H * 100 }}%;">
                             <img class="landing-room__view" data-landing-view alt="" width="1200" height="1200" decoding="async">
                             <img class="landing-room__img" src="{{ \App\Support\StaticAsset::url($scene['image']) }}" alt="" width="2000" height="1116" decoding="async" fetchpriority="high">
-                            <img class="landing-room__sash" src="{{ \App\Support\StaticAsset::url($scene['sash']['image']) }}" alt=""
-                                 style="left: {{ $scene['sash']['left'] }}%; top: {{ $scene['sash']['top'] }}%; width: {{ $scene['sash']['width'] }}%; height: {{ $scene['sash']['height'] }}%;">
+                            @foreach ($scene['casement'] as $leaf)
+                                <img class="landing-room__sash" src="{{ \App\Support\StaticAsset::url($leaf['image']) }}" alt=""
+                                     style="left: {{ $leaf['left'] }}%; top: {{ $leaf['top'] }}%; width: {{ $leaf['width'] }}%; height: {{ $leaf['height'] }}%;">
+                            @endforeach
                             @foreach ($spines as $spine)
                                 <span class="landing-spine" style="left: {{ round($spine['left'], 3) }}%; bottom: {{ round($spine['bottom'], 3) }}%; width: {{ round($spine['width'], 3) }}%; height: {{ round($spine['height'], 3) }}%; --spine: {{ $spine['color'] }};" title="{{ $spine['title'] }}"><span>{{ $spine['title'] }}</span></span>
                             @endforeach
@@ -149,12 +151,12 @@
                     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                         @foreach ([
                             'tree' => [\App\Support\TreeBackdrop::IMAGE, '52% 35%'],
-                            'window' => ['images/shelves/window-nook.webp', '50% 40%'],
+                            'window' => ['images/shelves/window-nook-thumb.webp', '50% 40%'],
                             'wall' => ['images/shelves/wall-shelf.webp', '50% 50%'],
                             'christmas' => ['images/shelves/christmas-tree-shelf.webp', '50% 45%'],
                         ] as $key => [$image, $position])
                             <figure class="landing-style">
-                                <img src="{{ \App\Support\StaticAsset::url($image) }}" alt="" loading="lazy" decoding="async" style="object-position: {{ $position }};@if ($key === 'window') background: url('{{ \App\Support\StaticAsset::url('images/shelves/window/summer-day-sm.webp') }}') 50% 40% / 46% 88% no-repeat, #9fc0dc;@endif">
+                                <img src="{{ \App\Support\StaticAsset::url($image) }}" alt="" loading="lazy" decoding="async" style="object-position: {{ $position }};">
                                 <figcaption>
                                     <b>{{ \App\Support\ShelfStyle::STYLES[$key][0] }}</b>
                                     <span>{{ \App\Support\ShelfStyle::STYLES[$key][1] }}</span>

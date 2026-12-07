@@ -56,31 +56,36 @@
             @else
                 <img class="photo-shelf__img" src="{{ \App\Support\StaticAsset::url($scene['image']) }}" alt="" width="{{ $scene['width'] }}" height="{{ $scene['height'] }}" decoding="async" fetchpriority="high" draggable="false">
             @endif
-            @if ($scene['sash'])
-                {{-- The bottom sashes: tap the window to slide them up --}}
-                <img class="photo-shelf__sash" src="{{ \App\Support\StaticAsset::url($scene['sash']['image']) }}" alt="" draggable="false"
-                     style="left: {{ $scene['sash']['left'] }}%; top: {{ $scene['sash']['top'] }}%; width: {{ $scene['sash']['width'] }}%; height: {{ $scene['sash']['height'] }}%; --open: -{{ $scene['sash']['open'] }}%;">
+            @if ($scene['casement'])
+                {{-- The window: two casement leaves on side hinges. Tap the glass to swing them open into the room. --}}
+                <div class="photo-casement" aria-hidden="true" style="--hinge-x: {{ $scene['glass']['left'] + $scene['glass']['width'] / 2 }}%; --hinge-y: {{ $scene['glass']['top'] + $scene['glass']['height'] * 0.2 }}%;">
+                    @foreach ($scene['casement'] as $side => $leaf)
+                        <div class="photo-casement__leaf photo-casement__leaf--{{ $side }}" style="left: {{ $leaf['left'] }}%; top: {{ $leaf['top'] }}%; width: {{ $leaf['width'] }}%; height: {{ $leaf['height'] }}%;">
+                            <img src="{{ \App\Support\StaticAsset::url($leaf['image']) }}" alt="" draggable="false">
+                            <span class="photo-casement__glint"></span>
+                            <span class="photo-casement__handle"></span>
+                        </div>
+                    @endforeach
+                </div>
                 <div class="photo-shelf__breeze" aria-hidden="true" style="left: {{ $scene['glass']['left'] }}%; top: {{ $scene['glass']['top'] }}%; width: {{ $scene['glass']['width'] }}%; height: {{ $scene['glass']['height'] }}%;">
                     @foreach (range(0, 9) as $i)
                         <span style="--x: {{ 8 + ($i * 37 % 84) }}%; --y: {{ 50 + ($i * 23 % 45) }}%; --d: {{ 4 + ($i % 4) * 1.3 }}s; --delay: -{{ $i * 0.7 }}s; --drift: {{ ($i % 2 ? 1 : -1) * (40 + $i * 9) }}px;"></span>
                     @endforeach
                 </div>
-                <button type="button" class="photo-shelf__window-toggle" data-window-toggle aria-pressed="false" aria-label="Open the window"
+                <button type="button" class="photo-shelf__window-toggle" data-window-toggle aria-pressed="false" aria-label="{{ __('Open the window') }}"
                         style="left: {{ $scene['glass']['left'] }}%; top: {{ $scene['glass']['top'] }}%; width: {{ $scene['glass']['width'] }}%; height: {{ $scene['glass']['height'] }}%;">
-                    <span class="photo-shelf__window-hint">Tap to open the window</span>
+                    <span class="photo-shelf__window-hint">{{ __('Tap to open the window') }}</span>
                 </button>
             @endif
-            @if ($scene['curtains'])
-                {{-- Curtains: tap them (or the tassel) to draw them open or closed --}}
-                <div class="photo-curtains" style="left: {{ $scene['curtains']['left'] }}%; top: {{ $scene['curtains']['top'] }}%; width: {{ $scene['curtains']['width'] }}%; height: {{ $scene['curtains']['height'] }}%;">
-                    @foreach (['left', 'right'] as $side)
-                        <button type="button" class="photo-curtains__panel photo-curtains__panel--{{ $side }}" data-curtains-toggle aria-label="Draw the curtains">
-                            <span class="photo-curtains__fabric"></span>
-                            <span class="photo-curtains__tie" aria-hidden="true"></span>
-                        </button>
-                    @endforeach
-                    <span class="photo-curtains__rod" aria-hidden="true"><i></i><i></i></span>
-                    <button type="button" class="photo-curtains__tassel" data-curtains-toggle aria-label="Draw the curtains"><span></span></button>
+            @if ($scene['shade'])
+                {{-- A linen Roman blind: tap it (or its cord) to lower it or fold it up --}}
+                <div class="photo-shade" style="left: {{ $scene['shade']['left'] }}%; top: {{ $scene['shade']['top'] }}%; width: {{ $scene['shade']['width'] }}%; height: {{ $scene['shade']['height'] }}%;">
+                    <button type="button" class="photo-shade__blind" data-shade-toggle aria-label="{{ __('Lower the blind') }}">
+                        <span class="photo-shade__cloth"></span>
+                        <span class="photo-shade__batten"></span>
+                    </button>
+                    <span class="photo-shade__headrail" aria-hidden="true"></span>
+                    <button type="button" class="photo-shade__cord" data-shade-toggle aria-label="{{ __('Lower the blind') }}"><span></span></button>
                 </div>
             @endif
             @if ($scene['glass'])
