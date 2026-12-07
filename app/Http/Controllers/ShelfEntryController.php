@@ -33,7 +33,7 @@ class ShelfEntryController extends Controller
         $total = array_key_exists('total_pages', $validated) ? $validated['total_pages'] : $item->total_pages;
         if ($current !== null && $total !== null && $current > $total) {
             throw ValidationException::withMessages([
-                'current_page' => 'Your bookmark can’t be past the last page.',
+                'current_page' => __('Your bookmark can’t be past the last page.'),
             ]);
         }
 

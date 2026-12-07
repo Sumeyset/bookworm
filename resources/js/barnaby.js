@@ -1,6 +1,7 @@
 // Barnaby the worm: the chat bubble, plus helpers the reader and buddy reads use.
 
 import { csrf } from './http.js';
+import { t } from './i18n.js';
 
 /** Ask Barnaby something. Always resolves with { reply, ... } (errors come back as a friendly reply). */
 export async function askBarnaby(url, body = {}) {
@@ -15,12 +16,12 @@ export async function askBarnaby(url, body = {}) {
         if (!response.ok) {
             const message = payload.reply
                 || (payload.errors ? Object.values(payload.errors).flat().join(' ') : null)
-                || 'Barnaby couldn’t answer just now. Please try again.';
+                || t('Barnaby couldn’t answer just now. Please try again.');
             return { reply: message, failed: true };
         }
         return payload;
     } catch {
-        return { reply: 'Barnaby can’t reach the internet right now. Check your connection and try again.', failed: true };
+        return { reply: t('Barnaby can’t reach the internet right now. Check your connection and try again.'), failed: true };
     }
 }
 
@@ -62,7 +63,7 @@ export function renderBarnaby(text) {
         : `<${block.type}>${block.items.map((item) => `<li>${item}</li>`).join('')}</${block.type}>`)).join('');
 }
 
-/** Barnaby's avatar, copied from the one on the page (so it's drawn the same everywhere). */
+/** Barnaby's avatar (the logo worm), copied from the one on the page. */
 function avatar(className) {
     const source = document.querySelector('.barnaby-fab__avatar, [data-barnaby-avatar]');
     const svg = source ? source.cloneNode(true) : document.createElement('span');
@@ -71,7 +72,7 @@ function avatar(className) {
     return svg;
 }
 
-export function typingIndicator(label = 'Barnaby is reading…') {
+export function typingIndicator(label = t('Barnaby is reading…')) {
     const typing = document.createElement('span');
     typing.className = 'barnaby-typing';
     typing.innerHTML = `<span><i></i> <i></i> <i></i></span><span>${escapeHtml(label)}</span>`;
@@ -107,7 +108,7 @@ function bookCards(books) {
         why.textContent = book.why || '';
         const cta = document.createElement('span');
         cta.className = 'barnaby-book__cta';
-        cta.textContent = book.on_shelf ? 'On your shelf ✓' : 'Open book →';
+        cta.textContent = book.on_shelf ? t('On your shelf ✓') : t('Open book →');
         card.append(top, why, cta);
         row.append(card);
     });
@@ -177,8 +178,8 @@ function initChat(root) {
         const { title } = context();
         contextChip.hidden = !title;
         if (title) {
-            contextChip.textContent = `🪱 Is “${title.length > 28 ? `${title.slice(0, 27)}…` : title}” for me?`;
-            contextChip.dataset.barnabyAsk = `Would I enjoy “${title}”? Tell me a little about it, spoiler-free, and how it fits my shelf.`;
+            contextChip.textContent = `🪱 ${t('Is “:title” for me?', { title: title.length > 28 ? `${title.slice(0, 27)}…` : title })}`;
+            contextChip.dataset.barnabyAsk = t('Would I enjoy “:title”? Tell me a little about it, spoiler-free, and how it fits my shelf.', { title });
         }
     };
 
@@ -218,7 +219,7 @@ function initChat(root) {
         history.push(turn);
         save();
         addMessage('assistant', turn.text, turn.books, turn.muted);
-        if (typeof result.remaining === 'number') remaining.textContent = `${result.remaining} questions left today`;
+        if (typeof result.remaining === 'number') remaining.textContent = t(':count questions left today', { count: result.remaining });
         busy = false;
         autosize();
         toBottom();
@@ -294,19 +295,19 @@ function initDiscussion(button) {
     button.addEventListener('click', async () => {
         button.disabled = true;
         box.hidden = false;
-        text.replaceChildren(typingIndicator('Barnaby is thinking of good questions…'));
+        text.replaceChildren(typingIndicator(t('Barnaby is thinking of good questions…')));
         note.textContent = '';
         const result = await askBarnaby(button.dataset.barnabyDiscussion);
         text.innerHTML = renderBarnaby(result.reply || '');
         button.disabled = false;
         if (result.failed) return;
         note.textContent = result.page
-            ? `Spoiler-safe for everyone: nothing past page ${result.page}, where the group’s slowest reader is. Tap a question to ask the group.`
-            : 'Tap a question to ask the group.';
+            ? t('Spoiler-safe for everyone: nothing past page :page, where the group’s slowest reader is. Tap a question to ask the group.', { page: result.page })
+            : t('Tap a question to ask the group.');
         // Tap a question to drop it into the message box.
         text.querySelectorAll('li').forEach((item) => {
             item.style.cursor = 'pointer';
-            item.title = 'Ask the group';
+            item.title = t('Ask the group');
             item.addEventListener('click', () => {
                 if (!message) return;
                 message.value = item.textContent.trim();
@@ -331,18 +332,18 @@ function initQuestionButtons() {
         button.addEventListener('click', async () => {
             button.disabled = true;
             box.hidden = false;
-            text.replaceChildren(typingIndicator('Barnaby is thinking of good questions…'));
+            text.replaceChildren(typingIndicator(t('Barnaby is thinking of good questions…')));
             if (note) note.textContent = '';
             const result = await askBarnaby(button.dataset.barnabyQuestions);
             text.innerHTML = renderBarnaby(result.reply || '');
             button.disabled = false;
             if (result.failed) return;
             const input = button.dataset.input ? document.querySelector(button.dataset.input) : null;
-            if (note) note.textContent = `Spoiler-safe: nothing past page ${result.page}.${input ? ' Tap a question to ask the club.' : ''}`;
+            if (note) note.textContent = t('Spoiler-safe: nothing past page :page.', { page: result.page }) + (input ? ` ${t('Tap a question to ask the club.')}` : '');
             if (!input) return;
             text.querySelectorAll('li').forEach((item) => {
                 item.style.cursor = 'pointer';
-                item.title = 'Ask the club';
+                item.title = t('Ask the club');
                 item.addEventListener('click', () => {
                     input.value = item.textContent.trim();
                     input.dispatchEvent(new Event('input'));

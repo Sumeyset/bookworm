@@ -11,7 +11,7 @@
                 <div class="flex items-center gap-3">
                     <x-avatar :src="auth()->user()->profile_photo_url" :name="auth()->user()->name" size="sm" />
                     <button type="button" data-open-composer="thought" class="focus-ring min-h-11 flex-1 rounded-full border border-warmborder bg-parchment/40 px-4 text-left text-sm text-tan transition hover:border-burgundy/40 dark:border-[#4B3035] dark:bg-white/5">
-                        What are you reading, {{ Str::before(auth()->user()->name, ' ') }}?
+                        {{ __('What are you reading, :name?', ['name' => Str::before(auth()->user()->name, ' ')]) }}
                     </button>
                 </div>
                 <div class="mt-3 grid grid-cols-3 gap-1">
@@ -43,13 +43,13 @@
                 <span class="mx-1 h-6 w-px bg-warmborder dark:bg-[#4B3035]" aria-hidden="true"></span>
                 <label for="feed-kind" class="sr-only">{{ __('Show') }}</label>
                 <select id="feed-kind" class="bw-input min-h-0 w-auto py-2 text-sm" data-navigate>
-                    @foreach (['all' => 'Everything', 'books' => '📚 About books', 'quotes' => '❝ Quotes'] as $key => $label)
+                    @foreach (['all' => __('Everything'), 'books' => __('📚 About books'), 'quotes' => __('❝ Quotes')] as $key => $label)
                         <option value="{{ route('feed.index', array_filter(['scope' => $scope === 'following' ? 'following' : null, 'kind' => $key !== 'all' ? $key : null])) }}" @selected($kind === $key)>{{ $label }}</option>
                     @endforeach
                 </select>
             </nav>
             @if ($mutedCount)
-                <p class="-mt-3 text-xs text-tan">🔇 Hiding posts with your {{ $mutedCount }} muted {{ Str::plural('word', $mutedCount) }} · <a href="{{ route('profile.edit') }}#muted_words" class="underline">{{ __('Edit') }}</a></p>
+                <p class="-mt-3 text-xs text-tan">🔇 {{ trans_choice('Hiding posts with your :count muted word|Hiding posts with your :count muted words', $mutedCount) }} · <a href="{{ route('profile.edit') }}#muted_words" class="underline">{{ __('Edit') }}</a></p>
             @endif
 
             @forelse ($items as $item)
@@ -92,7 +92,7 @@
                                     <x-avatar :src="$reader->profile_photo_url" :name="$reader->name" size="sm" />
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-semibold text-ink dark:text-[#F4E9E2]">{{ $reader->name }}</span>
-                                        <span class="block text-xs text-tan">{{ $reader->reviews_count }} {{ Str::plural('review', $reader->reviews_count) }}</span>
+                                        <span class="block text-xs text-tan">{{ trans_choice(':count review|:count reviews', $reader->reviews_count) }}</span>
                                     </span>
                                 </a>
                             </li>

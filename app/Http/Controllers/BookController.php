@@ -80,7 +80,7 @@ class BookController extends Controller
                 $results = array_merge($local, $results);
             } catch (ConnectionException|RequestException $exception) {
                 report($exception);
-                $error = 'Open Library could not complete the search. Please try again shortly.';
+                $error = __('Open Library could not complete the search. Please try again shortly.');
                 if ($local !== []) {
                     $results = $local; // still show books readers added
                     $error = null;

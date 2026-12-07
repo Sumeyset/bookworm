@@ -1,3 +1,4 @@
+import { t, tn } from './i18n.js';
 // Live reader search, Instagram style: the top five readers appear as you type.
 
 const cache = new Map();
@@ -34,8 +35,8 @@ export function readerAvatar(reader) {
 export function readerMeta(reader) {
     return [
         reader.name,
-        `${reader.followers} ${reader.followers === 1 ? 'follower' : 'followers'}`,
-        reader.following ? 'Following' : null,
+        tn(':count follower|:count followers', reader.followers),
+        reader.following ? t('Following') : null,
     ].filter(Boolean).join(' · ');
 }
 
@@ -92,7 +93,7 @@ export function attachReaderSuggest(input) {
         if (!readers.length) {
             const empty = document.createElement('p');
             empty.className = 'reader-suggest__empty';
-            empty.textContent = `No readers match “${query}”.`;
+            empty.textContent = t('No readers match “:query”.', { query });
             box.append(empty);
         }
         readers.forEach((reader, index) => {
@@ -116,7 +117,7 @@ export function attachReaderSuggest(input) {
         all.id = `${box.id}-all`;
         all.className = 'reader-suggest__all';
         all.setAttribute('role', 'option');
-        all.textContent = `See all results for “${query}”`;
+        all.textContent = t('See all results for “:query”', { query });
         box.append(all);
         box.hidden = false;
         input.setAttribute('aria-expanded', 'true');

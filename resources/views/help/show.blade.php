@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="title">Help & feedback · Bookworm</x-slot>
+    <x-slot name="title">{{ __('Help & feedback · Bookworm') }}</x-slot>
     <x-slot name="header">
         <x-page-header :eyebrow="__('We’re here')" :title="__('Help & feedback')" :subtitle="__('Stuck, found a bug, or have an idea? Write to us — a real person reads every message and replies.')" />
     </x-slot>
@@ -15,26 +15,26 @@
                 <div class="hidden" aria-hidden="true"><label>{{ __('Leave empty') }} <input name="website" tabindex="-1" autocomplete="off"></label></div>
                 @guest
                     <div>
-                        <x-input-label for="email" value="Your email (we’ll reply here)" />
+                        <x-input-label for="email" :value="__('Your email (we’ll reply here)')" />
                         <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email')" required />
                         <x-input-error :messages="$errors->get('email')" class="mt-2" />
                     </div>
                 @endguest
                 <div>
-                    <x-input-label for="topic" value="What’s it about?" />
+                    <x-input-label for="topic" :value="__('What’s it about?')" />
                     <select id="topic" name="topic" class="bw-input mt-1 block w-full" required>
                         @foreach (\App\Models\SupportTicket::TOPICS as $key => $label)
-                            <option value="{{ $key }}" @selected(old('topic', $topic) === $key)>{{ $label }}</option>
+                            <option value="{{ $key }}" @selected(old('topic', $topic) === $key)>{{ __($label) }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div>
-                    <x-input-label for="body" value="Your message" />
-                    <textarea id="body" name="body" rows="6" maxlength="4000" required class="bw-input mt-1 block w-full" placeholder="Tell us what happened, and what you expected.">{{ old('body') }}</textarea>
+                    <x-input-label for="body" :value="__('Your message')" />
+                    <textarea id="body" name="body" rows="6" maxlength="4000" required class="bw-input mt-1 block w-full" placeholder="{{ __('Tell us what happened, and what you expected.') }}">{{ old('body') }}</textarea>
                     <x-input-error :messages="$errors->get('body')" class="mt-2" />
                 </div>
                 <button class="btn-primary">{{ __('Send') }}</button>
-                <p class="text-xs text-tan dark:text-[#c7a491]">We usually reply within a day or two{{ auth()->check() ? ', here and by email' : ' by email' }}.</p>
+                <p class="text-xs text-tan dark:text-[#c7a491]">{{ auth()->check() ? __('We usually reply within a day or two, here and by email.') : __('We usually reply within a day or two by email.') }}</p>
             </form>
 
             @if ($tickets->isNotEmpty())
@@ -42,7 +42,7 @@
                 <ul class="mt-3 space-y-3">
                     @foreach ($tickets as $ticket)
                         <li class="rounded-2xl border border-warmborder/70 p-4 text-sm dark:border-white/10">
-                            <p class="text-xs text-tan">{{ \App\Models\SupportTicket::TOPICS[$ticket->topic] ?? $ticket->topic }} · {{ $ticket->created_at->diffForHumans() }} · {{ ucfirst($ticket->status) }}</p>
+                            <p class="text-xs text-tan">{{ __(\App\Models\SupportTicket::TOPICS[$ticket->topic] ?? $ticket->topic) }} · {{ $ticket->created_at->diffForHumans() }} · {{ __(ucfirst($ticket->status)) }}</p>
                             <p class="mt-1 whitespace-pre-line text-walnut dark:text-[#d4c2b9]">{{ $ticket->body }}</p>
                             @if ($ticket->reply)
                                 <p class="mt-3 whitespace-pre-line rounded-xl bg-parchment/70 px-3 py-2 text-ink dark:bg-white/5 dark:text-[#F4E9E2]"><b>{{ __('Bookworm:') }}</b> {{ $ticket->reply }}</p>

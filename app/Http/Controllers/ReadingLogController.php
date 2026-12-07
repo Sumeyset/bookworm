@@ -55,6 +55,6 @@ class ReadingLogController extends Controller
         }
         $item->save();
 
-        return back()->with('status', $item->status === 'read' ? 'Finished! 🎉 Well read.' : 'Logged. Keep going! 📖');
+        return back()->with('status', $item->status === 'read' ? __('Finished! 🎉 Well read.') : __('Logged. Keep going! 📖'));
     }
 }

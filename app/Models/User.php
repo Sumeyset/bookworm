@@ -118,7 +118,7 @@ class User extends Authenticatable implements MustVerifyEmail
             11 => 'Canopy Crown',
         ];
 
-        return $default ?? ($defaultNames[$slot] ?? ('Shelf ' . ($slot + 1)));
+        return $default ?? __($defaultNames[$slot] ?? 'Shelf :n', ['n' => $slot + 1]);
     }
 
     public function reviews(): HasMany

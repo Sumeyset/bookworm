@@ -1,4 +1,4 @@
-@props(['src' => null, 'name' => 'Reader', 'size' => 'md', 'tone' => 'dark'])
+@props(['src' => null, 'name' => __('Reader'), 'size' => 'md', 'tone' => 'dark'])
 
 @php
     $sizes = ['sm' => 'h-9 w-9 text-base', 'reader' => 'h-12 w-12 text-xl', 'md' => 'h-16 w-16 text-2xl', 'lg' => 'h-24 w-24 text-4xl'];

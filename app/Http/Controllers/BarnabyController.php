@@ -57,7 +57,7 @@ class BarnabyController extends Controller
         $page = (int) ($validated['page'] ?? $item?->current_page ?? 0);
 
         if ($page < 1) {
-            return response()->json(['reply' => 'Move your bookmark first (or read a few pages), and Barnaby will catch you up on everything up to there. 🔖'], 200);
+            return response()->json(['reply' => __('Move your bookmark first (or read a few pages), and Barnaby will catch you up on everything up to there. 🔖')], 200);
         }
 
         return $this->answer($request, fn () => ['reply' => $this->barnaby->recap($request->user(), $book, $page, $item?->total_pages ?? $book->page_count), 'page' => $page]);
@@ -115,7 +115,7 @@ class BarnabyController extends Controller
     private function answer(Request $request, Closure $work): JsonResponse
     {
         if (! BarnabyClient::configured()) {
-            return response()->json(['reply' => 'Barnaby is still asleep in his book 💤 (No AI key is set up yet: add GEMINI_API_KEY or GROQ_API_KEY to .env.)', 'offline' => true], 503);
+            return response()->json(['reply' => __('Barnaby is still asleep in his book 💤 (No AI key is set up yet: add GEMINI_API_KEY or GROQ_API_KEY to .env.)'), 'offline' => true], 503);
         }
 
         [$allowed, $reason] = $this->barnaby->allow($request->user());
@@ -126,7 +126,7 @@ class BarnabyController extends Controller
         try {
             $result = $work();
         } catch (BarnabyUnavailable) {
-            return response()->json(['reply' => 'Barnaby got lost between the pages and couldn’t answer just now. Please try again in a minute. 🪱', 'offline' => true], 503);
+            return response()->json(['reply' => __('Barnaby got lost between the pages and couldn’t answer just now. Please try again in a minute. 🪱'), 'offline' => true], 503);
         }
 
         return response()->json($result + ['remaining' => $this->barnaby->remainingToday($request->user())]);

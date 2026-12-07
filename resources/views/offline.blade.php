@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4A1220">
-    <title>Offline · Bookworm</title>
+    <title>{{ __('Offline · Bookworm') }}</title>
     <link rel="icon" type="image/png" href="/images/app/icon-192.png">
     <style>
         :root { color-scheme: light dark; }
@@ -26,10 +26,10 @@
 <body>
     <main>
         <img src="/images/app/icon-192.png" alt="">
-        <h1>You’re offline</h1>
-        <p>Bookworm needs the internet for most things — but books you’ve opened in the reader can still be read.</p>
+        <h1>{{ __('You’re offline') }}</h1>
+        <p>{{ __('Bookworm needs the internet for most things — but books you’ve opened in the reader can still be read.') }}</p>
         <ul data-offline-books></ul>
-        <button type="button" data-reload>Try again</button>
+        <button type="button" data-reload>{{ __('Try again') }}</button>
     </main>
     <script nonce="{{ Vite::cspNonce() }}">
         // Books opened in the reader on this device (saved by the reader page).

@@ -26,14 +26,14 @@ class SafetyController extends Controller
             $user->sentFollowRequests()->detach($me->id);
         });
 
-        return to_route('feed.index')->with('status', '@' . $user->username . ' is blocked. They can’t see your profile, follow you or message you.');
+        return to_route('feed.index')->with('status', __('@:username is blocked. They can’t see your profile, follow you or message you.', ['username' => $user->username]));
     }
 
     public function unblock(Request $request, User $user): RedirectResponse
     {
         $request->user()->blockedUsers()->detach($user->id);
 
-        return back()->with('status', '@' . $user->username . ' is unblocked.');
+        return back()->with('status', __('@:username is unblocked.', ['username' => $user->username]));
     }
 
     public function requests(Request $request): View
@@ -49,16 +49,16 @@ class SafetyController extends Controller
         abort_unless($me->followRequests()->where('users.id', $user->id)->exists(), 404);
         $me->followRequests()->detach($user->id);
         $user->following()->syncWithoutDetaching([$me->id]);
-        BookwormNotification::send($user, 'follow', $me->name . ' accepted your follow request.', route('users.show', $me->username), $me);
+        BookwormNotification::send($user, 'follow', fn () => __(':name accepted your follow request.', ['name' => $me->name]), route('users.show', $me->username), $me);
 
-        return back()->with('status', '@' . $user->username . ' can now see your reading life.');
+        return back()->with('status', __('@:username can now see your reading life.', ['username' => $user->username]));
     }
 
     public function decline(Request $request, User $user): RedirectResponse
     {
         $request->user()->followRequests()->detach($user->id);
 
-        return back()->with('status', 'Request declined.');
+        return back()->with('status', __('Request declined.'));
     }
 
     public function privacy(Request $request): RedirectResponse

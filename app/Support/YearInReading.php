@@ -72,18 +72,18 @@ class YearInReading
     {
         $count = $finished->count();
         if ($count === 0) {
-            return ['The Dreamer', '🌙', 'Your best reading year is still ahead of you.'];
+            return [__('The Dreamer'), '🌙', __('Your best reading year is still ahead of you.')];
         }
         $average = $pages / $count;
         $authors = $finished->pluck('book.author_name')->filter()->unique()->count();
         $old = $finished->filter(fn ($i) => $i->book?->first_publish_year && $i->book->first_publish_year < 1950)->count();
 
         return match (true) {
-            $old >= max(2, $count / 3) => ['The Time Traveller', '🕰️', 'You spent the year with the classics.'],
-            $average >= 420 => ['The Marathoner', '🏔️', 'Big books never scared you.'],
-            $count >= 20 && $average < 300 => ['The Sprinter', '⚡', 'Book after book after book.'],
-            $authors >= max(3, $count * .8) => ['The Explorer', '🧭', 'A new voice with almost every book.'],
-            default => ['The Devoted Reader', '📖', 'Steady, curious and always mid-chapter.'],
+            $old >= max(2, $count / 3) => [__('The Time Traveller'), '🕰️', __('You spent the year with the classics.')],
+            $average >= 420 => [__('The Marathoner'), '🏔️', __('Big books never scared you.')],
+            $count >= 20 && $average < 300 => [__('The Sprinter'), '⚡', __('Book after book after book.')],
+            $authors >= max(3, $count * .8) => [__('The Explorer'), '🧭', __('A new voice with almost every book.')],
+            default => [__('The Devoted Reader'), '📖', __('Steady, curious and always mid-chapter.')],
         };
     }
 

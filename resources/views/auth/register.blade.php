@@ -17,7 +17,7 @@
         <div>
             <x-input-label for="username" :value="__('Username')" />
             <x-text-input id="username" class="mt-2 block w-full px-4 py-3" type="text" name="username" :value="old('username')" required autocomplete="username" aria-describedby="username-hint" autocapitalize="none" spellcheck="false" />
-            <p id="username-hint" class="mt-1.5 text-xs text-tan dark:text-[#c7a491]">Your profile link: {{ preg_replace('~^https?://~', '', url('/users')) }}/<b>{{ __('username') }}</b> {{ __('— letters, numbers, - and _.') }}</p>
+            <p id="username-hint" class="mt-1.5 text-xs text-tan dark:text-[#c7a491]">{{ __('Your profile link:') }} {{ preg_replace('~^https?://~', '', url('/users')) }}/<b>{{ __('username') }}</b> {{ __('— letters, numbers, - and _.') }}</p>
             <x-input-error :messages="$errors->get('username')" class="mt-2" />
         </div>
 

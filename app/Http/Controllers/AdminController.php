@@ -83,7 +83,7 @@ class AdminController extends Controller
             AdminLog::record('unsuspend', '@' . $user->username);
         } else {
             // Never silent: the reader is told why (and how to appeal).
-            $reason = trim((string) $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']], ['reason.required' => 'Write the reason — the reader will see it.'])['reason']);
+            $reason = trim((string) $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']], ['reason.required' => __('Write the reason — the reader will see it.')])['reason']);
             Moderation::suspend($user, $reason);
             AdminLog::record('suspend', '@' . $user->username, $reason);
         }

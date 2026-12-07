@@ -1,9 +1,9 @@
 <x-app-layout>
-    <x-slot name="title">Buddy reads · Bookworm</x-slot>
+    <x-slot name="title">{{ __('Buddy reads · Bookworm') }}</x-slot>
     <x-slot name="header">
-        <x-page-header eyebrow="Read together" title="Buddy reads" subtitle="Pick a book, invite friends, and move your bookmarks along side by side — spoiler-free.">
+        <x-page-header :eyebrow="__('Read together')" :title="__('Buddy reads')" :subtitle="__('Pick a book, invite friends, and move your bookmarks along side by side — spoiler-free.')">
             <x-slot name="actions">
-                <button type="button" class="btn-primary" data-open-buddy-wizard>+ Start a buddy read</button>
+                <button type="button" class="btn-primary" data-open-buddy-wizard>{{ __('+ Start a buddy read') }}</button>
             </x-slot>
         </x-page-header>
     </x-slot>
@@ -13,7 +13,7 @@
         @if ($invites->isNotEmpty())
             <section aria-labelledby="invites-heading">
                 <h2 id="invites-heading" class="flex items-center gap-2 font-display text-3xl font-bold text-ink dark:text-[#F4E9E2]">
-                    Invitations <span class="rounded-full bg-burgundy px-2.5 py-0.5 font-sans text-sm text-[#FFF8EF]">{{ $invites->count() }}</span>
+                    {{ __('Invitations') }} <span class="rounded-full bg-burgundy px-2.5 py-0.5 font-sans text-sm text-[#FFF8EF]">{{ $invites->count() }}</span>
                 </h2>
                 <div class="mt-4 grid gap-3 md:grid-cols-2">
                     @foreach ($invites as $read)
@@ -22,17 +22,17 @@
                             <div class="min-w-0 flex-1">
                                 <p class="flex items-center gap-2 text-sm text-tan">
                                     <x-avatar :src="$read->creator->profile_photo_url" :name="$read->creator->name" size="sm" class="!h-6 !w-6 !text-xs" />
-                                    <span class="truncate"><b class="text-ink dark:text-[#F4E9E2]">{{ $read->creator->name }}</b> invited you</span>
+                                    <span class="truncate"><b class="text-ink dark:text-[#F4E9E2]">{{ $read->creator->name }}</b> {{ __('invited you') }}</span>
                                 </p>
                                 <p class="mt-1.5 line-clamp-2 font-serif text-lg font-semibold leading-tight text-ink dark:text-[#F4E9E2]">{{ $read->title ?: $read->book->title }}</p>
-                                <p class="mt-0.5 truncate text-xs text-tan">{{ $read->book->author_name }} · {{ $read->members->count() }} {{ Str::plural('reader', $read->members->count()) }}</p>
+                                <p class="mt-0.5 truncate text-xs text-tan">{{ $read->book->author_name }} · {{ trans_choice(':count reader|:count readers', $read->members->count()) }}</p>
                                 <div class="mt-3 flex flex-wrap items-center gap-2">
-                                    <form method="POST" action="{{ route('buddy.join', $read) }}">@csrf<button class="btn-primary min-h-0 py-2">Join</button></form>
-                                    <a href="{{ route('buddy.show', $read) }}" class="btn-ghost min-h-0 py-2">Take a look</a>
+                                    <form method="POST" action="{{ route('buddy.join', $read) }}">@csrf<button class="btn-primary min-h-0 py-2">{{ __('Join') }}</button></form>
+                                    <a href="{{ route('buddy.show', $read) }}" class="btn-ghost min-h-0 py-2">{{ __('Take a look') }}</a>
                                     <form method="POST" action="{{ route('buddy.leave', $read) }}" class="ml-auto">
                                         @csrf @method('DELETE')
                                         <input type="hidden" name="decline" value="1">
-                                        <button class="text-sm font-semibold text-tan hover:text-burgundy hover:underline">Not now</button>
+                                        <button class="text-sm font-semibold text-tan hover:text-burgundy hover:underline">{{ __('Not now') }}</button>
                                     </form>
                                 </div>
                             </div>
@@ -44,16 +44,16 @@
 
         {{-- Reading together --}}
         <section aria-labelledby="active-heading">
-            <h2 id="active-heading" class="font-display text-3xl font-bold text-ink dark:text-[#F4E9E2]">Reading together</h2>
+            <h2 id="active-heading" class="font-display text-3xl font-bold text-ink dark:text-[#F4E9E2]">{{ __('Reading together') }}</h2>
 
             @if ($active->isEmpty())
                 <div class="bw-card mt-4 overflow-hidden">
                     <div class="grid gap-6 p-6 sm:grid-cols-3 sm:p-8">
-                        @foreach ([['📖', 'Pick a book', 'Something you’re reading or want to read next.'], ['👋', 'Invite friends', 'Choose readers you follow — they get a notification.'], ['🔖', 'Read side by side', 'See everyone’s bookmark and chat. Messages from pages you haven’t reached stay hidden.']] as $i => [$icon, $title, $text])
+                        @foreach ([['📖', __('Pick a book'), __('Something you’re reading or want to read next.')], ['👋', __('Invite friends'), __('Choose readers you follow — they get a notification.')], ['🔖', __('Read side by side'), __('See everyone’s bookmark and chat. Messages from pages you haven’t reached stay hidden.')]] as $i => [$icon, $title, $text])
                             <div class="flex gap-3 sm:flex-col">
                                 <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-parchment text-2xl dark:bg-white/10" aria-hidden="true">{{ $icon }}</span>
                                 <div>
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-tan">Step {{ $i + 1 }}</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-tan">{{ __('Step :i', ['i' => $i + 1]) }}</p>
                                     <p class="font-serif text-lg font-semibold text-ink dark:text-[#F4E9E2]">{{ $title }}</p>
                                     <p class="mt-0.5 text-sm text-walnut dark:text-[#d4c2b9]">{{ $text }}</p>
                                 </div>
@@ -61,7 +61,7 @@
                         @endforeach
                     </div>
                     <div class="border-t border-warmborder bg-parchment/40 px-6 py-4 dark:border-[#4B3035] dark:bg-white/5 sm:px-8">
-                        <button type="button" class="btn-primary" data-open-buddy-wizard>Start your first buddy read</button>
+                        <button type="button" class="btn-primary" data-open-buddy-wizard>{{ __('Start your first buddy read') }}</button>
                     </div>
                 </div>
             @else
@@ -79,7 +79,7 @@
                                                 <x-avatar :src="$member->profile_photo_url" :name="$member->name" size="sm" class="!h-7 !w-7 !text-xs ring-2 ring-paper dark:ring-raised" />
                                             @endforeach
                                         </div>
-                                        <span class="text-xs text-tan">{{ $read->members->count() }} {{ Str::plural('reader', $read->members->count()) }}</span>
+                                        <span class="text-xs text-tan">{{ trans_choice(':count reader|:count readers', $read->members->count()) }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -93,9 +93,9 @@
                                     @endforeach
                                 </div>
                                 <p class="mt-1.5 flex justify-between text-xs text-tan">
-                                    <span>You: {{ $read->my_percent === 100 ? 'finished 🎉' : ($read->my_page ? 'page ' . $read->my_page . ' · ' . $read->my_percent . '%' : 'not started') }}</span>
+                                    <span>{{ __('You: :state', ['state' => $read->my_percent === 100 ? __('finished 🎉') : ($read->my_page ? __('page :page', ['page' => $read->my_page]) . ' · ' . $read->my_percent . '%' : __('not started'))]) }}</span>
                                     @if ($leader = $read->member_progress->first())
-                                        <span>Furthest: {{ Str::before($leader['member']->name, ' ') }} · {{ $leader['percent'] }}%</span>
+                                        <span>{{ __('Furthest: :name', ['name' => Str::before($leader['member']->name, ' ')]) }} · {{ $leader['percent'] }}%</span>
                                     @endif
                                 </p>
                             </div>
@@ -103,10 +103,10 @@
                             @if ($read->latestComment)
                                 <p class="truncate rounded-xl bg-parchment/60 px-3 py-2 text-sm text-walnut dark:bg-white/5 dark:text-[#d4c2b9]">
                                     <b class="text-ink dark:text-[#F4E9E2]">{{ Str::before($read->latestComment->user->name, ' ') }}:</b>
-                                    {{ $read->latestComment->page && $read->latestComment->page > (int) $read->my_page && $read->latestComment->user_id !== auth()->id() ? '🙈 a message from page ' . $read->latestComment->page : Str::limit($read->latestComment->body, 80) }}
+                                    {{ $read->latestComment->page && $read->latestComment->page > (int) $read->my_page && $read->latestComment->user_id !== auth()->id() ? __('🙈 a message from page :page', ['page' => $read->latestComment->page]) : Str::limit($read->latestComment->body, 80) }}
                                 </p>
                             @else
-                                <p class="text-sm text-tan">No messages yet — say hello.</p>
+                                <p class="text-sm text-tan">{{ __('No messages yet — say hello.') }}</p>
                             @endif
                         </a>
                     @endforeach
@@ -128,16 +128,16 @@
                 <input type="hidden" name="title" :value="title">
 
                 <header class="flex items-center gap-2 border-b border-warmborder px-3 py-2.5 dark:border-[#4B3035]">
-                    <button type="button" class="ig-icon !h-10 !w-10" @click="step > 1 ? step-- : (isOpen = false)" :aria-label="step > 1 ? 'Back' : 'Close'">
+                    <button type="button" class="ig-icon !h-10 !w-10" @click="step > 1 ? step-- : (isOpen = false)" :aria-label="step > 1 ? @js(__('Back')) : @js(__('Close'))">
                         <svg x-show="step > 1" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
                         <svg x-show="step === 1" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                     </button>
                     <div class="flex-1 text-center">
-                        <h2 id="buddy-wizard-title" class="font-semibold text-ink dark:text-[#F4E9E2]" x-text="['Pick a book', 'Invite friends', 'Ready to start'][step - 1]"></h2>
-                        <p class="text-xs text-tan">Step <span x-text="step"></span> of 3</p>
+                        <h2 id="buddy-wizard-title" class="font-semibold text-ink dark:text-[#F4E9E2]" x-text="[@js(__('Pick a book')), @js(__('Invite friends')), @js(__('Ready to start'))][step - 1]"></h2>
+                        <p class="text-xs text-tan">{{ __('Step') }} <span x-text="step"></span> {{ __('of 3') }}</p>
                     </div>
-                    <button type="button" x-show="step < 3" @click="step++" :disabled="step === 1 ? !bookId : invitees.length === 0" class="min-h-10 rounded-full px-3 text-sm font-semibold text-burgundy disabled:opacity-40 dark:text-[#E9A2AE]">Next</button>
-                    <button type="submit" x-show="step === 3" class="min-h-10 rounded-full bg-burgundy px-4 text-sm font-semibold text-[#FFF8EF] dark:bg-burgundy-dark">Start</button>
+                    <button type="button" x-show="step < 3" @click="step++" :disabled="step === 1 ? !bookId : invitees.length === 0" class="min-h-10 rounded-full px-3 text-sm font-semibold text-burgundy disabled:opacity-40 dark:text-[#E9A2AE]">{{ __('Next') }}</button>
+                    <button type="submit" x-show="step === 3" class="min-h-10 rounded-full bg-burgundy px-4 text-sm font-semibold text-[#FFF8EF] dark:bg-burgundy-dark">{{ __('Start') }}</button>
                 </header>
                 <div class="h-1 bg-parchment dark:bg-white/10"><div class="h-full bg-burgundy transition-all dark:bg-burgundy-dark" :style="`width: ${step / 3 * 100}%`"></div></div>
 
@@ -148,22 +148,22 @@
                 {{-- 1. Book --}}
                 <div x-show="step === 1" class="flex min-h-0 flex-1 flex-col">
                     <div class="border-b border-warmborder p-3 dark:border-[#4B3035]">
-                        <label for="buddy-book-search" class="sr-only">Search your books</label>
-                        <input id="buddy-book-search" type="search" x-model="bookSearch" placeholder="Search your shelf…" autocomplete="off" class="bw-input w-full text-sm">
+                        <label for="buddy-book-search" class="sr-only">{{ __('Search your books') }}</label>
+                        <input id="buddy-book-search" type="search" x-model="bookSearch" placeholder="{{ __('Search your shelf…') }}" autocomplete="off" class="bw-input w-full text-sm">
                     </div>
                     <div class="flex-1 overflow-y-auto p-4">
                         <template x-if="books.length === 0">
                             <div class="py-10 text-center">
-                                <p class="font-serif text-xl text-ink dark:text-[#F4E9E2]">Your shelf is empty</p>
-                                <p class="mt-1 text-sm text-tan">Add a book first, then come back to read it with friends.</p>
-                                <a href="{{ route('books.index') }}" class="btn-primary mt-4">Find a book</a>
+                                <p class="font-serif text-xl text-ink dark:text-[#F4E9E2]">{{ __('Your shelf is empty') }}</p>
+                                <p class="mt-1 text-sm text-tan">{{ __('Add a book first, then come back to read it with friends.') }}</p>
+                                <a href="{{ route('books.index') }}" class="btn-primary mt-4">{{ __('Find a book') }}</a>
                             </div>
                         </template>
                         <ul class="grid grid-cols-3 gap-3 sm:grid-cols-4">
                             <template x-for="book in filteredBooks()" :key="book.id">
                                 <li>
                                     <button type="button" @click="bookId = book.id; step = 2" class="group w-full text-left" :aria-pressed="bookId === book.id">
-                                        <span class="relative block aspect-[2/3] overflow-hidden rounded-lg shadow-md transition group-hover:-translate-y-0.5" :class="bookId === book.id && 'ring-4 ring-burgundy ring-offset-2 ring-offset-paper dark:ring-offset-raised'">
+                                        <span class="relative block aspect-[2/3] overflow-hidden rounded-lg shadow-md transition group-hover:-translate-y-0.5" :class="bookId === book.id && @js(__('ring-4 ring-burgundy ring-offset-2 ring-offset-paper dark:ring-offset-raised'))">
                                             <template x-if="book.cover"><img :src="book.cover" alt="" class="h-full w-full object-cover" loading="lazy"></template>
                                             <template x-if="!book.cover"><span class="flex h-full items-center justify-center bg-gradient-to-br from-burgundy to-burgundy-deep p-2 text-center font-serif text-xs text-[#FFF8EF]" x-text="book.title"></span></template>
                                         </span>
@@ -173,18 +173,18 @@
                                 </li>
                             </template>
                         </ul>
-                        <p x-show="books.length && filteredBooks().length === 0" class="py-8 text-center text-sm text-tan">No books on your shelf match that.</p>
+                        <p x-show="books.length && filteredBooks().length === 0" class="py-8 text-center text-sm text-tan">{{ __('No books on your shelf match that.') }}</p>
                     </div>
                 </div>
 
                 {{-- 2. Friends --}}
                 <div x-show="step === 2" class="flex min-h-0 flex-1 flex-col">
                     <div class="space-y-2 border-b border-warmborder p-3 dark:border-[#4B3035]">
-                        <label for="buddy-friend-search" class="sr-only">Search readers you follow</label>
-                        <input id="buddy-friend-search" type="search" x-model="friendSearch" placeholder="Search readers you follow…" autocomplete="off" class="bw-input w-full text-sm">
+                        <label for="buddy-friend-search" class="sr-only">{{ __('Search readers you follow') }}</label>
+                        <input id="buddy-friend-search" type="search" x-model="friendSearch" placeholder="{{ __('Search readers you follow…') }}" autocomplete="off" class="bw-input w-full text-sm">
                         <div class="flex flex-wrap gap-1.5" x-show="invitees.length">
                             <template x-for="friend in selectedFriends()" :key="friend.id">
-                                <button type="button" @click="toggle(friend.id)" class="inline-flex items-center gap-1 rounded-full bg-burgundy py-1 pl-3 pr-2 text-xs font-semibold text-[#FFF8EF]" :aria-label="`Remove ${friend.name}`">
+                                <button type="button" @click="toggle(friend.id)" class="inline-flex items-center gap-1 rounded-full bg-burgundy py-1 pl-3 pr-2 text-xs font-semibold text-[#FFF8EF]" :aria-label="@js(__('Remove :name')).replace(':name', friend.name)">
                                     <span x-text="friend.name"></span><span aria-hidden="true">×</span>
                                 </button>
                             </template>
@@ -193,9 +193,9 @@
                     <div class="flex-1 overflow-y-auto p-2">
                         <template x-if="friends.length === 0">
                             <div class="py-10 text-center">
-                                <p class="font-serif text-xl text-ink dark:text-[#F4E9E2]">Follow a few readers first</p>
-                                <p class="mt-1 text-sm text-tan">You can invite anyone you follow.</p>
-                                <a href="{{ route('users.index') }}" class="btn-primary mt-4">Find readers</a>
+                                <p class="font-serif text-xl text-ink dark:text-[#F4E9E2]">{{ __('Follow a few readers first') }}</p>
+                                <p class="mt-1 text-sm text-tan">{{ __('You can invite anyone you follow.') }}</p>
+                                <a href="{{ route('users.index') }}" class="btn-primary mt-4">{{ __('Find readers') }}</a>
                             </div>
                         </template>
                         <template x-for="friend in filteredFriends()" :key="friend.id">
@@ -206,7 +206,7 @@
                                     <span class="block truncate text-sm font-semibold text-ink dark:text-[#F4E9E2]" x-text="friend.name"></span>
                                     <span class="block truncate text-xs text-tan" x-text="'@' + friend.username"></span>
                                 </span>
-                                <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 transition" :class="invitees.includes(friend.id) ? 'border-burgundy bg-burgundy text-white' : 'border-warmborder dark:border-[#594749]'" aria-hidden="true">
+                                <span class="flex h-6 w-6 items-center justify-center rounded-full border-2 transition" :class="invitees.includes(friend.id) ? @js(__('border-burgundy bg-burgundy text-white')) : 'border-warmborder dark:border-[#594749]'" aria-hidden="true">
                                     <svg x-show="invitees.includes(friend.id)" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>
                                 </span>
                             </button>
@@ -221,15 +221,15 @@
                         <div class="min-w-0">
                             <p class="font-serif text-lg font-semibold leading-tight text-ink dark:text-[#F4E9E2]" x-text="selectedBook()?.title"></p>
                             <p class="text-xs text-tan" x-text="selectedBook()?.author"></p>
-                            <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">With <b x-text="selectedFriends().map((f) => f.name.split(' ')[0]).join(', ')"></b></p>
+                            <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('With') }} <b x-text="selectedFriends().map((f) => f.name.split(' ')[0]).join(', ')"></b></p>
                         </div>
                     </div>
                     <div>
-                        <label for="buddy-title" class="eyebrow">Give it a name (optional)</label>
-                        <input id="buddy-title" x-model="title" maxlength="120" :placeholder="`e.g. ${selectedBook()?.title ?? 'Book'} club`" class="bw-input mt-2 w-full">
+                        <label for="buddy-title" class="eyebrow">{{ __('Give it a name (optional)') }}</label>
+                        <input id="buddy-title" x-model="title" maxlength="120" :placeholder="@js(__('e.g. :title club')).replace(':title', selectedBook()?.title ?? @js(__('Book')))" class="bw-input mt-2 w-full">
                     </div>
-                    <p class="text-sm text-tan">Your friends get an invitation. The book moves to “Reading” on your shelf, and you can set your bookmark once you’re in.</p>
-                    <button type="submit" class="btn-primary w-full">Start buddy read</button>
+                    <p class="text-sm text-tan">{{ __('Your friends get an invitation. The book moves to “Reading” on your shelf, and you can set your bookmark once you’re in.') }}</p>
+                    <button type="submit" class="btn-primary w-full">{{ __('Start buddy read') }}</button>
                 </div>
             </form>
         </section>

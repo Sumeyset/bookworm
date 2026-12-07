@@ -7,7 +7,7 @@
         @csrf
         @method('delete')
         <div>
-            <x-input-label for="other_devices_password" value="Your password" />
+            <x-input-label for="other_devices_password" :value="__('Your password')" />
             <x-text-input id="other_devices_password" name="current_password" type="password" class="mt-1 block w-full" autocomplete="current-password" required />
             <x-input-error :messages="$errors->otherDevices->get('current_password')" class="mt-2" />
         </div>

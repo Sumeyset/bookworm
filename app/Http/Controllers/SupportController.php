@@ -30,7 +30,7 @@ class SupportController extends Controller
             'topic' => ['required', Rule::in(array_keys(SupportTicket::TOPICS))],
             'body' => ['required', 'string', 'min:10', 'max:4000'],
             'website' => ['prohibited'], // a hidden field only spam bots fill in
-        ], ['body.min' => 'Tell us a little more (at least 10 characters) so we can help.']);
+        ], ['body.min' => __('Tell us a little more (at least 10 characters) so we can help.')]);
 
         $ticket = SupportTicket::create([
             'user_id' => $user?->id,
@@ -39,9 +39,9 @@ class SupportController extends Controller
             'body' => trim($validated['body']),
         ]);
 
-        BookwormNotification::toAdmins('📮 New help request: ' . SupportTicket::TOPICS[$ticket->topic] . '.', route('admin.help'));
+        BookwormNotification::toAdmins(fn () => __('📮 New help request: :topic.', ['topic' => __(SupportTicket::TOPICS[$ticket->topic])]), route('admin.help'));
 
-        return back()->with('status', 'Thanks — we got your message and will reply to ' . $ticket->email . ' (usually within a day or two).');
+        return back()->with('status', __('Thanks — we got your message and will reply to :email (usually within a day or two).', ['email' => $ticket->email]));
     }
 
     /* ---------------- admin ---------------- */
@@ -68,7 +68,7 @@ class SupportController extends Controller
             $ticket->forceFill(['reply' => trim($validated['reply']), 'replied_by' => $request->user()->id, 'replied_at' => now(), 'status' => 'answered'])->save();
             Moderation::email($ticket->user, 'Re: your message to Bookworm', $ticket->reply . "\n\n— The Bookworm team\n\n> " . str_replace("\n", "\n> ", $ticket->body), $ticket->email);
             if ($ticket->user && ! $ticket->user->suspended_at) {
-                BookwormNotification::send($ticket->user, 'support', '📮 We replied to your message: “' . str($ticket->reply)->limit(90) . '”', route('help.show'));
+                BookwormNotification::send($ticket->user, 'support', fn () => __('📮 We replied to your message: “:reply”', ['reply' => str($ticket->reply)->limit(90)]), route('help.show'));
             }
         }
         if ($request->boolean('unsuspend') && $ticket->user?->suspended_at) {
@@ -79,6 +79,6 @@ class SupportController extends Controller
             $ticket->forceFill(['status' => 'closed'])->save();
         }
 
-        return back()->with('status', 'Saved.');
+        return back()->with('status', __('Saved.'));
     }
 }

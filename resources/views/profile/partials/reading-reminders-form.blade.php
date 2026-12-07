@@ -26,7 +26,7 @@
             @foreach (\App\Notifications\BookwormNotification::GROUPS as $group => [$label])
                 <label class="flex items-start gap-2.5 text-sm text-walnut dark:text-[#d4c2b9]">
                     <input type="checkbox" name="notify[]" value="{{ $group }}" class="mt-0.5 rounded border-warmborder text-burgundy focus:ring-burgundy" @checked(! in_array($group, $user->muted_notifications ?? [], true))>
-                    <span>{{ $label }}</span>
+                    <span>{{ __($label) }}</span>
                 </label>
             @endforeach
         </div>
@@ -39,11 +39,11 @@
                 <option value="{{ $hour }}" @selected((int) $user->reminder_hour === $hour)>{{ \Carbon\Carbon::createFromTime($hour)->format('g A') }}</option>
             @endforeach
         </select>
-        <p class="mt-1 text-xs text-tan">{{ __('Your time zone:') }} <span data-timezone-label>{{ $user->timezone ?: 'not set yet' }}</span></p>
+        <p class="mt-1 text-xs text-tan">{{ __('Your time zone:') }} <span data-timezone-label>{{ $user->timezone ?: __('not set yet') }}</span></p>
     </div>
 
     <p class="rounded-2xl bg-parchment/70 px-4 py-3 text-sm text-walnut dark:bg-white/5 dark:text-[#d4c2b9]">
-        {{ __('🧊 You have') }} <b>{{ $user->streak_freezes }}</b> {{ Str::plural('streak freeze', $user->streak_freezes) }}. A freeze covers one missed day by itself.
+        {{ __('🧊 You have') }} <b>{{ $user->streak_freezes }}</b> {{ trans_choice('streak freeze.|streak freezes.', $user->streak_freezes) }} {{ __('A freeze covers one missed day by itself.') }}
         <a href="{{ route('shop.index') }}#streak-freeze" class="font-semibold text-burgundy underline underline-offset-2 dark:text-[#F0A8B4]">{{ __('Get one in the Tree shop') }}</a>
     </p>
 
@@ -92,16 +92,16 @@
 
             async function refresh() {
                 if (!supported) {
-                    button.textContent = 'Not available here';
-                    note.textContent = 'This browser can’t show notifications.';
+                    button.textContent = @js(__('Not available here'));
+                    note.textContent = @js(__('This browser can’t show notifications.'));
                     return;
                 }
                 const registration = await navigator.serviceWorker.ready;
                 const subscription = await registration.pushManager.getSubscription();
                 button.disabled = Notification.permission === 'denied';
-                button.textContent = subscription ? 'Turn off on this device' : 'Turn on notifications';
+                button.textContent = subscription ? @js(__('Turn off on this device')) : @js(__('Turn on notifications'));
                 button.dataset.on = subscription ? '1' : '';
-                note.textContent = Notification.permission === 'denied' ? 'Notifications are blocked in your browser settings.' : (subscription ? '✓ On for this device' : '');
+                note.textContent = Notification.permission === 'denied' ? @js(__('Notifications are blocked in your browser settings.')) : (subscription ? @js(__('✓ On for this device')) : '');
             }
 
             button.addEventListener('click', async () => {
@@ -120,7 +120,7 @@
                         await send(box.dataset.subscribeUrl, 'POST', { ...json, contentEncoding: encoding });
                     }
                 } catch (error) {
-                    note.textContent = 'Something went wrong — please try again.';
+                    note.textContent = @js(__('Something went wrong — please try again.'));
                 } finally {
                     refresh();
                 }

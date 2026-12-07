@@ -46,7 +46,7 @@ class MessageController extends Controller
     {
         abort_if($user->is($request->user()), 404);
         if ($request->user()->isBlockedWith($user)) {
-            return back()->withErrors(['message' => 'You can’t message this reader.']);
+            return back()->withErrors(['message' => __('You can’t message this reader.')]);
         }
 
         return to_route('messages.show', Conversation::between($request->user(), $user));
@@ -87,7 +87,7 @@ class MessageController extends Controller
         $user = $request->user();
         $conversation->load('users');
         abort_unless($conversation->membership($user), 404);
-        abort_if($conversation->users->contains(fn (User $member) => $user->isBlockedWith($member)), 403, 'You can’t message this reader.');
+        abort_if($conversation->users->contains(fn (User $member) => $user->isBlockedWith($member)), 403, __('You can’t message this reader.'));
 
         $validated = $request->validate([
             'body' => ['nullable', 'string', 'max:2000'],
@@ -98,20 +98,20 @@ class MessageController extends Controller
             'files' => ['nullable', 'array', 'max:5'],
             'files.*' => ['file', 'mimes:pdf,epub,txt,md,doc,docx,odt,rtf,csv,xls,xlsx,ppt,pptx,zip', 'max:20480'],
         ], [
-            'photos.max' => 'You can send up to 10 photos at once.',
-            'photos.*.max' => 'Each photo must be smaller than 10 MB.',
-            'photos.*.image' => 'That photo couldn’t be read.',
-            'voice.max' => 'Voice messages can be up to 10 MB.',
-            'voice.mimetypes' => 'That voice message format isn’t supported.',
-            'files.max' => 'You can send up to 5 files at once.',
-            'files.*.max' => 'Each file must be 20 MB or smaller.',
-            'files.*.mimes' => 'You can send documents like PDF, EPUB, Word, text, spreadsheets or ZIP files.',
+            'photos.max' => __('You can send up to 10 photos at once.'),
+            'photos.*.max' => __('Each photo must be smaller than 10 MB.'),
+            'photos.*.image' => __('That photo couldn’t be read.'),
+            'voice.max' => __('Voice messages can be up to 10 MB.'),
+            'voice.mimetypes' => __('That voice message format isn’t supported.'),
+            'files.max' => __('You can send up to 5 files at once.'),
+            'files.*.max' => __('Each file must be 20 MB or smaller.'),
+            'files.*.mimes' => __('You can send documents like PDF, EPUB, Word, text, spreadsheets or ZIP files.'),
         ]);
 
         $body = trim((string) ($validated['body'] ?? '')) ?: null;
         $uploads = $this->uploads($request, $user, $validated);
         if ($body === null && $uploads === []) {
-            throw ValidationException::withMessages(['body' => 'Write a message or add a photo, voice message or file.']);
+            throw ValidationException::withMessages(['body' => __('Write a message or add a photo, voice message or file.')]);
         }
 
         $message = $this->send($conversation, $user, $body, null, $uploads);
@@ -196,7 +196,7 @@ class MessageController extends Controller
         abort_unless($conversation->hasMember($user), 404);
         $conversation->users()->updateExistingPivot($user->id, ['accepted_at' => now()]);
 
-        return to_route('messages.show', $conversation)->with('status', 'Request accepted.');
+        return to_route('messages.show', $conversation)->with('status', __('Request accepted.'));
     }
 
     /** Decline a message request: the chat goes away for both readers. */
@@ -209,7 +209,7 @@ class MessageController extends Controller
 
         $conversation->delete();
 
-        return to_route('messages.index', ['tab' => 'requests'])->with('status', 'Request deleted.');
+        return to_route('messages.index', ['tab' => 'requests'])->with('status', __('Request deleted.'));
     }
 
     /** Unsend one of your own messages (text, photos, voice or files) — it's removed for everyone. */
@@ -223,7 +223,7 @@ class MessageController extends Controller
 
         return $request->expectsJson()
             ? response()->json(['unsent' => true])
-            : to_route('messages.show', $conversation)->with('status', 'Message unsent.');
+            : to_route('messages.show', $conversation)->with('status', __('Message unsent.'));
     }
 
     /** The send (paper plane) button on a post: share it with one or more readers. */
@@ -236,7 +236,7 @@ class MessageController extends Controller
             'recipients' => ['required', 'array', 'min:1', 'max:15'],
             'recipients.*' => ['string', Rule::exists('users', 'username')],
             'body' => ['nullable', 'string', 'max:2000'],
-        ], ['recipients.required' => 'Choose who to send it to.']);
+        ], ['recipients.required' => __('Choose who to send it to.')]);
 
         // Never to readers who blocked you (or whom you blocked).
         $recipients = User::whereIn('username', $validated['recipients'])->whereKeyNot($user->id)->get()
@@ -291,9 +291,9 @@ class MessageController extends Controller
         // A push to the others' phones (only in chats they accepted, not message requests).
         $preview = $body ?? match ($message->attachments->first()?->type) {
             'photo' => '📷 Photo',
-            'voice' => '🎤 Voice message',
+            'voice' => __('🎤 Voice message'),
             'file' => '📎 ' . $message->attachments->first()->original_name,
-            default => $postId ? '📚 Shared a post' : 'New message',
+            default => $postId ? __('📚 Shared a post') : __('New message'),
         };
         $conversation->users->each(function (User $member) use ($sender, $preview, $conversation) {
             if ($member->isNot($sender) && $member->pivot?->accepted_at) {

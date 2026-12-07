@@ -14,11 +14,11 @@
     <form method="POST" action="{{ route('password.email') }}" class="mt-5 space-y-4">
         @csrf
         <div>
-            <x-input-label for="email" value="Email" />
+            <x-input-label for="email" :value="__('Email')" />
             <x-text-input id="email" class="mt-2 block w-full px-4 py-3" type="email" name="email" :value="old('email')" required autofocus autocomplete="email" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
-        <button class="btn-primary w-full">{{ session('status') ? 'Send the link again' : 'Email me a reset link' }}</button>
+        <button class="btn-primary w-full">{{ session('status') ? __('Send the link again') : __('Email me a reset link') }}</button>
     </form>
 
     <p class="mt-6 text-center text-sm text-walnut dark:text-[#d4c2b9]">

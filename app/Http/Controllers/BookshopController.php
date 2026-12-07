@@ -41,7 +41,7 @@ class BookshopController extends Controller
         $shop = Bookshop::create($this->validated($request));
         AdminLog::record('add shop', $shop->name);
 
-        return back()->with('status', 'Shop added.');
+        return back()->with('status', __('Shop added.'));
     }
 
     public function update(Request $request, Bookshop $bookshop): RedirectResponse
@@ -57,7 +57,7 @@ class BookshopController extends Controller
         $bookshop->delete();
         AdminLog::record('remove shop', $bookshop->name);
 
-        return back()->with('status', 'Shop removed.');
+        return back()->with('status', __('Shop removed.'));
     }
 
     private function validated(Request $request): array
@@ -71,7 +71,7 @@ class BookshopController extends Controller
             'affiliate_code' => ['nullable', 'string', 'max:120'],
             'countries' => ['nullable', 'string', 'max:200', 'regex:/^[A-Za-z]{2}(\s*,\s*[A-Za-z]{2})*$/'],
             'sort' => ['nullable', 'integer', 'min:0', 'max:1000'],
-        ], ['countries.regex' => 'Countries are two-letter codes separated by commas, like AZ, TR.', 'url.starts_with' => 'Links must start with https://']);
+        ], ['countries.regex' => __('Countries are two-letter codes separated by commas, like AZ, TR.'), 'url.starts_with' => __('Links must start with https://')]);
         $data['countries'] = filled($data['countries'] ?? null) ? array_values(array_unique(array_map(fn ($c) => strtoupper(trim($c)), explode(',', $data['countries'])))) : null;
         $data['emoji'] = ($data['emoji'] ?? null) ?: '🛍️';
         $data['sort'] = $data['sort'] ?? 100;

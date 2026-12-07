@@ -3,6 +3,7 @@
 import { fetchReaders, readerAvatar } from './reader-search.js';
 import { preparePhoto } from './photo-prep.js';
 import { csrf, requestJson } from './http.js';
+import { t } from './i18n.js';
 
 const json = (url, options = {}) => requestJson(url, options);
 
@@ -111,7 +112,7 @@ function initChat(form) {
                 URL.revokeObjectURL(photo.url);
                 pending.photos = pending.photos.filter((entry) => entry.id !== photo.id);
                 renderTray();
-            }, 'Remove photo'));
+            }, t('Remove photo')));
             tray.append(item);
         });
         pending.files.forEach((entry) => {
@@ -129,7 +130,7 @@ function initChat(form) {
             item.append(chip, removeButton(() => {
                 pending.files = pending.files.filter((other) => other.id !== entry.id);
                 renderTray();
-            }, `Remove ${entry.file.name}`));
+            }, t('Remove :name', { name: entry.file.name })));
             tray.append(item);
         });
         tray.hidden = !pending.photos.length && !pending.files.length;
@@ -140,7 +141,7 @@ function initChat(form) {
         const files = [...event.target.files].filter((file) => file.type.startsWith('image/'));
         event.target.value = '';
         const room = MAX_PHOTOS - pending.photos.length;
-        if (files.length > room) window.bookwormToast?.(`You can send up to ${MAX_PHOTOS} photos at once.`, 'error');
+        if (files.length > room) window.bookwormToast?.(t('You can send up to :count photos at once.', { count: MAX_PHOTOS }), 'error');
         for (const file of files.slice(0, Math.max(0, room))) {
             try {
                 // GIFs keep their animation; other photos are shrunk before sending.
@@ -158,10 +159,10 @@ function initChat(form) {
         const files = [...event.target.files];
         event.target.value = '';
         const room = MAX_FILES - pending.files.length;
-        if (files.length > room) window.bookwormToast?.(`You can send up to ${MAX_FILES} files at once.`, 'error');
+        if (files.length > room) window.bookwormToast?.(t('You can send up to :count files at once.', { count: MAX_FILES }), 'error');
         files.slice(0, Math.max(0, room)).forEach((file) => {
             if (file.size > 20 * 1048576) {
-                window.bookwormToast?.(`“${file.name}” is larger than 20 MB.`, 'error');
+                window.bookwormToast?.(t('“:name” is larger than 20 MB.', { name: file.name }), 'error');
                 return;
             }
             pending.files.push({ id: ++pendingIds, file });
@@ -214,8 +215,8 @@ function initChat(form) {
             const payload = await response.json().catch(() => ({}));
             if (!response.ok) {
                 throw new Error(response.status === 413
-                    ? 'That’s too big to send in one go. Try fewer or smaller files.'
-                    : payload.errors ? Object.values(payload.errors).flat().join(' ') : payload.message || 'Couldn’t send that. Please try again.');
+                    ? t('That’s too big to send in one go. Try fewer or smaller files.')
+                    : payload.errors ? Object.values(payload.errors).flat().join(' ') : payload.message || t('Couldn’t send that. Please try again.'));
             }
             row.remove();
             append(payload.html);
@@ -239,8 +240,8 @@ function initChat(form) {
         if (body) data.append('body', body);
         pending.photos.forEach((photo) => data.append('photos[]', photo.file));
         pending.files.forEach((entry) => data.append('files[]', entry.file));
-        const label = pending.photos.length ? `Sending ${pending.photos.length === 1 ? 'photo' : `${pending.photos.length} photos`}…`
-            : pending.files.length ? 'Sending file…' : body;
+        const label = pending.photos.length ? (pending.photos.length === 1 ? t('Sending photo…') : t('Sending :count photos…', { count: pending.photos.length }))
+            : pending.files.length ? t('Sending file…') : body;
 
         const saved = { body, photos: pending.photos, files: pending.files };
         input.value = '';
@@ -280,14 +281,14 @@ function initChat(form) {
 
     async function startRecording() {
         if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-            window.bookwormToast?.('Voice messages aren’t supported in this browser.', 'error');
+            window.bookwormToast?.(t('Voice messages aren’t supported in this browser.'), 'error');
             return;
         }
         let stream;
         try {
             stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch {
-            window.bookwormToast?.('Allow microphone access to record a voice message.', 'error');
+            window.bookwormToast?.(t('Allow microphone access to record a voice message.'), 'error');
             return;
         }
         const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((candidate) => MediaRecorder.isTypeSupported?.(candidate));
@@ -352,7 +353,7 @@ function initChat(form) {
         const type = recorder.mimeType || 'audio/webm';
         recorder = null;
         if (discard || duration < 0.6 || !chunks.length) {
-            if (!discard) window.bookwormToast?.('That was too short — hold on a little longer.', 'error');
+            if (!discard) window.bookwormToast?.(t('That was too short — hold on a little longer.'), 'error');
             return;
         }
         const extension = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
@@ -360,7 +361,7 @@ function initChat(form) {
         const data = new FormData();
         data.append('voice', new File([blob], `voice-message.${extension}`, { type: blob.type }));
         data.append('voice_duration', duration.toFixed(2));
-        await upload(data, 'Sending voice message…');
+        await upload(data, t('Sending voice message…'));
     }
 
     recordButton.addEventListener('click', startRecording);
@@ -450,7 +451,7 @@ function initVoicePlayers() {
             return;
         }
         if (audio.paused) {
-            audio.play().then(() => box.classList.add('is-playing')).catch(() => window.bookwormToast?.('That voice message couldn’t be played.', 'error'));
+            audio.play().then(() => box.classList.add('is-playing')).catch(() => window.bookwormToast?.(t('That voice message couldn’t be played.'), 'error'));
         } else {
             audio.pause();
             box.classList.remove('is-playing');
@@ -477,7 +478,7 @@ function initViewer() {
         if (!viewer) {
             viewer = document.createElement('dialog');
             viewer.className = 'dm-viewer';
-            viewer.setAttribute('aria-label', 'Photo');
+            viewer.setAttribute('aria-label', t('Photo'));
             viewer.innerHTML = '<img alt=""><button type="button" data-close aria-label="Close">×</button><button type="button" data-prev aria-label="Previous photo">‹</button><button type="button" data-next aria-label="Next photo">›</button>';
             document.body.append(viewer);
             viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
@@ -600,13 +601,13 @@ function initNewMessage(picker) {
     const show = peopleSearch(input, results, (people, query) => {
         results.replaceChildren();
         if (!people.length) {
-            results.append(emptyNote(query ? 'No readers found.' : 'Search for a reader to message.'));
+            results.append(emptyNote(query ? t('No readers found.') : t('Search for a reader to message.')));
             return;
         }
         if (!query) {
             const heading = document.createElement('p');
             heading.className = 'bw-palette__heading';
-            heading.textContent = 'Suggested';
+            heading.textContent = t('Suggested');
             results.append(heading);
         }
         people.forEach((person) => {
@@ -671,14 +672,14 @@ function initSendSheet() {
 
         const refresh = () => {
             sendButton.disabled = chosen.size === 0;
-            sendButton.textContent = chosen.size > 1 ? `Send separately (${chosen.size})` : 'Send';
+            sendButton.textContent = chosen.size > 1 ? t('Send separately (:count)', { count: chosen.size }) : t('Send');
             note.hidden = chosen.size === 0;
         };
 
         const show = peopleSearch(search, results, (people, query) => {
             results.replaceChildren();
             if (!people.length) {
-                results.append(emptyNote(query ? 'No readers found.' : 'Follow readers to share posts with them.'));
+                results.append(emptyNote(query ? t('No readers found.') : t('Follow readers to share posts with them.')));
                 return;
             }
             people.forEach((person) => {
@@ -700,9 +701,9 @@ function initSendSheet() {
             sheet.querySelector('[data-copy]').addEventListener('click', async () => {
                 try {
                     await navigator.clipboard.writeText(current.shareUrl);
-                    window.bookwormToast?.('Link copied.');
+                    window.bookwormToast?.(t('Link copied.'));
                 } catch {
-                    window.prompt('Copy this link', current.shareUrl);
+                    window.prompt(t('Copy this link'), current.shareUrl);
                 }
                 sheet.close();
             });
@@ -715,7 +716,7 @@ function initSendSheet() {
                         body: JSON.stringify({ recipients: [...chosen.keys()], body: note.value.trim() || null }),
                     });
                     const names = [...chosen.values()].map((person) => person.name.split(' ')[0]);
-                    window.bookwormToast?.(`Sent to ${names.length > 2 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(' and ')}.`);
+                    window.bookwormToast?.((names.length > 2 ? t('Sent to :names and :count more.', { names: names.slice(0, 2).join(', '), count: names.length - 2 }) : t('Sent to :names.', { names: names.join(` ${t('and')} `) })));
                     sheet.close();
                 } catch (error) {
                     window.bookwormToast?.(error.message, 'error');

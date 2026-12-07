@@ -1561,7 +1561,7 @@
 .epub .reader-ink-bar { bottom: 3.2rem; }
 .epub__page { transform-origin: left center; backface-visibility: hidden; }
 .epub__bar { display: flex; align-items: center; gap: .5rem; border-bottom: 1px solid var(--line); padding: .55rem .75rem; }
-.epub__title { overflow: hidden; font-family: Lora, Georgia, serif; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.epub__title { overflow: hidden; font-family: Lora, 'Nunito Sans', Georgia, serif; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .epub__chapter { overflow: hidden; font-size: .78rem; opacity: .7; text-overflow: ellipsis; white-space: nowrap; }
 .epub__btn { display: inline-flex; width: 2.5rem; height: 2.5rem; flex: none; align-items: center; justify-content: center; border-radius: 999px; color: inherit; }
 .epub__btn:hover { background: rgb(128 128 128 / 14%); }
@@ -1572,7 +1572,7 @@
 .epub__turn--prev { left: 0; }
 .epub__turn--next { right: 0; }
 .epub__panel { position: absolute; top: .75rem; right: .75rem; z-index: 5; width: min(22rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); overflow-y: auto; border: 1px solid var(--line); border-radius: 1.2rem; background: var(--bg); padding: 1rem 1.1rem; box-shadow: 0 24px 50px -24px rgb(0 0 0 / 50%); }
-.epub__panel h2 { margin-bottom: .6rem; font-family: Lora, Georgia, serif; font-size: 1.15rem; font-weight: 700; }
+.epub__panel h2 { margin-bottom: .6rem; font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 1.15rem; font-weight: 700; }
 .epub__panel ol button { display: block; width: 100%; border-radius: .6rem; padding: .45rem .75rem; text-align: left; font-size: .92rem; color: inherit; }
 .epub__panel ol button:hover { background: rgb(128 128 128 / 12%); }
 .epub__label { margin: .8rem 0 .35rem; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .65; }

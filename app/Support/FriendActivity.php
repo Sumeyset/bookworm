@@ -18,7 +18,7 @@ class FriendActivity
 
     public static function startedReading(User $reader, Book $book): void
     {
-        self::tell($reader, $book, 'reading', $reader->name . ' started reading “' . $book->title . '”.');
+        self::tell($reader, $book, 'reading', fn () => __(':name started reading “:title”.', ['name' => $reader->name, 'title' => $book->title]));
     }
 
     public static function finishedReading(User $reader, Book $book): void
@@ -27,19 +27,19 @@ class FriendActivity
         $justRated = fn (User $follower) => self::alreadyTold($follower, 'reviewed', $reader, $book, 10)
             || self::alreadyTold($follower, 'rated', $reader, $book, 10);
 
-        self::tell($reader, $book, 'finished', $reader->name . ' finished “' . $book->title . '”.', $justRated);
+        self::tell($reader, $book, 'finished', fn () => __(':name finished “:title”.', ['name' => $reader->name, 'title' => $book->title]), $justRated);
     }
 
     public static function rated(Review $review): void
     {
-        self::tell($review->user, $review->book, 'rated', $review->user->name . ' rated “' . $review->book->title . '” ' . self::stars($review) . '★.');
+        self::tell($review->user, $review->book, 'rated', fn () => __(':name rated “:title” :stars★.', ['name' => $review->user->name, 'title' => $review->book->title, 'stars' => self::stars($review)]));
     }
 
     public static function reviewed(Review $review): void
     {
         $excerpt = str($review->body)->squish()->limit(80);
 
-        self::tell($review->user, $review->book, 'reviewed', $review->user->name . ' reviewed “' . $review->book->title . '” (' . self::stars($review) . '★): “' . $excerpt . '”');
+        self::tell($review->user, $review->book, 'reviewed', fn () => __(':name reviewed “:title” (:stars★): “:excerpt”', ['name' => $review->user->name, 'title' => $review->book->title, 'stars' => self::stars($review), 'excerpt' => $excerpt]));
     }
 
     private static function stars(Review $review): string
@@ -49,7 +49,7 @@ class FriendActivity
         return $rating == floor($rating) ? (string) (int) $rating : number_format($rating, 1);
     }
 
-    private static function tell(User $reader, Book $book, string $kind, string $message, ?callable $skip = null): void
+    private static function tell(User $reader, Book $book, string $kind, \Closure $message, ?callable $skip = null): void
     {
         if (self::$quiet || $reader->hide_activity) {
             return;
@@ -68,7 +68,8 @@ class FriendActivity
                 $wantsIt = $follower->shelfItems->first()?->status === 'want_to_read';
                 $follower->notify(new BookwormNotification(
                     $kind,
-                    $message . ($wantsIt ? ' It’s on your Want to read list.' : ''),
+                    // Written in the follower's own language.
+                    BookwormNotification::inLocaleOf($follower, fn () => $message() . ($wantsIt ? ' ' . __('It’s on your Want to read list.') : '')),
                     $url,
                     $reader,
                     self::key($kind, $reader, $book),

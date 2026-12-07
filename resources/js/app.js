@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import { attachReaderSuggest, fetchReaders, markMatch, readerAvatar, readerMeta } from './reader-search.js';
 import './page-actions.js';
+import { t, tn } from './i18n.js';
 
 window.Alpine = Alpine;
 
@@ -16,7 +17,7 @@ const setTheme = (dark, persist = false) => {
 
     themeToggles.forEach((toggle) => {
         toggle.setAttribute('aria-pressed', String(dark));
-        toggle.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+        toggle.setAttribute('aria-label', dark ? t('Switch to light theme') : t('Switch to dark theme'));
     });
 };
 
@@ -144,7 +145,7 @@ if (palette) {
             if (readers.length) {
                 const heading = document.createElement('p');
                 heading.className = 'bw-palette__heading';
-                heading.textContent = 'Readers';
+                heading.textContent = t('Readers');
                 readerGroup.append(heading);
             }
             readers.forEach((reader) => {
@@ -192,9 +193,9 @@ document.querySelectorAll('[data-copy-link]').forEach((button) => {
     button.addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(button.dataset.copyLink);
-            button.textContent = 'Copied';
+            button.textContent = t('Copied');
         } catch {
-            window.prompt('Copy your quote link', button.dataset.copyLink);
+            window.prompt(t('Copy your quote link'), button.dataset.copyLink);
         }
     });
 });
@@ -203,9 +204,9 @@ document.querySelectorAll('[data-download-quote]').forEach((button) => {
     button.addEventListener('click', () => {
         const text = quoteXmlEscape(button.dataset.quote);
         const title = quoteXmlEscape(button.dataset.title);
-        const attribution = quoteXmlEscape(`${button.dataset.author || 'Unknown author'}${button.dataset.page ? ` · Page ${button.dataset.page}` : ''}`);
+        const attribution = quoteXmlEscape(`${button.dataset.author || t('Unknown author')}${button.dataset.page ? ` · ${t('Page :page', { page: button.dataset.page })}` : ''}`);
         const reader = quoteXmlEscape(button.dataset.reader);
-        const page = button.dataset.page ? ` · Page ${button.dataset.page}` : '';
+        const page = button.dataset.page ? ` · ${t('Page :page', { page: button.dataset.page })}` : '';
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#F7F1EA"/><rect x="34" y="34" width="1132" height="732" rx="8" fill="#FFFDF9" stroke="#E6D9D0" stroke-width="2"/><text x="100" y="190" font-family="Georgia,serif" font-size="110" fill="#6D1A2B">“</text><foreignObject x="140" y="180" width="900" height="340"><div xmlns="http://www.w3.org/1999/xhtml" style="font:italic 48px/1.45 Georgia,serif;color:#2A1A1D">${text}</div></foreignObject><text x="145" y="610" font-family="Georgia,serif" font-size="30" fill="#6D1A2B">${title}</text><text x="145" y="665" font-family="Arial,sans-serif" font-size="22" fill="#8A6A55">${attribution}</text><text x="145" y="720" font-family="Arial,sans-serif" font-size="18" fill="#8A6A55">Kept by ${reader} · Bookworm</text></svg>`;
         const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
         const link = document.createElement('a');
@@ -250,7 +251,7 @@ const setLikeCount = (button, count) => {
     if (!button.dataset.likeKey) return;
     document.querySelectorAll(`[data-like-total="${button.dataset.likeKey}"]`).forEach((total) => {
         total.dataset.count = String(count);
-        total.textContent = `${count} ${count === 1 ? 'like' : 'likes'}`;
+        total.textContent = tn(':count like|:count likes', count);
     });
 };
 const likeCount = (button) => Number(
@@ -279,7 +280,7 @@ async function toggleLike(button) {
     } catch {
         button.setAttribute('aria-pressed', String(!liked));
         setLikeCount(button, before);
-        window.bookwormToast?.('Couldn’t save that like. Please try again.', 'error');
+        window.bookwormToast?.(t('Couldn’t save that like. Please try again.'), 'error');
     }
 }
 
@@ -346,9 +347,9 @@ document.addEventListener('click', async (event) => {
     }
     try {
         await navigator.clipboard.writeText(url);
-        window.bookwormToast?.('Link copied.');
+        window.bookwormToast?.(t('Link copied.'));
     } catch {
-        window.prompt('Copy this link', url);
+        window.prompt(t('Copy this link'), url);
     }
 });
 
@@ -412,11 +413,11 @@ Alpine.data('composer', ({ cards = [], books = [], old = null, maxPhotos = 10 } 
 
     title() {
         return {
-            choose: 'Create new post',
-            select: 'Choose photos',
+            choose: t('Create new post'),
+            select: t('Choose photos'),
             edit: 'Frame & filter',
-            caption: 'New post',
-            write: this.kind === 'quote' ? 'Your quote' : 'Your thought',
+            caption: t('New post'),
+            write: this.kind === 'quote' ? t('Your quote') : t('Your thought'),
             design: 'Design & share',
         }[this.stage];
     },
@@ -521,7 +522,7 @@ Alpine.data('composer', ({ cards = [], books = [], old = null, maxPhotos = 10 } 
         if (!files.length) return;
         const room = this.maxPhotos - this.photos.length;
         if (files.length > room) {
-            window.bookwormToast?.(`You can add up to ${this.maxPhotos} photos to a post.`, 'error');
+            window.bookwormToast?.(t('You can add up to :count photos to a post.', { count: this.maxPhotos }), 'error');
         }
         this.processing = true;
         try {
@@ -748,12 +749,12 @@ Alpine.data('pdfUploader', ({ maxFiles = 5, maxMb = 20 } = {}) => ({
         this.errors = [];
         [...list].forEach((file) => {
             if (this.files.length >= this.maxFiles) {
-                this.errors = [`You can upload up to ${this.maxFiles} files at once.`];
+                this.errors = [t('You can upload up to :count files at once.', { count: this.maxFiles })];
                 return;
             }
             const isPdf = file.type === 'application/pdf' || file.type === 'application/epub+zip' || /\.(pdf|epub)$/i.test(file.name);
-            const error = !isPdf ? 'Not a PDF or EPUB — this one will be skipped.'
-                : file.size > maxMb * 1048576 ? `Larger than ${maxMb} MB — this one will be skipped.`
+            const error = !isPdf ? t('Not a PDF or EPUB — this one will be skipped.')
+                : file.size > maxMb * 1048576 ? t('Larger than :mb MB — this one will be skipped.', { mb: maxMb })
                 : null;
             this.files.push({ id: ++pdfIds, file, error });
         });
@@ -794,12 +795,12 @@ Alpine.data('pdfUploader', ({ maxFiles = 5, maxMb = 20 } = {}) => ({
             }
             this.uploading = false;
             this.errors = request.status === 413
-                ? ['These files are too big for the server to accept at once. Try fewer files, or raise upload_max_filesize and post_max_size in php.ini.']
-                : payload.errors ? Object.values(payload.errors).flat() : [payload.message || 'The upload didn’t work. Please try again.'];
+                ? [t('These files are too big for the server to accept at once. Try fewer files, or raise upload_max_filesize and post_max_size in php.ini.')]
+                : payload.errors ? Object.values(payload.errors).flat() : [payload.message || t('The upload didn’t work. Please try again.')];
         });
         request.addEventListener('error', () => {
             this.uploading = false;
-            this.errors = ['The upload was interrupted. Check your connection and try again.'];
+            this.errors = [t('The upload was interrupted. Check your connection and try again.')];
         });
         request.send(data);
     },
@@ -862,7 +863,7 @@ document.addEventListener('click', (event) => {
     const [type, id] = button.dataset.report.split(':');
     dialog.querySelector('[data-report-type]').value = type;
     dialog.querySelector('[data-report-id]').value = id;
-    const names = { post: 'this post', comment: 'this reply', review: 'this review', message: 'this message', club_post: 'this message', user: 'this reader', book: 'this book' };
+    const names = { post: t('this post'), comment: t('this reply'), review: t('this review'), message: t('this message'), club_post: t('this message'), user: t('this reader'), book: t('this book') };
     dialog.querySelector('[data-report-what]').textContent = button.dataset.reportName || names[type] || 'this';
     dialog.querySelector('[data-report-form]').reset();
     dialog.querySelector('[data-report-type]').value = type;
@@ -945,7 +946,7 @@ if (skyRoots.length || new URLSearchParams(window.location.search).has('sky')) {
             const view = root.querySelector('[data-landing-view]');
             const figure = root.querySelector('[data-landing-figure]');
             const label = root.querySelector('[data-landing-now]');
-            const names = { spring: '🌸 Spring', summer: '☀️ Summer', autumn: '🍂 Autumn', winter: '❄️ Winter' };
+            const names = { spring: t('🌸 Spring'), summer: t('☀️ Summer'), autumn: t('🍂 Autumn'), winter: t('❄️ Winter') };
             const update = () => {
                 const { season, part } = skyNow();
                 const file = viewFile(season, part, view);
@@ -956,7 +957,7 @@ if (skyRoots.length || new URLSearchParams(window.location.search).has('sky')) {
                     if (view.complete && view.naturalWidth) view.classList.add('is-ready');
                 }
                 figure.className = figure.className.replace(/landing-room--\w+/, `landing-room--${part}`);
-                if (label) label.textContent = `${names[season]} · ${part[0].toUpperCase()}${part.slice(1)}`;
+                if (label) label.textContent = `${names[season]} · ${t(part[0].toUpperCase() + part.slice(1))}`;
             };
             update();
             setInterval(update, 60 * 1000);
@@ -971,13 +972,13 @@ document.addEventListener('click', (event) => {
     if (!button) return;
     const label = button.textContent;
     button.disabled = true;
-    button.textContent = 'Finding your sky…';
+    button.textContent = t('Finding your sky…');
     import('./sky.js').then(({ useMyLocation }) => useMyLocation())
         .then(() => window.location.reload())
         .catch(() => {
             button.disabled = false;
             button.textContent = label;
-            window.alert('Bookworm couldn’t get your location. You can allow it in your browser’s site settings and try again.');
+            window.alert(t('Bookworm couldn’t get your location. You can allow it in your browser’s site settings and try again.'));
         });
 });
 

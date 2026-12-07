@@ -2,11 +2,11 @@
 <section id="posts" aria-labelledby="posts-heading" class="scroll-mt-24">
     <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-            <p class="eyebrow">{{ $isOwnProfile ? 'Everything you’ve shared' : 'Shared by ' . $profile->name }}</p>
-            <h2 id="posts-heading" class="font-display mt-1 text-4xl font-bold text-ink dark:text-[#f4e9e2]">Posts</h2>
+            <p class="eyebrow">{{ $isOwnProfile ? __('Everything you’ve shared') : __('Shared by :name', ['name' => $profile->name]) }}</p>
+            <h2 id="posts-heading" class="font-display mt-1 text-4xl font-bold text-ink dark:text-[#f4e9e2]">{{ __('Posts') }}</h2>
         </div>
         @if ($isOwnProfile)
-            <a href="{{ route('feed.index', ['compose' => 'photo']) }}" class="btn-primary">+ New post</a>
+            <a href="{{ route('feed.index', ['compose' => 'photo']) }}" class="btn-primary">{{ __('+ New post') }}</a>
         @endif
     </div>
 
@@ -15,10 +15,10 @@
             <span class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink/80 dark:border-[#f4e9e2]/80" aria-hidden="true">
                 <svg class="h-8 w-8 text-ink dark:text-[#f4e9e2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>
             </span>
-            <p class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $isOwnProfile ? 'Share your first post' : 'No posts yet' }}</p>
-            <p class="max-w-sm text-sm text-tan">{{ $isOwnProfile ? 'Photos of your shelf, a quote that stayed with you, a thought about what you’re reading — they’ll all show up here.' : 'When ' . $profile->name . ' shares photos, quotes or thoughts, they’ll appear here.' }}</p>
+            <p class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $isOwnProfile ? __('Share your first post') : __('No posts yet') }}</p>
+            <p class="max-w-sm text-sm text-tan">{{ $isOwnProfile ? __('Photos of your shelf, a quote that stayed with you, a thought about what you’re reading — they’ll all show up here.') : __('When :name shares photos, quotes or thoughts, they’ll appear here.', ['name' => $profile->name]) }}</p>
             @if ($isOwnProfile)
-                <a href="{{ route('feed.index', ['compose' => 'photo']) }}" class="btn-ghost mt-1">Share a photo</a>
+                <a href="{{ route('feed.index', ['compose' => 'photo']) }}" class="btn-ghost mt-1">{{ __('Share a photo') }}</a>
             @endif
         </div>
     @else
@@ -26,10 +26,10 @@
             @foreach ($posts as $post)
                 @php
                     $firstPhoto = $post->photos->first();
-                    $label = $post->isQuote() ? 'Quote' : ($firstPhoto ? 'Photo post' : 'Thought');
+                    $label = $post->isQuote() ? __('Quote') : ($firstPhoto ? __('Photo post') : __('Thought'));
                 @endphp
                 <li>
-                    <a href="{{ route('posts.show', $post) }}" class="ig-tile group" aria-label="{{ $label }} · {{ $post->likes_count }} {{ Str::plural('like', $post->likes_count) }}, {{ $post->comments_count }} {{ Str::plural('reply', $post->comments_count) }}">
+                    <a href="{{ route('posts.show', $post) }}" class="ig-tile group" aria-label="{{ $label }} · {{ trans_choice(':count like|:count likes', $post->likes_count) }}, {{ trans_choice(':count reply|:count replies', $post->comments_count) }}">
                         @if ($firstPhoto)
                             <img src="{{ $firstPhoto->url() }}" alt="" class="{{ $firstPhoto->filterClass() }}" style="object-position: {{ $firstPhoto->focus_x }}% {{ $firstPhoto->focus_y }}%" loading="lazy" decoding="async">
                         @elseif ($post->hasCard())

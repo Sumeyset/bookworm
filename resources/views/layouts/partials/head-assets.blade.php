@@ -8,4 +8,6 @@
         } catch (e) {}
     })();
 </script>
+{{-- Text the page scripts write, in the reader's language (resources/js/i18n.js). JSON, so CSP lets it be. --}}
+<script type="application/json" id="bw-strings">@json(\App\Support\JsStrings::forLocale())</script>
 @vite(['resources/css/app.css', 'resources/css/posts.css', 'resources/css/barnaby.css', 'resources/js/app.js'])

@@ -1,11 +1,12 @@
 import { skyNow, showSkyDebug, viewFile } from './sky.js';
 import { requestJson } from './http.js';
+import { t, tn } from './i18n.js';
 /**
  * Living book tree: drag books between branches and open a book like a real
  * book to see / edit its details. Loaded only on profile pages.
  */
 
-const api = (url, method, body) => requestJson(url, { method, body, fallback: 'Something went wrong. Please try again.' });
+const api = (url, method, body) => requestJson(url, { method, body, fallback: t('Something went wrong. Please try again.') });
 
 const toast = (message, tone = 'success') => window.bookwormToast?.(message, tone);
 const readBook = (el) => JSON.parse(el.dataset.book || '{}');
@@ -20,8 +21,8 @@ function decorateBook(el, data) {
         progress.hidden = !(data.status === 'reading' && data.progress !== null && data.progress !== undefined);
         progress.firstElementChild.style.width = `${data.progress ?? 0}%`;
     }
-    const status = data.status_label === 'Currently reading' ? 'Reading' : data.status_label;
-    el.setAttribute('aria-label', `${data.title}${data.author ? ` by ${data.author}` : ''}, ${status}`);
+    const status = data.status_label === t('Currently reading') ? t('Reading') : data.status_label;
+    el.setAttribute('aria-label', `${data.author ? t(':title by :author', { title: data.title, author: data.author }) : data.title}, ${status}`);
 }
 
 function initTree(tree) {
@@ -33,7 +34,7 @@ function initTree(tree) {
     let suppressClick = false;
 
     const shelfEl = (slot) => tree.querySelector(`.tree-shelf[data-slot="${slot}"]`);
-    const shelfTitle = (slot) => shelves.find((s) => Number(s.slot) === Number(slot))?.title ?? `Branch ${Number(slot) + 1}`;
+    const shelfTitle = (slot) => shelves.find((s) => Number(s.slot) === Number(slot))?.title ?? t('Branch :n', { n: Number(slot) + 1 });
     const booksOn = (shelf) => [...shelf.querySelectorAll('.tree-book')];
     // a few photo shelves (the Christmas tree's little triangles) hold fewer books
     const capacityOf = (shelf) => Number(shelf?.dataset.capacity) || capacity;
@@ -67,7 +68,7 @@ function initTree(tree) {
             if (ids.length && shelf.classList.contains('tree-shelf--sprouting')) grew = true;
         });
         if (grew) {
-            toast('Your tree grew taller! 🌱');
+            toast(t('Your tree grew taller! 🌱'));
             window.setTimeout(() => window.location.reload(), 900);
         }
     }
@@ -221,7 +222,7 @@ function initTree(tree) {
             try {
                 await moveBook(book, slot, target.position);
                 if (fromShelf !== toShelf) {
-                    toast(target.full ? `Swapped onto “${shelfTitle(slot)}”` : `Moved to “${shelfTitle(slot)}”`);
+                    toast(target.full ? t('Swapped onto “:shelf”', { shelf: shelfTitle(slot) }) : t('Moved to “:shelf”', { shelf: shelfTitle(slot) }));
                 }
             } catch (error) {
                 toast(error.message, 'error');
@@ -266,7 +267,7 @@ function initTree(tree) {
             const fill = rating >= n ? 100 : rating >= n - 0.5 ? 50 : 0;
             star.querySelector('.popup-star__fill').style.clipPath = `inset(0 ${100 - fill}% 0 0)`;
         });
-        setText('rating-text', rating ? `${rating} / 5` : (editable ? 'Tap to rate' : 'Not rated'));
+        setText('rating-text', rating ? `${rating} / 5` : (editable ? t('Tap to rate') : t('Not rated')));
     };
 
     const inputs = {
@@ -291,16 +292,16 @@ function initTree(tree) {
         popup.style.setProperty('--bookmark', `${percent}%`);
         setText('percent', total ? `${percent}%` : '');
         let text;
-        if (status === 'read') text = 'Finished — the end! 🎉';
-        else if (status === 'want_to_read' && !page) text = 'Not started yet';
-        else if (page && total) text = `Page ${page} of ${total}`;
-        else if (page) text = `Page ${page}`;
-        else text = 'Tucked in at the start';
+        if (status === 'read') text = t('Finished — the end! 🎉');
+        else if (status === 'want_to_read' && !page) text = t('Not started yet');
+        else if (page && total) text = t('Page :page of :total', { page, total });
+        else if (page) text = t('Page :page', { page });
+        else text = t('Tucked in at the start');
         setText('bookmark-text', text);
         const error = popup.querySelector('[data-pop-error]');
         const invalid = total && page > total;
         error.hidden = !invalid;
-        error.textContent = invalid ? 'Your bookmark can’t be past the last page.' : '';
+        error.textContent = invalid ? t('Your bookmark can’t be past the last page.') : '';
     };
 
     // Sticky notes on the left page
@@ -321,7 +322,7 @@ function initTree(tree) {
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'sticky-note__remove';
-            remove.setAttribute('aria-label', 'Remove note');
+            remove.setAttribute('aria-label', t('Remove note'));
             remove.textContent = '×';
             remove.addEventListener('click', async () => {
                 const result = await api(note.delete_url, 'DELETE');
@@ -351,8 +352,8 @@ function initTree(tree) {
         current.data = data;
         current.rating = data.rating ?? 0;
         setText('title', data.title);
-        setText('byline', [data.author || 'Unknown author', data.year].filter(Boolean).join(' · '));
-        setText('shelf', `On the “${shelfTitle(data.slot)}” branch`);
+        setText('byline', [data.author || t('Unknown author'), data.year].filter(Boolean).join(' · '));
+        setText('shelf', t('On the “:shelf” branch', { shelf: shelfTitle(data.slot) }));
         setText('status_label', data.status_label);
         setText('review', data.review ? `“${data.review}”` : '');
         setText('read_at', data.read_at || '—');
@@ -366,7 +367,7 @@ function initTree(tree) {
         cover.hidden = !data.cover;
         if (data.cover) {
             cover.src = data.cover;
-            cover.alt = `Cover of ${data.title}`;
+            cover.alt = t('Cover of :title', { title: data.title });
             cover.onerror = () => { cover.hidden = true; };
         }
 
@@ -449,7 +450,7 @@ function initTree(tree) {
         const saved = popup.querySelector('[data-pop-saved]');
         const toNumber = (value) => (value === '' || value === null ? null : Number(value));
         button.disabled = true;
-        saved.textContent = 'Saving…';
+        saved.textContent = t('Saving…');
         try {
             const result = await api(current.data.save_url, 'PATCH', {
                 status: statusValue(),
@@ -460,8 +461,8 @@ function initTree(tree) {
             });
             decorateBook(current.el, result.book);
             fill(result.book);
-            saved.textContent = 'Saved ✓';
-            toast('Saved to your shelf');
+            saved.textContent = t('Saved ✓');
+            toast(t('Saved to your shelf'));
         } catch (error) {
             saved.textContent = '';
             toast(error.message, 'error');
@@ -488,8 +489,8 @@ function initTree(tree) {
         try {
             await moveBook(current.el, slot, null);
             current.data = readBook(current.el);
-            setText('shelf', `On the “${shelfTitle(slot)}” branch`);
-            toast(`Moved to “${shelfTitle(slot)}”`);
+            setText('shelf', t('On the “:shelf” branch', { shelf: shelfTitle(slot) }));
+            toast(t('Moved to “:shelf”', { shelf: shelfTitle(slot) }));
         } catch (error) {
             inputs.move.value = String(current.data.slot);
             toast(error.message, 'error');
@@ -497,14 +498,14 @@ function initTree(tree) {
     });
 
     popup.querySelector('[data-pop-remove]').addEventListener('click', async () => {
-        if (!window.confirm(`Take “${current.data.title}” off your tree? Your rating stays on the book page.`)) return;
+        if (!window.confirm(t('Take “:title” off your tree? Your rating stays on the book page.', { title: current.data.title }))) return;
         try {
             await api(current.data.remove_url, 'DELETE');
             const shelf = current.el.closest('.tree-shelf');
             current.el.remove();
             refreshEmpties(shelf);
             close();
-            toast('Book removed from your tree');
+            toast(t('Book removed from your tree'));
         } catch (error) {
             toast(error.message, 'error');
         }
@@ -542,10 +543,10 @@ async function renderTreeImage(button) {
     await document.fonts?.ready;
     ctx.fillStyle = '#FFF8EF';
     ctx.font = `700 ${56 * scale}px Caveat, cursive`;
-    ctx.fillText(`${button.dataset.name}’s living library`, 36 * scale, 66 * scale);
+    ctx.fillText(t(':name’s living library', { name: button.dataset.name }), 36 * scale, 66 * scale);
     ctx.fillStyle = '#F2C38B';
-    ctx.font = `600 ${18 * scale}px Figtree, sans-serif`;
-    ctx.fillText(`${button.dataset.count} books on the tree · bookworm`, 38 * scale, 100 * scale);
+    ctx.font = `600 ${18 * scale}px "Nunito Sans", sans-serif`;
+    ctx.fillText(`${tn(':count book on the tree|:count books on the tree', Number(button.dataset.count))} · bookworm`, 38 * scale, 100 * scale);
 
     const draw = async (img) => {
         const r = img.getBoundingClientRect();
@@ -582,7 +583,7 @@ async function renderTreeImage(button) {
         if (!blob) return;
         const file = new File([blob], 'my-bookworm-tree.png', { type: 'image/png' });
         if (navigator.canShare?.({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: 'My Bookworm tree' }); return; } catch { /* fall back to download */ }
+            try { await navigator.share({ files: [file], title: t('My Bookworm tree') }); return; } catch { /* fall back to download */ }
         }
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
@@ -647,8 +648,8 @@ document.querySelectorAll('[data-window-scene]').forEach((scene) => {
 
     update();
     showSkyDebug([
-        scene.dataset.fixedTime ? 'Note: the Starry evening decoration keeps this window at night.' : '',
-        scene.dataset.fixedSeason ? `Note: a decoration keeps this window in ${scene.dataset.fixedSeason}.` : '',
+        scene.dataset.fixedTime ? t('Note: the Starry evening decoration keeps this window at night.') : '',
+        scene.dataset.fixedSeason ? t('Note: a decoration keeps this window in :season.', { season: t(scene.dataset.fixedSeason) }) : '',
     ].filter(Boolean).join('\n'));
     window.setInterval(update, 60 * 1000);
 });
@@ -766,11 +767,11 @@ document.querySelectorAll('[data-window-scene]').forEach((shelf) => {
     const setWindow = (open) => {
         shelf.classList.toggle('is-window-open', open);
         windowToggle?.setAttribute('aria-pressed', String(open));
-        windowToggle?.setAttribute('aria-label', open ? 'Close the window' : 'Open the window');
+        windowToggle?.setAttribute('aria-label', open ? t('Close the window') : t('Open the window'));
     };
     const setShade = (down) => {
         shelf.classList.toggle('is-shade-down', down);
-        shadeToggles.forEach((toggle) => toggle.setAttribute('aria-label', down ? 'Raise the blind' : 'Lower the blind'));
+        shadeToggles.forEach((toggle) => toggle.setAttribute('aria-label', down ? t('Raise the blind') : t('Lower the blind')));
     };
 
     setShade(recall('bookworm-shade-down'));

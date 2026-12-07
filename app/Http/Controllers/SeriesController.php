@@ -28,6 +28,6 @@ class SeriesController extends Controller
             'series_number' => $name !== '' ? ($validated['series_number'] ?? null) : null,
         ])->save();
 
-        return back()->with('status', $name ? 'Series saved.' : 'Series removed.');
+        return back()->with('status', $name ? __('Series saved.') : __('Series removed.'));
     }
 }

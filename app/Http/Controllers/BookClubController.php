@@ -72,7 +72,7 @@ class BookClubController extends Controller
         $club->members()->attach($request->user()->id, ['role' => 'owner', 'joined_at' => now()]);
         Challenges::check($request->user());
 
-        return to_route('clubs.show', $club)->with('status', 'Your club is ready! Pick the first book.');
+        return to_route('clubs.show', $club)->with('status', __('Your club is ready! Pick the first book.'));
     }
 
     public function show(Request $request, BookClub $club): View
@@ -128,7 +128,7 @@ class BookClubController extends Controller
         ]);
         $club->update(['name' => $validated['name'], 'emoji' => $validated['emoji'] ?? $club->emoji, 'description' => $validated['description'] ?? null, 'is_private' => $request->boolean('is_private')]);
 
-        return back()->with('status', 'Club updated.');
+        return back()->with('status', __('Club updated.'));
     }
 
     public function join(Request $request, BookClub $club): RedirectResponse
@@ -145,10 +145,10 @@ class BookClubController extends Controller
         if ($club->currentRound) {
             $this->ensureOnShelf($user, $club->currentRound->book_id);
         }
-        BookwormNotification::send($club->owner, 'club', $user->name . ' joined ' . $club->name . '.', route('clubs.show', $club), $user);
+        BookwormNotification::send($club->owner, 'club', fn () => __(':name joined :club.', ['name' => $user->name, 'club' => $club->name]), route('clubs.show', $club), $user);
         Challenges::check($user);
 
-        return to_route('clubs.show', $club)->with('status', 'Welcome to ' . $club->name . '!');
+        return to_route('clubs.show', $club)->with('status', __('Welcome to :club!', ['club' => $club->name]));
     }
 
     public function leave(Request $request, BookClub $club): RedirectResponse
@@ -160,15 +160,15 @@ class BookClubController extends Controller
             if (! $next) {
                 $club->delete();
 
-                return to_route('clubs.index')->with('status', 'Club closed.');
+                return to_route('clubs.index')->with('status', __('Club closed.'));
             }
             $club->update(['owner_id' => $next->id]);
             $club->members()->updateExistingPivot($next->id, ['role' => 'owner']);
-            BookwormNotification::send($next, 'club', 'You now run ' . $club->name . '.', route('clubs.show', $club), $user);
+            BookwormNotification::send($next, 'club', fn () => __('You now run :club.', ['club' => $club->name]), route('clubs.show', $club), $user);
         }
         $club->members()->detach($user->id);
 
-        return to_route('clubs.index')->with('status', $request->boolean('decline') ? 'Invitation declined.' : 'You left ' . $club->name . '.');
+        return to_route('clubs.index')->with('status', $request->boolean('decline') ? __('Invitation declined.') : __('You left :club.', ['club' => $club->name]));
     }
 
     public function invite(Request $request, BookClub $club): RedirectResponse
@@ -183,10 +183,10 @@ class BookClubController extends Controller
         $existing = $club->members()->pluck('users.id');
         User::whereIn('id', collect($validated['invitees'])->diff($existing))->get()->each(function (User $friend) use ($club, $user) {
             $club->members()->attach($friend->id, ['role' => 'member']);
-            BookwormNotification::send($friend, 'club', $user->name . ' invited you to the book club ' . $club->name . '.', route('clubs.show', $club), $user);
+            BookwormNotification::send($friend, 'club', fn () => __(':name invited you to the book club :club.', ['name' => $user->name, 'club' => $club->name]), route('clubs.show', $club), $user);
         });
 
-        return back()->with('status', 'Invitations sent.');
+        return back()->with('status', __('Invitations sent.'));
     }
 
     /** Start a new book: split it into sections, a section every few days. */
@@ -215,10 +215,10 @@ class BookClubController extends Controller
 
         $club->joinedMembers()->get()->each(function (User $member) use ($club, $book, $request) {
             $this->ensureOnShelf($member, $book->id);
-            BookwormNotification::send($member, 'club', $club->name . ' is reading “' . $book->title . '” next — the schedule is up!', route('clubs.show', $club), $request->user());
+            BookwormNotification::send($member, 'club', fn () => __(':club is reading “:title” next — the schedule is up!', ['club' => $club->name, 'title' => $book->title]), route('clubs.show', $club), $request->user());
         });
 
-        return back()->with('status', 'New book and schedule set.');
+        return back()->with('status', __('New book and schedule set.'));
     }
 
     public function finishRound(Request $request, BookClub $club): RedirectResponse
@@ -226,7 +226,7 @@ class BookClubController extends Controller
         abort_unless($club->isOwner($request->user()), 403);
         $club->rounds()->whereNull('finished_at')->update(['finished_at' => now()]);
 
-        return back()->with('status', 'Book finished! Pick the next one when you’re ready.');
+        return back()->with('status', __('Book finished! Pick the next one when you’re ready.'));
     }
 
     public function post(Request $request, BookClub $club, BookClubSection $section): RedirectResponse
@@ -247,7 +247,7 @@ class BookClubController extends Controller
         abort_unless($post->section->round->book_club_id === $club->id && ($post->user_id === $user->id || $club->isOwner($user)), 403);
         $post->delete();
 
-        return back()->with('status', 'Message removed.');
+        return back()->with('status', __('Message removed.'));
     }
 
     public function removeMember(Request $request, BookClub $club, User $member): RedirectResponse
@@ -255,7 +255,7 @@ class BookClubController extends Controller
         abort_unless($club->isOwner($request->user()) && ! $club->isOwner($member), 403);
         $club->members()->detach($member->id);
 
-        return back()->with('status', $member->name . ' was removed from the club.');
+        return back()->with('status', __(':name was removed from the club.', ['name' => $member->name]));
     }
 
     /**
@@ -272,7 +272,7 @@ class BookClubController extends Controller
             $to = $n === $sections ? $pages : (int) round($pages * $n / $sections);
             $out[] = [
                 'number' => $n,
-                'title' => $sections === 1 ? 'The whole book' : "Part {$n}",
+                'title' => $sections === 1 ? __('The whole book') : __('Part :n', ['n' => $n]),
                 'from_page' => $from,
                 'to_page' => $to,
                 'due_on' => $start->copy()->addDays($everyDays * $n)->toDateString(),

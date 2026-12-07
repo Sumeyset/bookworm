@@ -52,13 +52,13 @@ class Recommender
                 ->pluck('user_id');
             $books = self::topRated($fans, $onShelf->push($seed->book_id));
             if ($books->isNotEmpty()) {
-                $sections[] = ['title' => 'Because you loved ' . $seed->book->title, 'subtitle' => 'Readers who adored it also rated these highly.', 'books' => $books];
+                $sections[] = ['title' => __('Because you loved :title', ['title' => $seed->book->title]), 'subtitle' => __('Readers who adored it also rated these highly.'), 'books' => $books];
             }
         }
 
         $circle = self::topRated($user->following()->pluck('users.id'), $onShelf);
         if ($circle->isNotEmpty()) {
-            $sections[] = ['title' => 'Loved by readers you follow', 'subtitle' => 'Four stars and up from your reading circle.', 'books' => $circle];
+            $sections[] = ['title' => __('Loved by readers you follow'), 'subtitle' => __('Four stars and up from your reading circle.'), 'books' => $circle];
         }
 
         $popularIds = UserBookShelf::query()
@@ -72,14 +72,14 @@ class Recommender
             ->pluck('readers', 'book_id');
         if ($popularIds->isNotEmpty()) {
             $books = Book::whereIn('id', $popularIds->keys())->get()->sortByDesc(fn ($book) => $popularIds[$book->id])->values();
-            $sections[] = ['title' => 'Popular on Bookworm', 'subtitle' => 'What readers have been shelving lately.', 'books' => $books];
+            $sections[] = ['title' => __('Popular on Bookworm'), 'subtitle' => __('What readers have been shelving lately.'), 'books' => $books];
         }
 
         if ($includeGenres) {
             foreach (array_slice($user->preferred_genres ?? [], 0, 2) as $genre) {
                 $books = self::forGenre($genre)->reject(fn ($book) => $onShelf->contains($book->id))->take(self::PER_ROW)->values();
                 if ($books->isNotEmpty()) {
-                    $sections[] = ['title' => 'Picks for ' . Str::lower($genre) . ' lovers', 'subtitle' => 'Well-loved ' . Str::lower($genre) . ' from Open Library.', 'books' => $books];
+                    $sections[] = ['title' => __('Picks for :genre lovers', ['genre' => Str::lower(__($genre))]), 'subtitle' => __('Well-loved :genre from Open Library.', ['genre' => Str::lower(__($genre))]), 'books' => $books];
                 }
             }
         }

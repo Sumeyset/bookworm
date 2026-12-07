@@ -25,7 +25,7 @@ class ImportController extends Controller
     {
         $request->validate([
             'file' => ['required', 'file', 'mimes:csv,txt,tsv', 'max:5120'],
-        ], ['file.mimes' => 'Please upload a .csv (or tab-separated .tsv) file.']);
+        ], ['file.mimes' => __('Please upload a .csv (or tab-separated .tsv) file.')]);
 
         try {
             ReadingImport::detectFile($request->file('file')->getRealPath());
@@ -46,7 +46,7 @@ class ImportController extends Controller
     {
         $path = $this->path($request, $token);
         if (! $path) {
-            return to_route('import.show')->withErrors(['file' => 'That upload has expired. Please choose the file again.']);
+            return to_route('import.show')->withErrors(['file' => __('That upload has expired. Please choose the file again.')]);
         }
 
         return view('import.preview', [
@@ -59,7 +59,7 @@ class ImportController extends Controller
     {
         $path = $this->path($request, $token);
         if (! $path) {
-            return to_route('import.show')->withErrors(['file' => 'That upload has expired. Please choose the file again.']);
+            return to_route('import.show')->withErrors(['file' => __('That upload has expired. Please choose the file again.')]);
         }
 
         try {
@@ -70,17 +70,17 @@ class ImportController extends Controller
             Storage::disk('local')->deleteDirectory('imports/' . $request->user()->id);
         }
 
-        $source = ReadingImport::SOURCES[$stats['source']] ?? 'your file';
+        $source = ReadingImport::SOURCES[$stats['source']] ?? __('your file');
 
         return to_route('users.show', $request->user()->username)
-            ->with('status', "Imported {$stats['imported']} books from {$source}" . ($stats['skipped'] ? " ({$stats['skipped']} already on your shelf or skipped)" : '') . '. Your shelf just grew! 📚');
+            ->with('status', __('Imported :count books from :source', ['count' => $stats['imported'], 'source' => $source]) . ($stats['skipped'] ? ' ' . __('(:count already on your shelf or skipped)', ['count' => $stats['skipped']]) : '') . '. ' . __('Your shelf just grew! 📚'));
     }
 
     public function cancel(Request $request, string $token): RedirectResponse
     {
         Storage::disk('local')->deleteDirectory('imports/' . $request->user()->id);
 
-        return to_route('import.show')->with('status', 'Import cancelled — nothing was changed.');
+        return to_route('import.show')->with('status', __('Import cancelled — nothing was changed.'));
     }
 
     private function path(Request $request, string $token): ?string

@@ -33,7 +33,7 @@ class ShopController extends Controller
 
         return $error
             ? back()->withErrors(['shop' => $error])
-            : back()->with('status', '🧊 Streak freeze ready! It will cover a day you miss.');
+            : back()->with('status', __('🧊 Streak freeze ready! It will cover a day you miss.'));
     }
 
     public function buy(Request $request, string $item): RedirectResponse
@@ -43,23 +43,23 @@ class ShopController extends Controller
             return back()->withErrors(['shop' => $error]);
         }
 
-        $bought = Acorns::ITEMS[$item][1] . ' ' . Acorns::ITEMS[$item][0];
+        $bought = Acorns::ITEMS[$item][1] . ' ' . __(Acorns::ITEMS[$item][0]);
 
-        return back()->with('status', $bought . ' added to your shelves!');
+        return back()->with('status', __(':item added to your shelves!', ['item' => $bought]));
     }
 
     public function gift(Request $request, string $item): RedirectResponse
     {
         $validated = $request->validate([
             'friend_id' => ['required', 'integer', Rule::exists('user_follows', 'followed_id')->where('follower_id', $request->user()->id)],
-        ], ['friend_id.required' => 'Pick a friend to give it to.']);
+        ], ['friend_id.required' => __('Pick a friend to give it to.')]);
 
         $friend = User::findOrFail($validated['friend_id']);
         $error = Acorns::gift($request->user(), $friend, $item);
 
         return $error
             ? back()->withErrors(['shop' => $error])
-            : back()->with('status', '🎁 Sent! ' . $friend->name . ' just got the ' . Acorns::ITEMS[$item][0] . '.');
+            : back()->with('status', __('🎁 Sent! :name just got the :item.', ['name' => $friend->name, 'item' => __(Acorns::ITEMS[$item][0])]));
     }
 
     public function toggle(Request $request, string $item): RedirectResponse
@@ -67,6 +67,6 @@ class ShopController extends Controller
         $decoration = $request->user()->decorations()->where('item', $item)->firstOrFail();
         $decoration->update(['enabled' => ! $decoration->enabled]);
 
-        return back()->with('status', Acorns::ITEMS[$item][0] . ($decoration->enabled ? ' is on your shelf.' : ' is put away for now.'));
+        return back()->with('status', __($decoration->enabled ? ':item is on your shelf.' : ':item is put away for now.', ['item' => __(Acorns::ITEMS[$item][0])]));
     }
 }

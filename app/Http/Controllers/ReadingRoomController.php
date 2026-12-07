@@ -47,14 +47,14 @@ class ReadingRoomController extends Controller
 
         $room = ReadingRoom::create([
             'host_id' => $me->id,
-            'title' => trim((string) ($validated['title'] ?? '')) ?: Str::before($me->name, ' ') . '’s reading room',
+            'title' => trim((string) ($validated['title'] ?? '')) ?: __(':name’s reading room', ['name' => Str::before($me->name, ' ')]),
             'starts_at' => now(),
             'ends_at' => now()->addMinutes((int) $validated['minutes']),
         ]);
         $room->members()->attach($me->id, ['book_id' => $validated['book_id'] ?? null, 'last_seen_at' => now()]);
 
         // Telling every follower happens in the background, so a popular reader isn't kept waiting.
-        $message = $me->name . ' opened a reading room for ' . $validated['minutes'] . ' minutes — come read together!';
+        $message = fn () => __(':name opened a reading room for :minutes minutes — come read together!', ['name' => $me->name, 'minutes' => $validated['minutes']]);
         $url = route('rooms.show', $room);
         dispatch(fn () => $me->followers()->whereNotIn('users.id', $me->blockedWithIds())->lazyById(200, 'users.id')->each(
             fn (User $friend) => BookwormNotification::send($friend, 'room', $message, $url, $me),
@@ -122,7 +122,7 @@ class ReadingRoomController extends Controller
             'ends_at' => $room->ends_at->toIso8601String(),
             'seconds_left' => max(0, now()->diffInSeconds($room->ends_at, false)),
             'members' => $members->reject(fn ($m) => $hidden->contains($m->id))->map(fn (User $m) => [
-                'name' => $m->id === $me->id ? 'You' : $m->name,
+                'name' => $m->id === $me->id ? __('You') : $m->name,
                 'username' => $m->username,
                 'initial' => mb_strtoupper(mb_substr($m->name, 0, 1)),
                 'photo' => $m->profile_photo_url,
@@ -130,7 +130,7 @@ class ReadingRoomController extends Controller
                 'book' => ($book = $books->get($m->pivot->book_id)) ? ['title' => $book->title, 'cover' => $book->cover_url ? $book->cover_src : null] : null,
             ])->values(),
             'messages' => $room->messages()->where('id', '>', $after)->whereNotIn('user_id', $hidden)->with('user')->orderBy('id')->limit(50)->get()
-                ->map(fn ($msg) => ['id' => $msg->id, 'name' => $msg->user_id === $me->id ? 'You' : $msg->user->name, 'mine' => $msg->user_id === $me->id, 'body' => $msg->body, 'time' => $msg->created_at->format('H:i')]),
+                ->map(fn ($msg) => ['id' => $msg->id, 'name' => $msg->user_id === $me->id ? __('You') : $msg->user->name, 'mine' => $msg->user_id === $me->id, 'body' => $msg->body, 'time' => $msg->created_at->format('H:i')]),
         ]);
     }
 }

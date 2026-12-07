@@ -12,7 +12,7 @@
                     <span class="room-card__candle" aria-hidden="true">🕯️</span>
                     <span class="min-w-0 flex-1">
                         <span class="block truncate font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ $room->title }}</span>
-                        <span class="block text-sm text-tan">{{ $room->host->name }} · {{ $room->members_count }} {{ Str::plural('reader', $room->members_count) }} · {{ (int) ceil(now()->diffInSeconds($room->ends_at) / 60) }} min left</span>
+                        <span class="block text-sm text-tan">{{ $room->host->name }} · {{ trans_choice(':count reader|:count readers', $room->members_count) }} · {{ __(':min min left', ['min' => (int) ceil(now()->diffInSeconds($room->ends_at) / 60)]) }}</span>
                     </span>
                     <span class="btn-primary min-h-0 py-2">{{ __('Join') }}</span>
                 </a>
@@ -31,7 +31,7 @@
                 <legend class="text-sm font-semibold text-ink dark:text-[#f4e9e2]">{{ __('How long') }}</legend>
                 <div class="mt-2 flex gap-1.5">
                     @foreach ($lengths as $length)
-                        <label class="mood-chip" :class="minutes === {{ $length }} && 'is-on'"><input type="radio" name="minutes" value="{{ $length }}" class="sr-only" x-model.number="minutes">{{ $length }} min</label>
+                        <label class="mood-chip" :class="minutes === {{ $length }} && 'is-on'"><input type="radio" name="minutes" value="{{ $length }}" class="sr-only" x-model.number="minutes">{{ __(':length min', ['length' => $length]) }}</label>
                     @endforeach
                 </div>
             </fieldset>

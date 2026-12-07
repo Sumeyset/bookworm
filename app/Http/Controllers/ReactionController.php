@@ -26,7 +26,7 @@ class ReactionController extends Controller
             $existing->delete();
         } else {
             $item->likes()->create(['user_id' => $user->id]);
-            BookwormNotification::send($item->user, 'like', $user->name . ' liked your ' . $this->noun($item) . '.', $this->url($item), $user);
+            BookwormNotification::send($item->user, 'like', fn () => __(':name liked your :thing.', ['name' => $user->name, 'thing' => __($this->noun($item))]), $this->url($item), $user);
         }
 
         $count = $item->likes()->count();
@@ -46,9 +46,9 @@ class ReactionController extends Controller
         abort_unless($item->user?->visibleTo($user) ?? true, 404);
 
         $comment = $item->comments()->create(['user_id' => $user->id, 'body' => trim($validated['body'])]);
-        BookwormNotification::send($item->user, 'comment', $user->name . ' replied to your ' . $this->noun($item) . ': “' . str($comment->body)->limit(60) . '”', $this->url($item), $user);
+        BookwormNotification::send($item->user, 'comment', fn () => __(':name replied to your :thing: “:reply”', ['name' => $user->name, 'thing' => __($this->noun($item)), 'reply' => str($comment->body)->limit(60)]), $this->url($item), $user);
 
-        return redirect()->to(url()->previous() . '#' . $type . '-' . $id)->with('status', 'Reply posted.');
+        return redirect()->to(url()->previous() . '#' . $type . '-' . $id)->with('status', __('Reply posted.'));
     }
 
     public function destroyComment(Request $request, Comment $comment): RedirectResponse
@@ -56,7 +56,7 @@ class ReactionController extends Controller
         abort_unless($comment->user_id === $request->user()->id, 403);
         $comment->delete();
 
-        return back()->with('status', 'Reply deleted.');
+        return back()->with('status', __('Reply deleted.'));
     }
 
     private function resolve(string $type, int $id): Post|Review

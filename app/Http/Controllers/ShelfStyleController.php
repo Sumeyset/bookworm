@@ -16,6 +16,6 @@ class ShelfStyleController extends Controller
         $request->user()->forceFill(['shelf_style' => $validated['style']])->save();
 
         return redirect()->to(route('users.show', $request->user()->username) . '#bookshelf')
-            ->with('status', 'Your shelf is now “' . ShelfStyle::STYLES[$validated['style']][0] . '”.');
+            ->with('status', __('Your shelf is now “:style”.', ['style' => __(ShelfStyle::STYLES[$validated['style']][0])]));
     }
 }

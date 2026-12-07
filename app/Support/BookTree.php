@@ -75,11 +75,11 @@ class BookTree
     public static function stage(int $bookCount): array
     {
         return match (true) {
-            $bookCount >= 30 => ['Ancient arbor', 'A towering tree full of stories.'],
-            $bookCount >= 18 => ['Grand oak', 'Your canopy is filling out beautifully.'],
-            $bookCount >= 9 => ['Young oak', 'New branches are reaching for the sky.'],
-            $bookCount >= 1 => ['Sapling', 'Every book you shelve helps it grow.'],
-            default => ['Seedling', 'Shelve your first book to start growing.'],
+            $bookCount >= 30 => [__('Ancient arbor'), __('A towering tree full of stories.')],
+            $bookCount >= 18 => [__('Grand oak'), __('Your canopy is filling out beautifully.')],
+            $bookCount >= 9 => [__('Young oak'), __('New branches are reaching for the sky.')],
+            $bookCount >= 1 => [__('Sapling'), __('Every book you shelve helps it grow.')],
+            default => [__('Seedling'), __('Shelve your first book to start growing.')],
         };
     }
 }

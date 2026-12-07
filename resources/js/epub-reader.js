@@ -1,12 +1,28 @@
 // EPUB reader (epub.js): paginated pages, themes, fonts, text size, contents,
 // progress saved to the shelf (as a page of the book), and Barnaby's recap.
 import ePub from 'epubjs';
-import literataUrl from '@fontsource/literata/files/literata-latin-400-normal.woff2?url';
-import garamondUrl from '@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url';
-import atkinsonUrl from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
 import { askBarnaby, renderBarnaby, typingIndicator } from './barnaby.js';
 import { playPageSound } from './page-flip.js';
 import { createInkLayer } from './reader-ink.js';
+import { t } from './i18n.js';
+
+// The reading fonts, split by alphabet like on the rest of the site, so Azerbaijani (ə, İ) and
+// Russian letters get the chosen font too. Atkinson has no Cyrillic or ə: those letters come from
+// Nunito Sans (the site's own font) instead of a random system font.
+const FONT_FILES = import.meta.glob([
+    '/node_modules/@fontsource/{literata,eb-garamond,nunito-sans}/files/*-{latin,latin-ext,cyrillic}-400-normal.woff2',
+    '/node_modules/@fontsource/atkinson-hyperlegible/files/*-{latin,latin-ext}-400-normal.woff2',
+], { query: '?url', import: 'default', eager: true });
+const SUBSET_RANGES = {
+    latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
+    'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
+    cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116',
+};
+const FONT_NAMES = { literata: 'Literata', 'eb-garamond': 'EB Garamond', 'atkinson-hyperlegible': 'Atkinson Hyperlegible', 'nunito-sans': 'Nunito Sans' };
+const FONT_FACES = Object.entries(FONT_FILES).map(([file, url]) => {
+    const [, family, subset] = file.match(/files\/(.+?)-(latin-ext|latin|cyrillic)-400-normal/);
+    return `@font-face { font-family: "${FONT_NAMES[family]}"; src: url("${new URL(url, window.location.href).href}") format("woff2"); font-display: swap; unicode-range: ${SUBSET_RANGES[subset]}; }`;
+}).join('\n');
 
 const THEMES = {
     paper: { body: { background: '#fffdf8', color: '#2a1a1d' } },
@@ -28,19 +44,16 @@ if (root) {
     Object.entries(THEMES).forEach(([name, rules]) => rendition.themes.register(name, rules));
 
     // The book is drawn in its own frame: give it the reading fonts and comfortable spacing.
-    const fontFaces = [['Literata', literataUrl], ['EB Garamond', garamondUrl], ['Atkinson Hyperlegible', atkinsonUrl]]
-        .map(([name, url]) => `@font-face { font-family: "${name}"; src: url("${new URL(url, window.location.href).href}") format("woff2"); font-display: swap; }`)
-        .join('\n');
     rendition.hooks.content.register((contents) => {
         const style = contents.document.createElement('style');
-        style.textContent = `${fontFaces}\n p { line-height: 1.65 !important; } img { max-width: 100%; height: auto; }`;
+        style.textContent = `${FONT_FACES}\n p { line-height: 1.65 !important; } img { max-width: 100%; height: auto; }`;
         contents.document.head.append(style);
     });
 
     const apply = () => {
         rendition.themes.select(settings.theme);
         rendition.themes.fontSize(`${settings.size}%`);
-        if (settings.font !== 'original') rendition.themes.override('font-family', `"${settings.font}", Georgia, serif`);
+        if (settings.font !== 'original') rendition.themes.override('font-family', `"${settings.font}", "Nunito Sans", Georgia, serif`);
         else rendition.themes.override('font-family', '');
         root.dataset.theme = settings.theme;
         $('[data-epub-size-label]').textContent = `${settings.size}%`;
@@ -212,10 +225,10 @@ if (root) {
         openPanel('barnaby');
         const bubble = $('[data-epub-barnaby]');
         if (!totalPages) {
-            bubble.textContent = 'Add the book’s page count on its page, and Barnaby can recap everything up to where you are.';
+            bubble.textContent = t('Add the book’s page count on its page, and Barnaby can recap everything up to where you are.');
             return;
         }
-        bubble.replaceChildren(typingIndicator('Barnaby is flipping back through the pages…'));
+        bubble.replaceChildren(typingIndicator(t('Barnaby is flipping back through the pages…')));
         const page = Math.max(1, Math.round(totalPages * percent / 100));
         const result = await askBarnaby(root.dataset.barnabyRecapUrl, { page });
         bubble.innerHTML = renderBarnaby(result.reply || '');

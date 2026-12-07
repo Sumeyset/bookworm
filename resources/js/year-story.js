@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Year in Books story: tap (or swipe, or use the arrow keys) through full-screen slides.
 const SLIDE_MS = 5500;
 
@@ -77,7 +78,7 @@ function initStory(story) {
             if (navigator.share) await navigator.share({ title: document.title, text, url });
             else {
                 await navigator.clipboard.writeText(url);
-                event.currentTarget.textContent = 'Link copied ✓';
+                event.currentTarget.textContent = t('Link copied ✓');
             }
         } catch {
             // share sheet closed

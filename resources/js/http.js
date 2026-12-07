@@ -1,10 +1,11 @@
+import { t } from './i18n.js';
 // One way to talk to Bookworm's JSON endpoints from the browser.
 
 /** The page's CSRF token (Laravel checks it on every POST/PATCH/DELETE). */
 export const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
 /** A readable message from a Laravel error response (validation errors first). */
-export function errorMessage(payload, fallback = 'Something went wrong. Please try again.') {
+export function errorMessage(payload, fallback = t('Something went wrong. Please try again.')) {
     const validation = payload?.errors ? Object.values(payload.errors).flat().join(' ') : null;
     return validation || payload?.error || payload?.message || fallback;
 }

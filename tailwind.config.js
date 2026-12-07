@@ -37,11 +37,14 @@ export default {
                 rosetint: '#F1DDE0',
             },
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
-                serif: ['Lora', 'Georgia', ...defaultTheme.fontFamily.serif],
-                hand: ['Caveat', 'cursive'],
-                display: ['Caveat', 'cursive'],
-                handwritten: ['Caveat', 'cursive'],
+                // Every font family ends in Nunito Sans before the system fonts: it has every letter of
+                // Azerbaijani, Turkish and Russian (ə, İ, Cyrillic) and the manat sign, so no letter drops
+                // into a different-looking system font.
+                sans: ['"Nunito Sans"', ...defaultTheme.fontFamily.sans],
+                serif: ['Lora', '"Nunito Sans"', 'Georgia', ...defaultTheme.fontFamily.serif],
+                hand: ['Caveat', '"Nunito Sans"', 'cursive'],
+                display: ['Caveat', '"Nunito Sans"', 'cursive'],
+                handwritten: ['Caveat', '"Nunito Sans"', 'cursive'],
             },
             boxShadow: {
                 bookplate: '0 12px 32px -22px rgb(74 18 32 / 35%), inset 0 0 0 1px rgb(184 137 59 / 9%)',

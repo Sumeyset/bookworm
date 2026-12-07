@@ -12,11 +12,11 @@
                     <span class="shrink-0">· {{ $conversation->last_message_at?->diffForHumans(short: true) }}</span>
                 </span>
             </span>
-            @if ($conversation->unread && $activeId !== $conversation->id)<span class="dm-item__dot" aria-label="Unread"></span>@endif
+            @if ($conversation->unread && $activeId !== $conversation->id)<span class="dm-item__dot" aria-label="{{ __('Unread') }}"></span>@endif
         </a>
     </li>
 @empty
     <li class="px-6 py-10 text-center text-sm text-tan">
-        {{ $tab === 'requests' ? 'No message requests.' : 'No messages yet.' }}
+        {{ $tab === 'requests' ? __('No message requests.') : __('No messages yet.') }}
     </li>
 @endforelse

@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <x-page-header :eyebrow="now()->isoFormat('dddd, D MMMM')" :title="__('Welcome, :name!', ['name' => Auth::user()->name])" :subtitle="__('Find your next favorite book, and share the stories you love.')">
+        <x-page-header :eyebrow="now()->isoFormat(__('dddd, D MMMM'))" :title="__('Welcome, :name!', ['name' => Auth::user()->name])" :subtitle="__('Find your next favorite book, and share the stories you love.')">
             <x-slot name="actions">
                 <a href="{{ route('books.index') }}" class="btn-primary">{{ __('Find a book to keep') }} <span aria-hidden="true">&rarr;</span></a>
             </x-slot>
@@ -79,7 +79,7 @@
                     <span class="text-6xl drop-shadow-lg {{ $streak ? 'animate-[bw-flicker_1.8s_ease-in-out_infinite]' : 'grayscale' }}" aria-hidden="true">🔥</span>
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#FFF1D6]/85">{{ __('Reading streak') }}</p>
-                        <p class="font-display text-5xl font-bold leading-none">{{ $streak }} {{ Str::plural('day', $streak) }}</p>
+                        <p class="font-display text-5xl font-bold leading-none">{{ trans_choice(':count day|:count days', $streak) }}</p>
                         <p class="mt-1 text-sm text-[#FFF1D6]">{{ $readToday ? __('You read today — the streak is safe. 🌟') : ($streak ? __('Move your bookmark today to keep it going.') : __('Move a bookmark today to start one.')) }}</p>
                     </div>
                 </div>

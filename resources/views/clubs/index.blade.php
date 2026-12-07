@@ -18,7 +18,7 @@
                             <span class="club-emoji" aria-hidden="true">{{ $club->emoji }}</span>
                             <div class="min-w-0 flex-1">
                                 <p class="font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ $club->name }}</p>
-                                <p class="text-sm text-tan">{{ $club->joined_members_count }} {{ Str::plural('member', $club->joined_members_count) }}{{ $club->currentRound ? ' · reading “' . $club->currentRound->book->title . '”' : '' }}</p>
+                                <p class="text-sm text-tan">{{ trans_choice(':count member|:count members', $club->joined_members_count) }}{{ $club->currentRound ? ' · ' . __('reading “:title”', ['title' => $club->currentRound->book->title]) : '' }}</p>
                             </div>
                             <form method="POST" action="{{ route('clubs.join', $club) }}">@csrf<button class="btn-primary min-h-0 py-2">{{ __('Join') }}</button></form>
                             <form method="POST" action="{{ route('clubs.leave', $club) }}">@csrf @method('DELETE')<input type="hidden" name="decline" value="1"><button class="text-sm font-semibold text-tan hover:text-burgundy hover:underline">{{ __('Not now') }}</button></form>
@@ -51,7 +51,7 @@
                 </form>
             </div>
             @if ($discover->isEmpty())
-                <p class="text-walnut dark:text-[#d4c2b9]">{{ $search !== '' ? 'No clubs match “' . $search . '”.' : 'No open clubs yet — be the first to start one!' }}</p>
+                <p class="text-walnut dark:text-[#d4c2b9]">{{ $search !== '' ? __('No clubs match “:search”.', ['search' => $search]) : __('No open clubs yet — be the first to start one!') }}</p>
             @else
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($discover as $club)
@@ -87,7 +87,7 @@
                 </label>
                 <div class="sm:col-span-2">
                     <label for="club-description" class="block text-sm font-semibold text-ink dark:text-[#f4e9e2]">{{ __('What’s it about?') }}</label>
-                    <textarea id="club-description" name="description" rows="2" maxlength="500" class="bw-input mt-1 w-full" placeholder="Cozy mysteries, one a month, with tea.">{{ old('description') }}</textarea>
+                    <textarea id="club-description" name="description" rows="2" maxlength="500" class="bw-input mt-1 w-full" placeholder="{{ __('Cozy mysteries, one a month, with tea.') }}">{{ old('description') }}</textarea>
                 </div>
                 <div class="sm:col-span-2"><button class="btn-primary">{{ __('Create club') }}</button></div>
             </form>

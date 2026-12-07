@@ -36,7 +36,7 @@
                            aria-describedby="profile-photo-help profile-photo-selection profile-photo-error"
                            x-on:change="previewPhoto($event)"
                            class="focus-ring block min-h-11 w-full max-w-sm rounded-lg text-sm text-walnut file:mr-4 file:rounded-full file:border-0 file:bg-parchment file:px-4 file:py-2 file:font-semibold file:text-burgundy hover:file:bg-rosetint dark:text-[#d4c2b9] dark:focus:ring-offset-raised">
-                    <p id="profile-photo-selection" class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]" aria-live="polite" x-text="photoName || 'No new photo selected'"></p>
+                    <p id="profile-photo-selection" class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]" aria-live="polite" x-text="photoName || @js(__('No new photo selected'))"></p>
                 </div>
             </div>
             <p id="profile-photo-help" class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">
@@ -59,7 +59,7 @@
             <x-input-label for="bio" :value="__('Short bio')" />
             <textarea id="bio" name="bio" rows="3" maxlength="280" x-model="bio"
                       class="bw-input mt-1 block w-full font-serif text-base italic"
-                      placeholder="A line or two about what you love to read…">{{ old('bio', $user->bio) }}</textarea>
+                      placeholder="{{ __('A line or two about what you love to read…') }}">{{ old('bio', $user->bio) }}</textarea>
             <p class="mt-1 text-right text-xs text-tan" aria-live="polite"><span x-text="bio.length">{{ strlen((string) $user->bio) }}</span> / 280</p>
             <x-input-error class="mt-2" :messages="$errors->get('bio')" />
         </div>

@@ -37,6 +37,6 @@ class BookRatingController extends Controller
             ->firstOrNew(['book_id' => $book->id])
             ->markAsRead();
 
-        return back()->with('status', 'Your rating has been saved.');
+        return back()->with('status', __('Your rating has been saved.'));
     }
 }

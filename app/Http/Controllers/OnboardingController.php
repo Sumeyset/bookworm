@@ -36,7 +36,7 @@ class OnboardingController extends Controller
             'onboarding_completed_at' => now(),
         ])->save();
 
-        return to_route('books.index')->with('status', 'Your reading nook is ready.');
+        return to_route('books.index')->with('status', __('Your reading nook is ready.'));
     }
 
     public function skip(Request $request): RedirectResponse
@@ -45,6 +45,6 @@ class OnboardingController extends Controller
             'onboarding_completed_at' => now(),
         ])->save();
 
-        return to_route('books.index')->with('status', 'You can set your reading preferences any time from your profile.');
+        return to_route('books.index')->with('status', __('You can set your reading preferences any time from your profile.'));
     }
 }

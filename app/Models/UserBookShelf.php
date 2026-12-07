@@ -150,7 +150,7 @@ class UserBookShelf extends Model
         if (! $next || static::where('user_id', $item->user_id)->where('book_id', $next->id)->exists()) {
             return;
         }
-        BookwormNotification::send($item->user, 'series', '📚 Next in ' . $book->series_name . ': “' . $next->title . '” (book ' . rtrim(rtrim((string) $next->series_number, '0'), '.') . ').', route('books.show', $next));
+        BookwormNotification::send($item->user, 'series', fn () => __('📚 Next in :series: “:title” (book :number).', ['series' => $book->series_name, 'title' => $next->title, 'number' => rtrim(rtrim((string) $next->series_number, '0'), '.')]), route('books.show', $next));
     }
 
     /** Cheer the reader on at 50%, 80% and 100% of their yearly goal. */
@@ -164,9 +164,9 @@ class UserBookShelf extends Model
             ->whereYear('read_at', now()->year)
             ->count();
 
-        foreach ([100 => 'You reached your reading goal for ' . now()->year . '! 🎉', 80 => '80% of your yearly goal — the finish line is in sight.', 50 => 'Halfway to your yearly reading goal!'] as $percent => $message) {
+        foreach ([100 => 'You reached your reading goal for :year! 🎉', 80 => '80% of your yearly goal — the finish line is in sight.', 50 => 'Halfway to your yearly reading goal!'] as $percent => $message) {
             if ($finished === (int) ceil($goal * $percent / 100)) {
-                BookwormNotification::send($user, 'goal', $message . " ({$finished} of {$goal} books)", route('users.show', $user->username));
+                BookwormNotification::send($user, 'goal', fn () => __($message, ['year' => now()->year]) . ' ' . __('(:finished of :goal books)', ['finished' => $finished, 'goal' => $goal]), route('users.show', $user->username));
                 Acorns::goal($user, $percent, now()->year);
                 break;
             }
@@ -228,7 +228,7 @@ class UserBookShelf extends Model
             ->map(fn ($n) => [
                 'body' => $n->body,
                 'color' => $n->color,
-                'author' => $n->author_id === $viewer->id ? 'You' : $n->author?->name,
+                'author' => $n->author_id === $viewer->id ? __('You') : $n->author?->name,
                 'when' => $n->created_at->diffForHumans(short: true),
                 'delete_url' => route('shelf-notes.destroy', $n),
             ])->values()->all();
@@ -256,11 +256,11 @@ class UserBookShelf extends Model
             'cover' => $book->cover_src,
             'url' => route('books.show', $book),
             'status' => $this->status,
-            'status_label' => self::STATUSES[$this->status] ?? 'On shelf',
+            'status_label' => __(self::STATUSES[$this->status] ?? 'On shelf'),
             'slot' => (int) $this->shelf_slot,
             'rating' => $review ? (float) $review->rating : null,
             'review' => $review?->body,
-            'read_at' => $this->read_at?->format('M j, Y'),
+            'read_at' => $this->read_at?->translatedFormat('j M Y'),
         ];
 
         if (! $private) {
@@ -272,8 +272,8 @@ class UserBookShelf extends Model
             'current_page' => $this->current_page,
             'total_pages' => $this->total_pages,
             'progress' => $this->progressPercent(),
-            'started_at' => $this->started_at?->format('M j, Y'),
-            'added_at' => $this->created_at?->format('M j, Y'),
+            'started_at' => $this->started_at?->translatedFormat('j M Y'),
+            'added_at' => $this->created_at?->translatedFormat('j M Y'),
             'bookmark_moved' => $this->updated_at?->diffForHumans(),
             'pdf_url' => $pdf ? route('books.pdfs.reader', [$book, $pdf]) : null,
             'save_url' => route('shelf.entry.update', $book),

@@ -16,7 +16,7 @@
     --qc-soft: rgb(241 217 196 / 85%);
     --qc-mark: rgb(255 255 255 / 12%);
     --qc-rule: rgb(242 195 139 / 55%);
-    --qc-font: Lora, Georgia, serif;
+    --qc-font: Lora, 'Nunito Sans', Georgia, serif;
     --qc-scale: 1;
 
     position: relative;
@@ -92,7 +92,7 @@
     margin-top: 6cqw;
     padding-top: 4cqw;
     border-top: 1px solid var(--qc-rule);
-    font-family: Figtree, system-ui, sans-serif;
+    font-family: 'Nunito Sans', system-ui, sans-serif;
 }
 
 .qcard__title {
@@ -125,12 +125,12 @@
 .qcard--thought .qcard__mark { display: none; }
 
 /* --- fonts --- */
-.qcard--f-serif { --qc-font: Lora, Georgia, serif; }
+.qcard--f-serif { --qc-font: Lora, 'Nunito Sans', Georgia, serif; }
 .qcard--f-classic { --qc-font: "EB Garamond", Garamond, Georgia, serif; --qc-scale: 1.1; }
 .qcard--f-classic .qcard__text { font-style: italic; }
-.qcard--f-hand { --qc-font: Caveat, cursive; --qc-scale: 1.32; }
+.qcard--f-hand { --qc-font: Caveat, 'Nunito Sans', cursive; --qc-scale: 1.32; }
 .qcard--f-hand .qcard__text { font-weight: 700; line-height: 1.15; }
-.qcard--f-sans { --qc-font: Figtree, system-ui, sans-serif; --qc-scale: .95; }
+.qcard--f-sans { --qc-font: 'Nunito Sans', system-ui, sans-serif; --qc-scale: .95; }
 .qcard--f-sans .qcard__text { font-weight: 600; letter-spacing: -.01em; }
 .qcard--f-mono { --qc-font: "Courier New", Courier, monospace; --qc-scale: .9; }
 
@@ -753,7 +753,7 @@
     overflow: hidden;
     background: linear-gradient(160deg, #fffdf9, #f3e8da);
     color: #2a1a1d;
-    font-family: Lora, Georgia, serif;
+    font-family: Lora, 'Nunito Sans', Georgia, serif;
     font-size: clamp(.7rem, 2.4vw, 1.05rem);
     line-height: 1.45;
     -webkit-box-orient: vertical;
@@ -897,7 +897,7 @@
     justify-content: center;
     background: #efe3d3;
     color: #6d1a2b;
-    font-family: Lora, Georgia, serif;
+    font-family: Lora, 'Nunito Sans', Georgia, serif;
     font-weight: 600;
 }
 

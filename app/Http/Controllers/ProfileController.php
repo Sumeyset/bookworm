@@ -73,7 +73,7 @@ class ProfileController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->withErrors(['password' => 'We couldn’t cancel your Bookworm Pro subscription just now, so your account wasn’t deleted. Please try again in a minute.'], 'userDeletion');
+            return back()->withErrors(['password' => __('We couldn’t cancel your Bookworm Pro subscription just now, so your account wasn’t deleted. Please try again in a minute.')], 'userDeletion');
         }
 
         foreach ($user->bookPdfs()->pluck('path') as $path) {

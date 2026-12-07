@@ -23,8 +23,8 @@ class SignInAlerts
             return; // the very first sign-in isn't news
         }
         $where = self::describe($agent);
-        $when = now($user->timezone ?: config('app.timezone'))->format('j M Y, H:i');
-        BookwormNotification::send($user, 'security', "🔐 New sign-in on {$where} ({$when}). Not you? Change your password and sign out other devices in Settings.", route('profile.edit'));
+        $when = now($user->timezone ?: config('app.timezone'))->locale($user->locale ?: config('app.locale'))->translatedFormat('j M Y, H:i');
+        BookwormNotification::send($user, 'security', fn () => __('🔐 New sign-in on :where (:when). Not you? Change your password and sign out other devices in Settings.', ['where' => $where, 'when' => $when]), route('profile.edit'));
         Moderation::email($user, 'New sign-in to your Bookworm account',
             "Hello {$user->name},\n\nYour Bookworm account was just used to sign in on a new device:\n\n{$where}\n{$when}\nIP address: {$request->ip()}\n\n"
             . "If this was you, you can ignore this email.\nIf not, change your password now and sign out other devices: " . route('profile.edit') . "\n\n— The Bookworm team");

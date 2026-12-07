@@ -26,10 +26,10 @@ class BookPdfController extends Controller
             'pdfs' => ['required', 'array', 'min:1', 'max:5'],
             'pdfs.*' => ['required', 'file', 'extensions:pdf,epub', 'mimetypes:application/pdf,application/epub+zip,application/zip,application/octet-stream', 'max:20480'],
         ], [
-            'pdfs.*.extensions' => 'You can upload PDF or EPUB files.',
-            'pdfs.*.mimetypes' => 'That file doesn’t look like a PDF or EPUB.',
-            'pdfs.*.uploaded' => 'The PDF could not be uploaded. Check that it is no larger than 20 MB and that your PHP upload limits allow the request, then try again.',
-            'pdfs.*.max' => 'Each PDF must be 20 MB or smaller.',
+            'pdfs.*.extensions' => __('You can upload PDF or EPUB files.'),
+            'pdfs.*.mimetypes' => __('That file doesn’t look like a PDF or EPUB.'),
+            'pdfs.*.uploaded' => __('The PDF could not be uploaded. Check that it is no larger than 20 MB and that your PHP upload limits allow the request, then try again.'),
+            'pdfs.*.max' => __('Each PDF must be 20 MB or smaller.'),
         ]);
 
         // Room for your own books: 500 MB free, 10 GB with Pro.
@@ -38,8 +38,8 @@ class BookPdfController extends Controller
         $used = Quota::usedBytes($user);
         $limit = Quota::limitBytes($user);
         if ($used + $incoming > $limit) {
-            $message = 'Your book files would use more than your ' . Quota::human($limit) . ' of space (you’ve used ' . Quota::human($used) . '). '
-                . ($user->isPro() ? 'Remove a few files you’ve finished to make room.' : 'Remove a few files you’ve finished, or get Bookworm Pro for ' . Quota::label(true) . '.');
+            $message = __('Your book files would use more than your :limit of space (you’ve used :used).', ['limit' => Quota::human($limit), 'used' => Quota::human($used)]) . ' '
+                . ($user->isPro() ? __('Remove a few files you’ve finished to make room.') : __('Remove a few files you’ve finished, or get Bookworm Pro for :space.', ['space' => Quota::label(true)]));
 
             return $request->expectsJson()
                 ? response()->json(['message' => $message, 'errors' => ['pdfs' => [$message]]], 422)
@@ -65,7 +65,7 @@ class BookPdfController extends Controller
             ]);
         }
 
-        $message = count($validated['pdfs']) === 1 ? 'Your book file was uploaded privately.' : 'Your book files were uploaded privately.';
+        $message = count($validated['pdfs']) === 1 ? __('Your book file was uploaded privately.') : __('Your book files were uploaded privately.');
 
         if ($request->expectsJson()) {
             session()->flash('status', $message);
@@ -132,6 +132,6 @@ class BookPdfController extends Controller
 
         $bookPdf->delete();
 
-        return to_route('books.show', $book)->with('status', 'Your PDF was deleted.');
+        return to_route('books.show', $book)->with('status', __('Your PDF was deleted.'));
     }
 }

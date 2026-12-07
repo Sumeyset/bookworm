@@ -23,14 +23,14 @@
                     <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Book details') }}</p>
                     <h1 class="font-display mt-2 text-4xl leading-none sm:text-6xl text-ink dark:text-[#f4e9e2] font-bold">{{ $book->title }}</h1>
                     <p class="mt-3 text-lg text-walnut dark:text-[#d4c2b9]">
-                        @if ($book->author_name)<a href="{{ route('authors.show', rawurlencode($book->author_name)) }}" class="hover:text-burgundy hover:underline dark:hover:text-[#F0A8B4]">{{ $book->author_name }}</a>@else Unknown author @endif
+                        @if ($book->author_name)<a href="{{ route('authors.show', rawurlencode($book->author_name)) }}" class="hover:text-burgundy hover:underline dark:hover:text-[#F0A8B4]">{{ $book->author_name }}</a>@else {{ __('Unknown author') }} @endif
                         @if ($book->first_publish_year)
                             <span aria-hidden="true">&middot;</span> {{ $book->first_publish_year }}
                         @endif
                     </p>
                     @if ($book->isReaderAdded())
                         <p class="mt-2 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                            <span class="reader-added-badge">✍️ Added by {{ $book->addedBy ? ($book->addedBy->is(auth()->user()) ? 'you' : $book->addedBy->name) : 'a reader' }}</span>
+                            <span class="reader-added-badge">✍️ {{ __('Added by :who', ['who' => $book->addedBy ? ($book->addedBy->is(auth()->user()) ? __('you') : $book->addedBy->name) : __('a reader')]) }}</span>
                             @if ($book->canBeEditedBy(auth()->user()))
                                 <a href="{{ route('books.edit', $book) }}" class="text-xs font-semibold text-burgundy underline underline-offset-4 dark:text-[#F0A8B4]">{{ __('Edit details') }}</a>
                             @endif
@@ -46,14 +46,14 @@
                         @if ($count)
                             <x-star-display :rating="$average" />
                             <span class="font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ number_format($average, 1) }}</span>
-                            <span class="text-xs text-tan dark:text-[#c1aaa0]">{{ $count }} {{ Str::plural('review', $count) }}</span>
+                            <span class="text-xs text-tan dark:text-[#c1aaa0]">{{ trans_choice(':count review|:count reviews', $count) }}</span>
                         @else
                             <span class="text-sm text-[#8a7065] dark:text-[#c1aaa0]">{{ __('No reviews yet') }}</span>
                         @endif
                     </div>
                     @if ($myShelfItem?->status === 'reading' && $myShelfItem->progressPercent() !== null)
                         @php($bookProgress = $myShelfItem->progressPercent())
-                        <p class="mt-4 text-sm text-tan dark:text-[#c7a491]">You’re {{ $bookProgress }}% through this one.</p>
+                        <p class="mt-4 text-sm text-tan dark:text-[#c7a491]">{{ __('You’re :book_progress% through this one.', ['book_progress' => $bookProgress]) }}</p>
                         <div class="mt-2 h-1.5 max-w-sm overflow-hidden rounded-full bg-parchment dark:bg-[#493536]" aria-label="{{ $bookProgress }}% read"><span class="block h-full rounded-full bg-burgundy" style="width: {{ $bookProgress }}%"></span></div>
                     @endif
                     <form method="POST" action="{{ route('books.shelf.update', $book) }}" class="mt-6 max-w-xl rounded-2xl border border-warmborder bg-paper/80 p-4 text-left backdrop-blur dark:border-[#4B3035] dark:bg-[#201317]/70">
@@ -69,9 +69,9 @@
                         </div>
                         <p class="mt-2 text-xs text-tan dark:text-[#c7a491]">
                             @if ($myShelfItem)
-                                It’s on your shelf. <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="font-semibold text-burgundy underline underline-offset-2 dark:text-burgundy-dark">{{ __('Open it there') }}</a> to move your bookmark or write a note.
+                                {{ __('It’s on your shelf.') }} <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="font-semibold text-burgundy underline underline-offset-2 dark:text-burgundy-dark">{{ __('Open it there') }}</a> {{ __('to move your bookmark or write a note.') }}
                             @else
-                                It will appear on a branch of your tree straight away.
+                                {{ __('It will appear on a branch of your tree straight away.') }}
                             @endif
                         </p>
                     </form>
@@ -85,7 +85,7 @@
                                 <p class="text-xs font-semibold uppercase tracking-wide text-tan dark:text-[#c7a491]">{{ __('Log your reading') }}</p>
                                 <div class="reading-log__formats" role="radiogroup" aria-label="{{ __('How you\'re reading it') }}">
                                     @foreach (\App\Models\UserBookShelf::FORMATS as $key => $label)
-                                        <label :class="format === '{{ $key }}' && 'is-on'"><input type="radio" name="format" value="{{ $key }}" x-model="format" class="sr-only">{{ $label }}</label>
+                                        <label :class="format === '{{ $key }}' && 'is-on'"><input type="radio" name="format" value="{{ $key }}" x-model="format" class="sr-only">{{ __($label) }}</label>
                                     @endforeach
                                 </div>
                             </div>
@@ -137,12 +137,12 @@
                 <form method="POST" action="{{ route('reviews.store', $book) }}" class="mt-4 space-y-4">
                     @csrf
                     <div>
-                        <x-input-label value="Your rating" />
+                        <x-input-label :value="__('Your rating')" />
                         <div class="mt-2"><x-star-input :value="old('rating', $myReview->rating ?? 0)" /></div>
                         <x-input-error :messages="$errors->get('rating')" class="mt-2" />
                     </div>
                     <div>
-                        <x-input-label for="review-body" value="Your thoughts (optional)" />
+                        <x-input-label for="review-body" :value="__('Your thoughts (optional)')" />
                         <textarea id="review-body" name="body" rows="4" maxlength="3000"
                                   class="mt-1 block w-full rounded-lg border-warmborder bg-paper text-sm text-ink shadow-sm focus:border-burgundy focus:ring-burgundy/20 dark:border-[#4B3035] dark:bg-[#201317] dark:text-[#f4e9e2]">{{ old('body', $myReview->body ?? '') }}</textarea>
                         <x-input-error :messages="$errors->get('body')" class="mt-2" />
@@ -153,7 +153,7 @@
                         <div class="mt-2 flex flex-wrap gap-1.5" x-data="{ picked: @js(array_values((array) $myMoods)) }">
                             @foreach (\App\Support\BookInsights::MOODS as $key => $label)
                                 <label class="mood-chip" :class="picked.includes('{{ $key }}') && 'is-on'">
-                                    <input type="checkbox" name="moods[]" value="{{ $key }}" class="sr-only" x-model="picked" :disabled="!picked.includes('{{ $key }}') && picked.length >= 3">{{ $label }}
+                                    <input type="checkbox" name="moods[]" value="{{ $key }}" class="sr-only" x-model="picked" :disabled="!picked.includes('{{ $key }}') && picked.length >= 3">{{ __($label) }}
                                 </label>
                             @endforeach
                         </div>
@@ -163,14 +163,14 @@
                         <legend class="text-sm font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Pace') }}</legend>
                         <div class="mt-2 flex flex-wrap gap-1.5" x-data="{ pace: @js(old('pace', $myReview->pace ?? '')) }">
                             @foreach (\App\Support\BookInsights::PACES as $key => $label)
-                                <label class="mood-chip" :class="pace === '{{ $key }}' && 'is-on'"><input type="radio" name="pace" value="{{ $key }}" class="sr-only" x-model="pace">{{ $label }}</label>
+                                <label class="mood-chip" :class="pace === '{{ $key }}' && 'is-on'"><input type="radio" name="pace" value="{{ $key }}" class="sr-only" x-model="pace">{{ __($label) }}</label>
                             @endforeach
                         </div>
                     </fieldset>
                     <x-primary-button>{{ $myReview ? __('Update review') : __('Save review') }}</x-primary-button>
                 </form>
                 @if ($myReview)
-                    <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-3" data-confirm="Delete your review?">
+                    <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-3" data-confirm="{{ __('Delete your review?') }}">
                         @csrf
                         @method('DELETE')
                         <button class="text-sm text-red-600 underline">{{ __('Delete my review') }}</button>
@@ -183,7 +183,7 @@
                         <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Passages worth keeping') }}</p>
                         <h2 id="book-quotes-heading" class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">{{ __('Quotes from this book') }}</h2>
                     </div>
-                    <span class="text-sm text-tan dark:text-[#c1aaa0]">{{ $quotes->total() }} {{ Str::plural('quote', $quotes->total()) }}</span>
+                    <span class="text-sm text-tan dark:text-[#c1aaa0]">{{ trans_choice(':count quote|:count quotes', $quotes->total()) }}</span>
                 </div>
                 <p class="mt-2 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">{{ __('Your saved passages stay private unless you turn on sharing. Quotes shared by other readers appear here too.') }}</p>
                 @if ($quotes->isNotEmpty())
@@ -192,7 +192,7 @@
                             @php($highlight = $quote->highlight)
                             <article class="flex flex-col rounded-xl border border-warmborder bg-paper p-4 dark:border-[#4B3035] dark:bg-[#201317] sm:p-5">
                                 <blockquote class="flex-1 font-serif text-lg italic leading-7 text-ink dark:text-[#F4E9E2]">“{{ $highlight->text }}”</blockquote>
-                                <p class="mt-3 text-xs text-tan dark:text-[#c7a491]">Page {{ $highlight->page_number }} · Kept by {{ $quote->user->name }}</p>
+                                <p class="mt-3 text-xs text-tan dark:text-[#c7a491]">{{ __('Page :page_number · Kept by :user', ['page_number' => $highlight->page_number, 'user' => $quote->user->name]) }}</p>
                                 <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-warmborder pt-3 dark:border-[#4B3035]">
                                     <button type="button" class="focus-ring rounded-full border border-burgundy/30 px-3 py-2 text-xs font-semibold text-burgundy hover:bg-rosetint dark:text-burgundy-dark" data-download-quote data-quote="{{ $highlight->text }}" data-title="{{ $book->title }}" data-author="{{ $book->author_name ?? '' }}" data-reader="{{ $quote->user->name }}" data-page="{{ $highlight->page_number }}">{{ __('Download card') }}</button>
                                     @if ($quote->user_id === auth()->id())
@@ -233,7 +233,7 @@
                         <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Reader conversation') }}</p>
                         <h2 class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">{{ __('Reader reviews') }}</h2>
                     </div>
-                    <span class="text-sm text-tan dark:text-[#c1aaa0]">{{ $count }} {{ Str::plural('review', $count) }}</span>
+                    <span class="text-sm text-tan dark:text-[#c1aaa0]">{{ trans_choice(':count review|:count reviews', $count) }}</span>
                 </div>
                 <div class="mt-4 divide-y divide-[#f0e8df] dark:divide-[#453538]">
                     @forelse ($reviews as $review)
@@ -264,12 +264,12 @@
                 <div class="flex items-start justify-between gap-2">
                     <h2 id="series-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $book->series_name ?: __('Part of a series?') }}</h2>
                     @if ($myShelfItem || auth()->user()?->is_admin)
-                        <button type="button" class="text-xs font-semibold text-burgundy underline underline-offset-2 dark:text-[#F0A8B4]" @click="edit = !edit">{{ $book->series_name ? 'Edit' : 'Add series' }}</button>
+                        <button type="button" class="text-xs font-semibold text-burgundy underline underline-offset-2 dark:text-[#F0A8B4]" @click="edit = !edit">{{ $book->series_name ? __('Edit') : __('Add series') }}</button>
                     @endif
                 </div>
                 @if ($series->count() > 1)
                     @php($readInSeries = $series->filter(fn ($b) => ($seriesStatus[$b->id] ?? null) === 'read')->count())
-                    <p class="mt-1 text-sm text-tan">You’ve read {{ $readInSeries }} of {{ $series->count() }} on Bookworm.</p>
+                    <p class="mt-1 text-sm text-tan">{{ __('You’ve read :read_in_series of :count on Bookworm.', ['read_in_series' => $readInSeries, 'count' => $series->count()]) }}</p>
                     <ol class="mt-3 space-y-2">
                         @foreach ($series as $part)
                             @php($state = $seriesStatus[$part->id] ?? null)
@@ -284,7 +284,7 @@
                         @endforeach
                     </ol>
                 @elseif ($book->series_name)
-                    <p class="mt-1 text-sm text-tan">Book {{ $book->series_number !== null ? rtrim(rtrim((string) $book->series_number, '0'), '.') : '?' }}. Other books in this series show up here once readers add them.</p>
+                    <p class="mt-1 text-sm text-tan">{{ __('Book :number. Other books in this series show up here once readers add them.', ['number' => $book->series_number !== null ? rtrim(rtrim((string) $book->series_number, '0'), '.') : '?']) }}</p>
                 @else
                     <p class="mt-1 text-sm text-tan">{{ __('Tell Bookworm which series this belongs to, and readers can follow it in order.') }}</p>
                 @endif
@@ -304,7 +304,7 @@
                     <h2 id="feel-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Readers say it’s…') }}</h2>
                     <div class="mt-3 flex flex-wrap gap-1.5">
                         @foreach ($feel['moods'] as $mood => $votes)
-                            <span class="mood-chip is-on" title="{{ $votes }} {{ Str::plural('reader', $votes) }}">{{ \App\Support\BookInsights::MOODS[$mood] }} <b class="ml-1 opacity-60">{{ $votes }}</b></span>
+                            <span class="mood-chip is-on" title="{{ trans_choice(':count reader|:count readers', $votes) }}">{{ __(\App\Support\BookInsights::MOODS[$mood]) }} <b class="ml-1 opacity-60">{{ $votes }}</b></span>
                         @endforeach
                     </div>
                     @if ($feel['pace']->isNotEmpty())
@@ -313,12 +313,12 @@
                         <div class="pace-bar mt-1.5" aria-label="{{ __('Pace') }}">
                             @foreach (\App\Support\BookInsights::PACES as $key => $label)
                                 @if ($feel['pace'][$key] ?? 0)
-                                    <span class="pace-bar__{{ $key }}" style="width: {{ round($feel['pace'][$key] / $paceTotal * 100) }}%">{{ $label }}</span>
+                                    <span class="pace-bar__{{ $key }}" style="width: {{ round($feel['pace'][$key] / $paceTotal * 100) }}%">{{ __($label) }}</span>
                                 @endif
                             @endforeach
                         </div>
                     @endif
-                    <p class="mt-3 text-xs text-tan">From {{ $feel['voters'] }} {{ Str::plural('review', $feel['voters']) }}.</p>
+                    <p class="mt-3 text-xs text-tan">{{ trans_choice('From :count review.|From :count reviews.', $feel['voters']) }}</p>
                 </section>
             @endif
             <section id="private-pdfs" aria-labelledby="private-pdfs-heading" class="bw-card scroll-mt-28 overflow-hidden">
@@ -328,7 +328,7 @@
                             <h2 id="private-pdfs-heading" class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Your book files') }}</h2>
                             <p class="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-tan">
                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                                Private — only you can see these
+                                {{ __('Private — only you can see these') }}
                             </p>
                         </div>
                         @if ($myPdfs->isNotEmpty())
@@ -392,20 +392,20 @@
                     {{-- Chosen files, checked before upload --}}
                     <ul x-show="files.length" x-cloak class="space-y-2">
                         <template x-for="(entry, index) in files" :key="entry.id">
-                            <li class="flex items-center gap-3 rounded-xl bg-paper px-3 py-2 dark:bg-white/5" :class="entry.error && 'ring-1 ring-red-300 dark:ring-red-800'">
+                            <li class="flex items-center gap-3 rounded-xl bg-paper px-3 py-2 dark:bg-white/5" :class="entry.error && @js(__('ring-1 ring-red-300 dark:ring-red-800'))">
                                 <span class="flex h-8 w-7 shrink-0 items-center justify-center rounded text-[7px] font-bold text-white" :class="/\.epub$/i.test(entry.file.name) ? 'bg-[#3f7d5b]' : 'bg-[#b4232c]'" aria-hidden="true" x-text="/\.epub$/i.test(entry.file.name) ? 'EPUB' : 'PDF'">{{ __('PDF') }}</span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-semibold text-ink dark:text-[#f4e9e2]" x-text="entry.file.name"></span>
-                                    <span class="block text-xs" :class="entry.error ? 'text-red-600 dark:text-red-400' : 'text-tan'" x-text="entry.error || size(entry.file.size)"></span>
+                                    <span class="block text-xs" :class="entry.error ? @js(__('text-red-600 dark:text-red-400')) : 'text-tan'" x-text="entry.error || size(entry.file.size)"></span>
                                 </span>
-                                <button type="button" x-show="!uploading" @click="remove(index)" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-tan hover:bg-parchment hover:text-burgundy dark:hover:bg-white/10" :aria-label="`Remove ${entry.file.name}`">×</button>
+                                <button type="button" x-show="!uploading" @click="remove(index)" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-tan hover:bg-parchment hover:text-burgundy dark:hover:bg-white/10" :aria-label="@js(__('Remove :name')).replace(':name', entry.file.name)">×</button>
                             </li>
                         </template>
                     </ul>
 
                     <div x-show="uploading" x-cloak class="mt-3" role="progressbar" aria-label="{{ __('Upload progress') }}" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="progress">
                         <div class="h-2 overflow-hidden rounded-full bg-paper dark:bg-white/10"><div class="h-full rounded-full bg-burgundy transition-all dark:bg-burgundy-dark" :style="`width: ${progress}%`"></div></div>
-                        <p class="mt-1 text-xs text-tan" x-text="progress < 100 ? `Uploading… ${progress}%` : 'Finishing up…'"></p>
+                        <p class="mt-1 text-xs text-tan" x-text="progress < 100 ? @js(__('Uploading…')) + ' ' + progress + '%' : @js(__('Finishing up…'))"></p>
                     </div>
 
                     <div id="book-pdf-errors" role="alert" aria-live="polite" class="mt-2 space-y-1">
@@ -425,7 +425,7 @@
                     <div x-show="files.length" x-cloak class="mt-3 flex items-center gap-2">
                         <label for="book-pdfs" x-show="!uploading && files.length < maxFiles" class="btn-ghost min-h-0 cursor-pointer py-2 text-xs">{{ __('+ Add more') }}</label>
                         <button type="submit" class="btn-primary ml-auto min-h-0 py-2" :disabled="uploading || !validFiles().length"
-                                x-text="uploading ? 'Uploading…' : `Upload ${validFiles().length} ${validFiles().length === 1 ? 'PDF' : 'PDFs'}`">{{ __('Upload PDFs') }}</button>
+                                x-text="uploading ? @js(__('Uploading…')) : (validFiles().length === 1 ? @js(__('Upload 1 file')) : @js(__('Upload :count files')).replace(':count', validFiles().length))">{{ __('Upload PDFs') }}</button>
                     </div>
                     <noscript><button type="submit" class="btn-primary mt-3">{{ __('Upload PDFs') }}</button></noscript>
                 </form>
@@ -444,7 +444,7 @@
                             <a href="{{ route('books.show', $other) }}" class="group w-32 shrink-0 snap-start sm:w-36">
                                 <x-book-cover :book="$other" class="w-full transition duration-300 group-hover:-translate-y-1" />
                                 <span class="mt-2 line-clamp-2 block font-serif text-sm font-semibold leading-5 text-ink group-hover:text-burgundy dark:text-[#F4E9E2]">{{ $other->title }}</span>
-                                <span class="block truncate text-xs text-tan">{{ $other->fans }} {{ Str::plural('reader', $other->fans) }} loved both</span>
+                                <span class="block truncate text-xs text-tan">{{ trans_choice(':count reader loved both|:count readers loved both', $other->fans) }}</span>
                             </a>
                         @endforeach
                     </div>

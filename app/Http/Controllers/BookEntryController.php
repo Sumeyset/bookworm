@@ -52,8 +52,8 @@ class BookEntryController extends Controller
         }
 
         return to_route('books.show', $book)->with('status', $found
-            ? 'That book was already on Bookworm, so we added it to your shelf.'
-            : 'Thanks! “' . $book->title . '” is now on Bookworm and on your shelf.');
+            ? __('That book was already on Bookworm, so we added it to your shelf.')
+            : __('Thanks! “:title” is now on Bookworm and on your shelf.', ['title' => $book->title]));
     }
 
     public function edit(Request $request, Book $book): View
@@ -73,7 +73,7 @@ class BookEntryController extends Controller
             $book->forceFill(['cover_url' => null])->save();
         }
 
-        return to_route('books.show', $book)->with('status', 'Book details saved.');
+        return to_route('books.show', $book)->with('status', __('Book details saved.'));
     }
 
     private function validated(Request $request, bool $withStatus, ?Book $ignore = null): array
@@ -89,9 +89,9 @@ class BookEntryController extends Controller
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'status' => [$withStatus ? 'required' : 'nullable', Rule::in(array_keys(UserBookShelf::STATUSES))],
         ], [
-            'isbn.regex' => 'An ISBN has 10 or 13 digits.',
-            'isbn.unique' => 'A book with this ISBN is already on Bookworm — search for it instead.',
-            'cover.image' => 'The cover must be a photo (JPG, PNG or WebP).',
+            'isbn.regex' => __('An ISBN has 10 or 13 digits.'),
+            'isbn.unique' => __('A book with this ISBN is already on Bookworm — search for it instead.'),
+            'cover.image' => __('The cover must be a photo (JPG, PNG or WebP).'),
         ]);
         $data['title'] = trim($data['title']);
         $data['author_name'] = isset($data['author_name']) ? trim($data['author_name']) ?: null : null;

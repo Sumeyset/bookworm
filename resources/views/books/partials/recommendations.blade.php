@@ -10,11 +10,11 @@
                 <article class="group w-36 shrink-0 snap-start sm:w-40">
                     <a href="{{ route('books.show', $book) }}" class="block transition duration-300 group-hover:-translate-y-1"><x-book-cover :book="$book" class="w-full" /></a>
                     <a href="{{ route('books.show', $book) }}" class="mt-2 line-clamp-2 font-serif text-base font-semibold leading-5 text-ink hover:text-burgundy dark:text-[#F4E9E2]">{{ $book->title }}</a>
-                    <p class="truncate text-xs text-tan">{{ $book->author_name ?? 'Unknown author' }}</p>
+                    <p class="truncate text-xs text-tan">{{ $book->author_name ?? __('Unknown author') }}</p>
                     <form method="POST" action="{{ route('books.shelf.update', $book) }}" class="mt-2">
                         @csrf
                         <input type="hidden" name="status" value="want_to_read">
-                        <button class="bw-chip w-full justify-center py-1.5 text-xs">+ Want to read</button>
+                        <button class="bw-chip w-full justify-center py-1.5 text-xs">{{ __('+ Want to read') }}</button>
                     </form>
                 </article>
             @endforeach

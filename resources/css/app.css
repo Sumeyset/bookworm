@@ -1,8 +1,9 @@
 /* Fonts, served with the app (only the weights the design uses) */
-@import '@fontsource/figtree/400.css';
-@import '@fontsource/figtree/500.css';
-@import '@fontsource/figtree/600.css';
-@import '@fontsource/figtree/700.css';
+@import '@fontsource/nunito-sans/400.css';
+@import '@fontsource/nunito-sans/400-italic.css';
+@import '@fontsource/nunito-sans/500.css';
+@import '@fontsource/nunito-sans/600.css';
+@import '@fontsource/nunito-sans/700.css';
 @import '@fontsource/lora/500.css';
 @import '@fontsource/lora/600.css';
 @import '@fontsource/lora/700.css';

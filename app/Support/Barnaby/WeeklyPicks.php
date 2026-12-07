@@ -20,15 +20,19 @@ class WeeklyPicks
         $sent = 0;
 
         User::whereIn('id', $active)->inRandomOrder()->take($limit)->get()->each(function (User $user) use ($barnaby, &$sent) {
+            $previous = app()->getLocale();
+            app()->setLocale($user->locale ?: config('app.locale')); // Barnaby writes the "why" in the reader's language
             try {
                 $book = $barnaby->weeklyPick($user);
             } catch (BarnabyUnavailable) {
                 return false; // the AI is out of quota: try again next week
+            } finally {
+                app()->setLocale($previous);
             }
             if (! $book) {
                 return;
             }
-            BookwormNotification::send($user, 'barnaby', "🪱 Barnaby’s pick for you this week: “{$book['title']}”" . ($book['author'] ? " by {$book['author']}" : '') . ". {$book['why']}", $book['url']);
+            BookwormNotification::send($user, 'barnaby', fn () => ($book['author'] ? __('🪱 Barnaby’s pick for you this week: “:title” by :author.', ['title' => $book['title'], 'author' => $book['author']]) : __('🪱 Barnaby’s pick for you this week: “:title”.', ['title' => $book['title']])) . ' ' . $book['why'], $book['url']);
             $sent++;
         });
 

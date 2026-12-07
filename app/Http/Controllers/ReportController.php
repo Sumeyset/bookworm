@@ -52,7 +52,7 @@ class ReportController extends Controller
             $item instanceof Book => $item->addedBy,
             default => $item->user,
         };
-        abort_if($owner && $owner->is($me), 422, 'You can’t report yourself.');
+        abort_if($owner && $owner->is($me), 422, __('You can’t report yourself.'));
 
         // Messages can only be reported by someone in the chat.
         if ($item instanceof Message) {
@@ -70,10 +70,10 @@ class ReportController extends Controller
         );
 
         if ($report->wasRecentlyCreated) {
-            BookwormNotification::toAdmins('New report: ' . Report::REASONS[$validated['reason']] . ' (' . str_replace('_', ' ', $validated['type']) . ').', route('admin.reports'));
+            BookwormNotification::toAdmins(fn () => __('New report: :reason (:type).', ['reason' => __(Report::REASONS[$validated['reason']]), 'type' => str_replace('_', ' ', $validated['type'])]), route('admin.reports'));
         }
 
-        $message = 'Thanks for telling us. We’ll take a look — you can also block ' . ($owner ? '@' . $owner->username : 'them') . ' so you don’t see them.';
+        $message = __('Thanks for telling us. We’ll take a look — you can also block :who so you don’t see them.', ['who' => $owner ? '@' . $owner->username : __('them')]);
 
         return $request->expectsJson() ? response()->json(['message' => $message]) : back()->with('status', $message);
     }
@@ -100,14 +100,14 @@ class ReportController extends Controller
 
         $item = (self::TYPES[$report->reportable_type] ?? null)::find($report->reportable_id);
         $note = match ($validated['action']) {
-            'dismiss' => 'Report dismissed.',
-            'remove' => $item && ! $item instanceof User ? tap('Content removed.', fn () => $item->delete()) : 'Nothing to remove.',
+            'dismiss' => __('Report dismissed.'),
+            'remove' => $item && ! $item instanceof User ? tap(__('Content removed.'), fn () => $item->delete()) : __('Nothing to remove.'),
             'suspend' => $report->reportedUser && ! $report->reportedUser->is_admin
-                ? tap('@' . $report->reportedUser->username . ' is suspended and told why.', fn () => Moderation::suspend($report->reportedUser, trim((string) $request->input('reason')) ?: (Report::REASONS[$report->reason] ?? 'Breaking the community rules') . ' (after a report).'))
-                : 'That account can’t be suspended.',
+                ? tap(__('@:username is suspended and told why.', ['username' => $report->reportedUser->username]), fn () => Moderation::suspend($report->reportedUser, trim((string) $request->input('reason')) ?: (Report::REASONS[$report->reason] ?? __('Breaking the community rules')) . ' (after a report).'))
+                : __('That account can’t be suspended.'),
             'unsuspend' => $report->reportedUser
-                ? tap('@' . $report->reportedUser->username . ' can sign in again.', fn () => Moderation::unsuspend($report->reportedUser))
-                : 'No account.',
+                ? tap(__('@:username can sign in again.', ['username' => $report->reportedUser->username]), fn () => Moderation::unsuspend($report->reportedUser))
+                : __('No account.'),
         };
 
         AdminLog::record('report: ' . $validated['action'], $report->reportable_type . ' #' . $report->reportable_id, $note);

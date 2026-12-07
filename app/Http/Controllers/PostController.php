@@ -44,15 +44,15 @@ class PostController extends Controller
             'photo_meta.*.focus_y' => ['nullable', 'integer', 'between:0,100'],
             'photo_meta.*.filter' => ['nullable', 'string', Rule::in(Post::PHOTO_FILTERS)],
         ], [
-            'photos.max' => 'You can add up to ' . Post::MAX_PHOTOS . ' photos to a post.',
-            'photos.*.image' => 'Each photo must be an image (JPG, PNG, WebP or GIF).',
-            'photos.*.mimes' => 'Each photo must be an image (JPG, PNG, WebP or GIF).',
-            'photos.*.max' => 'Each photo must be smaller than 10 MB.',
+            'photos.max' => __('You can add up to :count photos to a post.', ['count' => Post::MAX_PHOTOS]),
+            'photos.*.image' => __('Each photo must be an image (JPG, PNG, WebP or GIF).'),
+            'photos.*.mimes' => __('Each photo must be an image (JPG, PNG, WebP or GIF).'),
+            'photos.*.max' => __('Each photo must be smaller than 10 MB.'),
         ]);
 
         $photos = $request->file('photos', []);
         if ($validated['type'] === 'post' && blank($validated['body'] ?? null) && empty($photos)) {
-            throw ValidationException::withMessages(['body' => 'Write something or add a photo to post.']);
+            throw ValidationException::withMessages(['body' => __('Write something or add a photo to post.')]);
         }
 
         $post = new Post([
@@ -77,7 +77,7 @@ class PostController extends Controller
                 $card->shared_at ??= now();
                 $card->save();
             } else {
-                $request->validate(['quote_text' => ['required']], ['quote_text.required' => 'Add the quote you want to share.']);
+                $request->validate(['quote_text' => ['required']], ['quote_text.required' => __('Add the quote you want to share.')]);
                 $post->fill([
                     'quote_text' => trim($validated['quote_text']),
                     'quote_page' => $validated['quote_page'] ?? null,
@@ -120,7 +120,7 @@ class PostController extends Controller
             ], 201);
         }
 
-        return to_route('feed.index')->with('status', $post->isQuote() ? 'Your quote is on the feed.' : ($photos ? 'Your photos are on the feed.' : 'Posted to your reading circle.'));
+        return to_route('feed.index')->with('status', $post->isQuote() ? __('Your quote is on the feed.') : ($photos ? __('Your photos are on the feed.') : __('Posted to your reading circle.')));
     }
 
     public function destroy(Request $request, Post $post): RedirectResponse
@@ -128,6 +128,6 @@ class PostController extends Controller
         abort_unless($post->user_id === $request->user()->id, 403);
         $post->delete();
 
-        return back()->with('status', 'Post deleted.');
+        return back()->with('status', __('Post deleted.'));
     }
 }

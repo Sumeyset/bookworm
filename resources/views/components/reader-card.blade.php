@@ -7,8 +7,8 @@
         <p class="truncate text-sm text-tan dark:text-[#c1aaa0]">{{ '@' . $reader->username }}</p>
         @isset($reader->reviews_count)
             <p class="mt-1 text-xs text-tan/90 dark:text-[#b39d93]">
-                @isset($reader->followers_count){{ $reader->followers_count }} {{ Str::plural('follower', $reader->followers_count) }} <span aria-hidden="true">&middot;</span> @endisset
-                {{ $reader->reviews_count }} {{ Str::plural('review', $reader->reviews_count) }}
+                @isset($reader->followers_count){{ trans_choice(':count follower|:count followers', $reader->followers_count) }} <span aria-hidden="true">&middot;</span> @endisset
+                {{ trans_choice(':count review|:count reviews', $reader->reviews_count) }}
             </p>
         @endisset
     </div>

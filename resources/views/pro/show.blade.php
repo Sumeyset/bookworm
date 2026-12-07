@@ -41,7 +41,7 @@
                     @endif
                     @if ($subscribed)
                         <div class="mt-4 flex flex-wrap justify-center gap-3">
-                            <form method="POST" action="{{ route('pro.portal') }}">@csrf<button class="btn-ghost">Payment method &amp; receipts</button></form>
+                            <form method="POST" action="{{ route('pro.portal') }}">@csrf<button class="btn-ghost">{{ __('Payment method & receipts') }}</button></form>
                             @if ($user->pro_cancels_at)
                                 <form method="POST" action="{{ route('pro.resume') }}">@csrf<button class="btn-primary">{{ __('Keep my Pro') }}</button></form>
                             @else
@@ -53,23 +53,23 @@
             @elseif ($configured)
                 <h2 id="plan-title" class="sr-only">{{ __('Choose your plan') }}</h2>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    @foreach (array_filter(['monthly' => 'Monthly', 'yearly' => $hasYearly ? __('Yearly') : null]) as $plan => $label)
+                    @foreach (array_filter(['monthly' => __('Monthly'), 'yearly' => $hasYearly ? __('Yearly') : null]) as $plan => $label)
                         <div class="pro-plan {{ $plan === 'yearly' ? 'pro-plan--best' : '' }}">
                             @if ($plan === 'yearly')<span class="pro-plan__tag">{{ __('Best value') }}</span>@endif
                             <p class="pro-plan__name">{{ $label }}</p>
                             <p class="pro-plan__price">{{ $prices[$plan] }}</p>
                             @if ($prices['trial_days'] > 0)<p class="pro-plan__trial">{{ $plan === 'yearly' ? __(':days days free, then billed yearly', ['days' => $prices['trial_days']]) : __(':days days free, then billed monthly', ['days' => $prices['trial_days']]) }}</p>@endif
                             @if ($provider === 'paddle')
-                                <button type="button" class="btn-primary mt-4 w-full" data-paddle-checkout="{{ \App\Support\Pro::paddlePrice($plan) }}">Start {{ $prices['trial_days'] > 0 ? 'free trial' : __('Pro') }}</button>
+                                <button type="button" class="btn-primary mt-4 w-full" data-paddle-checkout="{{ \App\Support\Pro::paddlePrice($plan) }}">{{ $prices['trial_days'] > 0 ? __('Start free trial') : __('Start Pro') }}</button>
                             @else
-                                <form method="POST" action="{{ route('pro.checkout') }}" class="mt-4">@csrf<input type="hidden" name="plan" value="{{ $plan }}"><button class="btn-primary w-full">Start {{ $prices['trial_days'] > 0 ? 'free trial' : __('Pro') }}</button></form>
+                                <form method="POST" action="{{ route('pro.checkout') }}" class="mt-4">@csrf<input type="hidden" name="plan" value="{{ $plan }}"><button class="btn-primary w-full">{{ $prices['trial_days'] > 0 ? __('Start free trial') : __('Start Pro') }}</button></form>
                             @endif
                         </div>
                     @endforeach
                 </div>
                 <p class="mt-3 text-center text-xs text-tan">
-                    Secure payment by {{ $provider === 'paddle' ? 'Paddle (our reseller, who also handles tax and receipts)' : 'Stripe' }}.
-                    Cancel in one click here — you keep Pro until the end of what you paid, and nothing more is charged.
+                    {{ __('Secure payment by :provider.', ['provider' => $provider === 'paddle' ? __('Paddle (our reseller, who also handles tax and receipts)') : 'Stripe']) }}
+                    {{ __('Cancel in one click here — you keep Pro until the end of what you paid, and nothing more is charged.') }}
                 </p>
             @else
                 <div class="bw-card p-6 text-center">

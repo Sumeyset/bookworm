@@ -30,6 +30,6 @@
         @endfor
     </div>
     <span class="text-xs font-medium text-tan dark:text-[#c1aaa0]"
-          x-text="rating ? rating + ' / 5' : 'Choose a rating'"
+          x-text="rating ? rating + ' / 5' : @js(__('Choose a rating'))"
           aria-live="polite"></span>
 </div>

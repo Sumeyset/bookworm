@@ -40,7 +40,7 @@ class ShareController extends Controller
         $user->forceFill(['is_public' => ! $user->is_public])->save();
 
         return back()->with('status', $user->is_public
-            ? 'Your tree is now shareable — copy the link and send it anywhere.'
-            : 'Sharing is off. Your public link no longer works.');
+            ? __('Your tree is now shareable — copy the link and send it anywhere.')
+            : __('Sharing is off. Your public link no longer works.'));
     }
 }

@@ -11,7 +11,7 @@
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-title" content="Bookworm">
-    @include('layouts.partials.meta', ['title' => 'Bookworm — Your reading life, beautifully shelved'])
+    @include('layouts.partials.meta', ['title' => __('Bookworm — Your reading life, beautifully shelved')])
     @include('layouts.partials.head-assets')
 </head>
 <body id="top" class="bg-ivory font-sans text-ink antialiased dark:bg-wineblack dark:text-[#F4E9E2]">
@@ -102,11 +102,11 @@
                         <div class="landing-chip landing-chip--streak" aria-hidden="true"><span class="text-2xl">🔥</span><span><b>{{ __('12-day streak') }}</b><small>{{ __('You read today') }}</small></span></div>
                         <div class="landing-chip landing-chip--reading" aria-hidden="true">
                             <span class="landing-chip__cover" style="--spine: #4e6b39;"></span>
-                            <span><b>Moss &amp; Stars</b><small>{{ __('Page 214 · 64%') }}</small><i class="landing-chip__bar"><i style="width: 64%"></i></i></span>
+                            <span><b>{{ __('Moss & Stars') }}</b><small>{{ __('Page 214 · 64%') }}</small><i class="landing-chip__bar"><i style="width: 64%"></i></i></span>
                         </div>
                         <div class="landing-chip landing-chip--barnaby" aria-hidden="true">
                             <x-barnaby-avatar class="h-10 w-10 shrink-0" />
-                            <span><b>{{ __('Barnaby') }}</b><small>Loved Moss &amp; Stars? Try <em>{{ __('The Paper Fox') }}</em> {{ __('next.') }}</small></span>
+                            <span><b>{{ __('Barnaby') }}</b><small>{{ __('Loved Moss & Stars? Try') }} <em>{{ __('The Paper Fox') }}</em> {{ __('next.') }}</small></span>
                         </div>
                     </figure>
 
@@ -158,8 +158,8 @@
                             <figure class="landing-style">
                                 <img src="{{ \App\Support\StaticAsset::url($image) }}" alt="" loading="lazy" decoding="async" style="object-position: {{ $position }};">
                                 <figcaption>
-                                    <b>{{ \App\Support\ShelfStyle::STYLES[$key][0] }}</b>
-                                    <span>{{ \App\Support\ShelfStyle::STYLES[$key][1] }}</span>
+                                    <b>{{ __(\App\Support\ShelfStyle::STYLES[$key][0]) }}</b>
+                                    <span>{{ __(\App\Support\ShelfStyle::STYLES[$key][1]) }}</span>
                                 </figcaption>
                             </figure>
                         @endforeach
@@ -210,7 +210,7 @@
             <section class="mx-auto max-w-6xl px-5 py-16 sm:px-8">
                 <div class="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[2rem] bg-wine-header p-8 text-[#FFF8EF] shadow-bookplate sm:flex-row sm:items-center sm:p-12">
                     <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
-                    <x-logo variant="image" class="relative w-24 shrink-0 rotate-3 sm:w-28" />
+                    <x-logo variant="icon" tone="light" size="fill" class="relative h-24 w-24 shrink-0 sm:h-28 sm:w-28" />
                     <div class="relative sm:mr-auto">
                         <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#F1D9C4]/80">{{ __('A little home for stories') }}</p>
                         <h2 class="font-display mt-3 text-4xl font-bold">{{ __('Your first shelf is waiting.') }}</h2>

@@ -21,7 +21,7 @@
     $part = $fixedTime ?? $part;
     $season = $fixedSeason ?? $season;
 @endphp
-<div class="book-tree photo-shelf photo-shelf--{{ $sceneKey }} photo-shelf--{{ $scene['view'] }} {{ collect($decorations)->map(fn ($item) => 'decor-' . $item)->implode(' ') }}" role="region" aria-label="{{ \App\Support\ShelfStyle::STYLES[$sceneKey][0] }}"
+<div class="book-tree photo-shelf photo-shelf--{{ $sceneKey }} photo-shelf--{{ $scene['view'] }} {{ collect($decorations)->map(fn ($item) => 'decor-' . $item)->implode(' ') }}" role="region" aria-label="{{ __(\App\Support\ShelfStyle::STYLES[$sceneKey][0]) }}"
      data-book-tree
      data-editable="{{ $isOwnProfile ? 'true' : 'false' }}"
      data-capacity="{{ $capacity }}"
@@ -57,7 +57,7 @@
                 <img class="photo-shelf__img" src="{{ \App\Support\StaticAsset::url($scene['image']) }}" alt="" width="{{ $scene['width'] }}" height="{{ $scene['height'] }}" decoding="async" fetchpriority="high" draggable="false">
             @endif
             @if ($scene['casement'])
-                {{-- The window: two casement leaves on side hinges. Tap the glass to swing them open into the room. --}}
+                {{-- The window: two casement leaves on side hinges. Tap the glass to push them open, outward. --}}
                 <div class="photo-casement" aria-hidden="true" style="--hinge-x: {{ $scene['glass']['left'] + $scene['glass']['width'] / 2 }}%; --hinge-y: {{ $scene['glass']['top'] + $scene['glass']['height'] * 0.2 }}%;">
                     @foreach ($scene['casement'] as $side => $leaf)
                         <div class="photo-casement__leaf photo-casement__leaf--{{ $side }}" style="left: {{ $leaf['left'] }}%; top: {{ $leaf['top'] }}%; width: {{ $leaf['width'] }}%; height: {{ $leaf['height'] }}%;">
@@ -108,7 +108,7 @@
                         @endforeach
                         @if ($isOwnProfile)
                             @for ($i = 0; $i < $emptyCount; $i++)
-                                <a href="{{ route('books.index') }}" class="tree-slot-empty" title="Add a book to this shelf"><span aria-hidden="true">+</span><span class="sr-only">Add a book</span></a>
+                                <a href="{{ route('books.index') }}" class="tree-slot-empty" title="{{ __('Add a book to this shelf') }}"><span aria-hidden="true">+</span><span class="sr-only">{{ __('Add a book') }}</span></a>
                             @endfor
                         @endif
                     </div>
@@ -127,15 +127,15 @@
                 @include('profile.partials.tree-decor', ['decorations' => $decorations, 'spots' => $scene['decor'], 'windowSnow' => (bool) $scene['glass'], 'positions' => ($profile->decor_positions ?? [])[$sceneKey] ?? []])
             @endif
 
-            <span class="book-tree__sign" aria-hidden="true">{{ $treeBookCount }} {{ Str::plural('book', $treeBookCount) }}</span>
+            <span class="book-tree__sign" aria-hidden="true">{{ trans_choice(':count book|:count books', $treeBookCount) }}</span>
         </div>
 
         @if ($treeBookCount === 0)
             <div class="book-tree__empty">
-                <p class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $isOwnProfile ? 'Fill your first shelf' : 'These shelves are still waiting for books' }}</p>
-                <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ $isOwnProfile ? 'Search for a book and add it — it will appear on a shelf right away.' : 'Reviewed books will appear here.' }}</p>
+                <p class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $isOwnProfile ? __('Fill your first shelf') : __('These shelves are still waiting for books') }}</p>
+                <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ $isOwnProfile ? __('Search for a book and add it — it will appear on a shelf right away.') : __('Reviewed books will appear here.') }}</p>
                 @if ($isOwnProfile)
-                    <a href="{{ route('books.index') }}" class="btn-primary mt-4">Find a book</a>
+                    <a href="{{ route('books.index') }}" class="btn-primary mt-4">{{ __('Find a book') }}</a>
                 @endif
             </div>
         @endif
@@ -143,16 +143,16 @@
 
     @if ($isOwnProfile)
         <template data-empty-slot-template>
-            <a href="{{ route('books.index') }}" class="tree-slot-empty" title="Add a book to this shelf"><span aria-hidden="true">+</span><span class="sr-only">Add a book</span></a>
+            <a href="{{ route('books.index') }}" class="tree-slot-empty" title="{{ __('Add a book to this shelf') }}"><span aria-hidden="true">+</span><span class="sr-only">{{ __('Add a book') }}</span></a>
         </template>
     @endif
 </div>
 @if ($scene['glass'])
     <p class="sky-note">
         @if ($fixedTime || $fixedSeason)
-            🌙 A decoration from the Tree shop is setting the view outside. Switch it off in the <a href="{{ route('shop.index') }}">Tree shop</a> to see the real sky.
+            {{ __('🌙 A decoration from the Tree shop is setting the view outside. Switch it off in the') }} <a href="{{ route('shop.index') }}">{{ __('Tree shop') }}</a> {{ __('to see the real sky.') }}
         @else
-            🌤 The view outside follows the real sky where you are. <button type="button" data-sky-locate>Not your sky? Use my location</button>
+            {{ __('🌤 The view outside follows the real sky where you are.') }} <button type="button" data-sky-locate>{{ __('Not your sky? Use my location') }}</button>
         @endif
     </p>
 @endif

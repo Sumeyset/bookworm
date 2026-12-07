@@ -31,6 +31,6 @@ class NotificationController extends Controller
     {
         $request->user()->unreadNotifications->markAsRead();
 
-        return back()->with('status', 'All caught up.');
+        return back()->with('status', __('All caught up.'));
     }
 }

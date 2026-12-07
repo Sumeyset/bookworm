@@ -15,7 +15,7 @@
             @auth
                 @php
                     $footerColumns = [
-                        'Explore' => [
+                        __('Explore') => [
                             ['Search books', route('books.index')],
                             ['Reading feed', route('feed.index')],
                             ['Quote wall', route('quotes.index')],
@@ -23,8 +23,8 @@
                             ['Buddy reads', route('buddy.index')],
                             ['Find readers', route('users.index')],
                         ],
-                        'Your shelf' => [
-                            ['My shelf', route('users.show', auth()->user()->username)],
+                        __('Your shelf') => [
+                            [__('My shelf'), route('users.show', auth()->user()->username)],
                             [now()->year . ' in books', route('year.show', auth()->user()->username)],
                             ['Import books', route('import.show')],
                             ['Settings', route('profile.edit')],
@@ -34,12 +34,12 @@
             @else
                 @php
                     $footerColumns = [
-                        'Explore' => [
+                        __('Explore') => [
                             ['What’s inside', route('home') . '#features'],
                             ['Join Bookworm', route('register')],
                             ['Log in', route('login')],
                         ],
-                        'Your shelf' => [
+                        __('Your shelf') => [
                             ['Build your shelf', route('register')],
                             ['Keep private notes', route('register')],
                             ['Save favorite quotes', route('register')],

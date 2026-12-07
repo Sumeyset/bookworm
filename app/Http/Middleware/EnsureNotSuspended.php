@@ -18,7 +18,7 @@ class EnsureNotSuspended
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => 'This account is suspended' . ($reason ? ': ' . $reason : ' for breaking the community rules') . '. You can appeal from the Help page — your books and notes are kept safe.'])
+            return redirect()->route('login')->withErrors(['email' => ($reason ? __('This account is suspended: :reason.', ['reason' => $reason]) : __('This account is suspended for breaking the community rules.')) . ' ' . __('You can appeal from the Help page — your books and notes are kept safe.')])
                 ->with('suspended', true);
         }
 

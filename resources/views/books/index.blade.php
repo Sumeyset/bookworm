@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="title">{{ $query !== '' ? '“' . $query . '” · ' : '' }}Search books · Bookworm</x-slot>
+    <x-slot name="title">{{ $query !== '' ? '“' . $query . '” · ' : '' }}{{ __('Search books') }} · Bookworm</x-slot>
     <x-slot name="header">
         <x-page-header :eyebrow="__('Discover')" :title="__('Search books')" :subtitle="__('Find your next favorite book, and share the stories you love.')">
             <x-slot name="actions"><a href="{{ route('books.create') }}" class="btn-ghost">{{ __('+ Add a book yourself') }}</a></x-slot>
@@ -32,7 +32,7 @@
                     <a href="{{ route('books.create', ['title' => $query]) }}" class="btn-primary">{{ __('+ Add “:title” yourself', ['title' => Str::limit($query, 40)]) }}</a>
                 </x-empty-state>
             @elseif (count($results) === 0)
-                <x-empty-state :title="__('No books found')" :message="'Nothing matched “' . $query . '”. Try a shorter title or the author’s last name — or add the book yourself.'">
+                <x-empty-state :title="__('No books found')" :message="__('Nothing matched “:query”. Try a shorter title or the author’s last name — or add the book yourself.', ['query' => $query])">
                     <a href="{{ route('books.create', ['title' => $query]) }}" class="btn-primary">{{ __('+ Add “:title” yourself', ['title' => Str::limit($query, 40)]) }}</a>
                 </x-empty-state>
             @else
@@ -65,7 +65,7 @@
                                     <input type="hidden" name="first_publish_year" value="{{ $book['first_publish_year'] }}">
                                     <x-star-input :value="$book['rating']" submit-on-select compact />
                                 </form>
-                                <a href="{{ route('books.show', $book['database_id']) }}" class="btn-ghost mt-3 min-h-0 py-2 text-xs">Book details &amp; reviews</a>
+                                <a href="{{ route('books.show', $book['database_id']) }}" class="btn-ghost mt-3 min-h-0 py-2 text-xs">{{ __('Book details & reviews') }}</a>
                             </article>
                         @endforeach
                     </div>

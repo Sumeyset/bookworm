@@ -1,7 +1,7 @@
 @php($i = $insights)
 @php($ty = $i['this_year'])
 @php($ly = $i['last_year'])
-@php($delta = fn ($now, $before) => $before ? (($now >= $before ? '+' : '') . round(($now - $before) / $before * 100) . '% vs last year') : ($now ? 'new this year' : ''))
+@php($delta = fn ($now, $before) => $before ? (($now >= $before ? '+' : '') . round(($now - $before) / $before * 100) . '% ' . __('vs last year')) : ($now ? __('new this year') : ''))
 <x-app-layout>
     <x-slot name="title">{{ __('Reading insights · Bookworm') }}</x-slot>
     <x-slot name="header">
@@ -15,7 +15,7 @@
                 [__('Books this year'), $ty['books'], $delta($ty['books'], $ly['books'])],
                 [__('Pages this year'), number_format($ty['pages']), $delta($ty['pages'], $ly['pages'])],
                 [__('Reading days'), $ty['days'], $delta($ty['days'], $ly['days'])],
-                ['Current streak', $i['current_streak'] . ' ' . Str::plural('day', $i['current_streak']), 'longest ever: ' . $i['longest_streak']],
+                [__('Current streak'), trans_choice(':count day|:count days', $i['current_streak']), __('longest ever: :count', ['count' => $i['longest_streak']])],
             ] as [$label, $value, $note])
                 <div class="bw-card admin-stat">
                     <p class="admin-stat__label">{{ $label }}</p>
@@ -53,7 +53,7 @@
                 <section class="bw-card p-5" aria-labelledby="authors-title">
                     <h2 id="authors-title" class="insights-title">{{ __('Authors you return to') }}</h2>
                     @forelse ($i['top_authors'] as $author => $count)
-                        <p class="insights-row"><a href="{{ route('authors.show', rawurlencode($author)) }}">{{ $author }}</a><span>{{ $count }} {{ Str::plural('book', $count) }}</span></p>
+                        <p class="insights-row"><a href="{{ route('authors.show', rawurlencode($author)) }}">{{ $author }}</a><span>{{ trans_choice(':count book|:count books', $count) }}</span></p>
                     @empty
                         <p class="text-sm text-tan">{{ __('Finish a few books to see your favourite authors.') }}</p>
                     @endforelse
@@ -69,12 +69,12 @@
                 </section>
 
                 <section class="bw-card p-5" aria-labelledby="year-title">
-                    <h2 id="year-title" class="insights-title">{{ now()->year }} vs {{ now()->year - 1 }}</h2>
-                    @foreach (['books' => 'Books', 'pages' => 'Pages', 'days' => 'Reading days'] as $key => $label)
-                        <p class="insights-row"><span>{{ $label }}</span><span><b>{{ number_format($ty[$key]) }}</b> vs {{ number_format($ly[$key]) }}</span></p>
+                    <h2 id="year-title" class="insights-title">{{ __(':year vs :year2', ['year' => now()->year, 'year2' => now()->year - 1]) }}</h2>
+                    @foreach (['books' => __('Books'), 'pages' => __('Pages'), 'days' => __('Reading days')] as $key => $label)
+                        <p class="insights-row"><span>{{ $label }}</span><span><b>{{ number_format($ty[$key]) }}</b> {{ __('vs :key', ['key' => number_format($ly[$key])]) }}</span></p>
                     @endforeach
                     @foreach ($i['formats'] as $format => $count)
-                        <p class="insights-row"><span>{{ \App\Models\UserBookShelf::FORMATS[$format] ?? $format }}</span><span>{{ $count }}</span></p>
+                        <p class="insights-row"><span>{{ __(\App\Models\UserBookShelf::FORMATS[$format] ?? $format) }}</span><span>{{ $count }}</span></p>
                     @endforeach
                 </section>
             </div>

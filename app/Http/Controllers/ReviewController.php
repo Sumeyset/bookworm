@@ -19,7 +19,7 @@ class ReviewController extends Controller
             'moods' => ['nullable', 'array', 'max:3'],
             'moods.*' => [Rule::in(array_keys(BookInsights::MOODS))],
             'pace' => ['nullable', Rule::in(array_keys(BookInsights::PACES))],
-        ], ['moods.max' => 'Pick up to 3 moods.']);
+        ], ['moods.max' => __('Pick up to 3 moods.')]);
 
         $book->reviews()->updateOrCreate(
             ['user_id' => $request->user()->id],
@@ -34,7 +34,7 @@ class ReviewController extends Controller
             ->firstOrNew(['book_id' => $book->id])
             ->markAsRead();
 
-        return to_route('books.show', $book)->with('status', 'Your review has been saved.');
+        return to_route('books.show', $book)->with('status', __('Your review has been saved.'));
     }
 
     public function destroy(Request $request, Review $review): RedirectResponse
@@ -44,6 +44,6 @@ class ReviewController extends Controller
         $book = $review->book;
         $review->delete();
 
-        return to_route('books.show', $book)->with('status', 'Your review has been deleted.');
+        return to_route('books.show', $book)->with('status', __('Your review has been deleted.'));
     }
 }

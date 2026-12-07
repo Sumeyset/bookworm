@@ -1,7 +1,7 @@
 {{-- Link previews (WhatsApp, iMessage, Instagram, X…) and search engines. --}}
 @php
-    $metaTitle = trim(strip_tags((string) ($title ?? 'Bookworm — Your reading life, beautifully shelved')));
-    $metaDescription = $metaDescription ?? 'Bookworm gives your books a cosy room of their own. Track your reading, keep a streak, read with friends and get recommendations from Barnaby the bookworm.';
+    $metaTitle = trim(strip_tags((string) ($title ?? __('Bookworm — Your reading life, beautifully shelved'))));
+    $metaDescription = $metaDescription ?? __('Bookworm gives your books a cosy room of their own. Track your reading, keep a streak, read with friends and get recommendations from Barnaby the bookworm.');
 @endphp
 <meta name="description" content="{{ $metaDescription }}">
 <link rel="canonical" href="{{ url()->current() }}">

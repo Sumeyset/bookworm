@@ -17,6 +17,7 @@ import { CARD_FONTS, CARD_STYLES, buildQuoteCard } from './quote-card.js';
 import { askBarnaby, renderBarnaby, typingIndicator } from './barnaby.js';
 import { createPageFlip, playPageSound } from './page-flip.js';
 import { createInkLayer } from './reader-ink.js';
+import { t } from './i18n.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -25,8 +26,8 @@ const FONTS = {
     literata: "Literata, Georgia, 'Times New Roman', serif",
     garamond: "'EB Garamond', Garamond, Georgia, serif",
     georgia: "Georgia, 'Times New Roman', serif",
-    atkinson: "'Atkinson Hyperlegible', Verdana, sans-serif",
-    sans: 'Figtree, system-ui, -apple-system, "Segoe UI", sans-serif',
+    atkinson: "'Atkinson Hyperlegible', 'Nunito Sans', Verdana, sans-serif",
+    sans: '"Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif',
 };
 const LEADING = { compact: 1.35, normal: 1.6, relaxed: 1.9 };
 const MARGINS = { narrow: 20, normal: 36, wide: 56 };
@@ -297,7 +298,7 @@ function initializeReader(reader) {
                 });
                 lastSavedPage = pageToSave;
             } catch (error) {
-                announce(`Reading progress could not be saved: ${error.message}`, true);
+                announce(t('Reading progress could not be saved: :error', { error: error.message }), true);
             } finally {
                 progressSaveInFlight = false;
                 if (currentPdfPage() !== pageToSave) scheduleProgressSave();
@@ -395,7 +396,7 @@ function initializeReader(reader) {
 
     $('[data-fullscreen]').addEventListener('click', () => {
         if (document.fullscreenElement) document.exitFullscreen?.();
-        else reader.requestFullscreen?.().catch(() => announce('Full screen is not available here.', true));
+        else reader.requestFullscreen?.().catch(() => announce(t('Full screen is not available here.'), true));
     });
     document.addEventListener('fullscreenchange', () => {
         reader.classList.toggle('is-fullscreen', document.fullscreenElement === reader);
@@ -420,7 +421,7 @@ function initializeReader(reader) {
                     pages[number - 1] = await extractPage(documentProxy, number);
                     done += 1;
                     if (settings.view === 'book') {
-                        loadingLabel.textContent = `Setting the pages… ${Math.round((done / total) * 100)}%`;
+                        loadingLabel.textContent = `${t('Setting the pages…')} ${Math.round((done / total) * 100)}%`;
                     }
                 }
             };
@@ -781,7 +782,7 @@ function initializeReader(reader) {
         const overlay = document.createElement('div');
         const textLayerElement = document.createElement('div');
 
-        if (!context) throw new Error('Your browser could not create a PDF page canvas.');
+        if (!context) throw new Error(t('Your browser could not create a PDF page canvas.'));
 
         canvas.width = Math.floor(viewport.width * pixelRatio);
         canvas.height = Math.floor(viewport.height * pixelRatio);
@@ -809,7 +810,7 @@ function initializeReader(reader) {
         });
         await textLayer.render();
 
-        zoomLabel.textContent = zoom === 1 ? 'Fit' : `${Math.round(zoom * 100)}%`;
+        zoomLabel.textContent = zoom === 1 ? t('Fit') : `${Math.round(zoom * 100)}%`;
         drawPdfHighlights();
         updateChrome();
         scheduleProgressSave();
@@ -908,7 +909,7 @@ function initializeReader(reader) {
             const last = Math.min(total, first + layout.cols - 1);
             currentPageLabel.textContent = first === last ? String(first) : `${first}–${last}`;
             pageCountLabel.textContent = String(total);
-            pageExtra.textContent = `· ${Math.round((last / total) * 100)}% · PDF page ${currentPdfPage()}`;
+            pageExtra.textContent = `· ${Math.round((last / total) * 100)}% · ${t('PDF page :page', { page: currentPdfPage() })}`;
             folioLeft.textContent = String(first);
             folioRight.textContent = layout.cols === 2 && last > first ? String(last) : '';
             scrubber.max = String(totalSpreads());
@@ -961,15 +962,15 @@ function initializeReader(reader) {
                 bookView.hidden = true;
                 pdfView.hidden = true;
                 loading.hidden = false;
-                loadingLabel.textContent = 'Setting the pages…';
+                loadingLabel.textContent = t('Setting the pages…');
                 await buildBook();
             }
 
             if (bookState === 'empty') {
                 loading.hidden = true;
                 $('[data-view-option="book"]').disabled = true;
-                $('[data-view-option="book"]').title = 'This PDF has no selectable text (it may be scanned), so only the original pages can be shown.';
-                announce('This PDF looks scanned, so it opens in the original view.');
+                $('[data-view-option="book"]').title = t('This PDF has no selectable text (it may be scanned), so only the original pages can be shown.');
+                announce(t('This PDF looks scanned, so it opens in the original view.'));
                 settings = { ...settings, view: 'pdf' };
                 applySettings();
                 return showView();
@@ -1189,11 +1190,11 @@ function initializeReader(reader) {
         toolbar.querySelector('[data-action="remove"]').hidden = !isHighlight;
         const quoteButton = toolbar.querySelector('[data-action="quote"]');
         quoteButton.disabled = Boolean(quoted);
-        toolbar.querySelector('[data-quote-label]').textContent = quoted ? 'Quoted' : 'Quote';
-        toolbar.setAttribute('aria-label', isHighlight ? 'Saved highlight' : 'Selected text');
+        toolbar.querySelector('[data-quote-label]').textContent = quoted ? t('Quoted') : t('Quote');
+        toolbar.setAttribute('aria-label', isHighlight ? t('Saved highlight') : t('Selected text'));
         // A name or a word or two: Barnaby can say who (or what) it is.
         const picked = (isHighlight ? target.highlight.text : target.payload.text || '').trim();
-        toolbar.querySelector('[data-barnaby-label]').textContent = isShortName(picked) ? 'Who is this?' : 'Ask Barnaby';
+        toolbar.querySelector('[data-barnaby-label]').textContent = isShortName(picked) ? t('Who is this?') : t('Ask Barnaby');
         placeToolbar(rect);
         if (isHighlight) {
             drawBookHighlights(target.highlight.id);
@@ -1259,9 +1260,9 @@ function initializeReader(reader) {
     async function copyText(text) {
         try {
             await navigator.clipboard.writeText(text);
-            announce('Copied with the book’s name.');
+            announce(t('Copied with the book’s name.'));
         } catch {
-            window.prompt('Copy this quote', text);
+            window.prompt(t('Copy this quote'), text);
         }
     }
 
@@ -1279,10 +1280,10 @@ function initializeReader(reader) {
             if (isShortName(text) && reader.dataset.barnabyWhoUrl) {
                 // Only as far as the reader has got: the furthest of this page and their bookmark.
                 const upTo = Math.max(page || 1, currentPdfPage());
-                barnabyAsk(`Who is ${text.trim()}?`, null, reader.dataset.barnabyWhoUrl, { name: text.trim(), book_id: bookId, page: upTo });
+                barnabyAsk(t('Who is :name?', { name: text.trim() }), null, reader.dataset.barnabyWhoUrl, { name: text.trim(), book_id: bookId, page: upTo });
                 return;
             }
-            barnabyAsk('About this passage', text, reader.dataset.barnabyExplainUrl, { text, book_id: bookId, page });
+            barnabyAsk(t('About this passage'), text, reader.dataset.barnabyExplainUrl, { text, book_id: bookId, page });
             return;
         }
 
@@ -1308,19 +1309,19 @@ function initializeReader(reader) {
                 window.getSelection()?.removeAllRanges();
                 hideToolbar();
                 redrawHighlights();
-                announce('Highlighted.');
+                announce(t('Highlighted.'));
             } else if (action === 'quote') {
                 const highlight = target.kind === 'selection' ? await saveHighlight(target.payload) : target.highlight;
                 await saveQuote(highlight);
                 window.getSelection()?.removeAllRanges();
                 hideToolbar();
                 redrawHighlights();
-                announce('Saved to your quotes.');
+                announce(t('Saved to your quotes.'));
             } else if (action === 'remove') {
                 await removeHighlight(target.highlight);
                 hideToolbar();
                 redrawHighlights();
-                announce('Highlight removed.');
+                announce(t('Highlight removed.'));
             }
         } catch (error) {
             announce(error.message, true);
@@ -1550,7 +1551,7 @@ function initializeReader(reader) {
         }
         const bubble = document.createElement('div');
         bubble.className = 'barnaby-msg__bubble';
-        bubble.append(typingIndicator(quote ? 'Barnaby is thinking about this passage…' : 'Barnaby is flipping back through the pages…'));
+        bubble.append(typingIndicator(quote ? t('Barnaby is thinking about this passage…') : t('Barnaby is flipping back through the pages…')));
         barnabyBody.append(bubble);
 
         const ticket = ++barnabyRequest;
@@ -1562,7 +1563,7 @@ function initializeReader(reader) {
 
     $('[data-barnaby-recap]')?.addEventListener('click', () => {
         const page = currentPdfPage();
-        barnabyAsk(`Story so far · up to page ${page}`, null, reader.dataset.barnabyRecapUrl, { page });
+        barnabyAsk(t('Story so far · up to page :page', { page }), null, reader.dataset.barnabyRecapUrl, { page });
     });
 
     /* "Where was I?": coming back after a few days, offer a recap up to the bookmark. */
@@ -1570,14 +1571,14 @@ function initializeReader(reader) {
     const daysAway = Number(reader.dataset.daysAway) || 0;
     if (welcome && daysAway >= 4 && Number(reader.dataset.initialPage) > 3) {
         const page = Number(reader.dataset.initialPage);
-        const away = daysAway >= 14 ? `${Math.round(daysAway / 7)} weeks` : `${daysAway} days`;
+        const away = daysAway >= 14 ? t(':count weeks', { count: Math.round(daysAway / 7) }) : t(':count days', { count: daysAway });
         welcome.querySelector('[data-welcome-text]').textContent = `It’s been ${away} since you read this. Want a quick, spoiler-free recap of everything up to page ${page}?`;
         welcome.hidden = false;
         const dismiss = () => { welcome.hidden = true; };
         welcome.querySelector('[data-welcome-close]').addEventListener('click', dismiss);
         welcome.querySelector('[data-welcome-recap]').addEventListener('click', () => {
             dismiss();
-            barnabyAsk(`Where was I? · up to page ${page}`, null, reader.dataset.barnabyRecapUrl, { page });
+            barnabyAsk(t('Where was I? · up to page :page', { page }), null, reader.dataset.barnabyRecapUrl, { page });
         });
         window.setTimeout(dismiss, 30000);
     }
@@ -1660,7 +1661,7 @@ function initializeReader(reader) {
             serif: 'Lora, Georgia, serif',
             classic: "'EB Garamond', Georgia, serif",
             hand: 'Caveat, cursive',
-            sans: 'Figtree, system-ui, sans-serif',
+            sans: '"Nunito Sans", system-ui, sans-serif',
             mono: "'Courier New', monospace",
         }[value];
         button.addEventListener('click', () => {
@@ -1678,7 +1679,7 @@ function initializeReader(reader) {
         shareForm.hidden = false;
         shareDone.hidden = true;
         sharePost.disabled = false;
-        sharePost.textContent = 'Post to feed';
+        sharePost.textContent = t('Post to feed');
         renderSharePreview();
         shareSheet.hidden = false;
         window.getSelection()?.removeAllRanges();
@@ -1699,16 +1700,16 @@ function initializeReader(reader) {
         const url = new URL(share.shareUrl || share.postUrl, window.location.origin).toString();
         try {
             await navigator.clipboard.writeText(url);
-            announce('Link copied.');
+            announce(t('Link copied.'));
         } catch {
-            window.prompt('Copy this link', url);
+            window.prompt(t('Copy this link'), url);
         }
     });
 
     sharePost.addEventListener('click', async () => {
         if (!share) return;
         sharePost.disabled = true;
-        sharePost.textContent = 'Posting…';
+        sharePost.textContent = t('Posting…');
         try {
             // 1. keep the text as a highlight, 2. save it as a quote, 3. post the card.
             let highlight = share.highlight;
@@ -1736,10 +1737,10 @@ function initializeReader(reader) {
             shareForm.hidden = true;
             shareDone.hidden = false;
             redrawHighlights();
-            announce('Shared to the feed.');
+            announce(t('Shared to the feed.'));
         } catch (error) {
             sharePost.disabled = false;
-            sharePost.textContent = 'Post to feed';
+            sharePost.textContent = t('Post to feed');
             announce(error.message, true);
         }
     });
@@ -1781,49 +1782,49 @@ function initializeReader(reader) {
             quote.type = 'button';
             quote.className = 'reader-hl__text';
             quote.textContent = highlight.text;
-            quote.setAttribute('aria-label', `Go to highlight on page ${highlight.page_number}: ${highlight.text}`);
+            quote.setAttribute('aria-label', t('Go to highlight on page :page: :text', { page: highlight.page_number, text: highlight.text }));
             quote.addEventListener('click', () => goToHighlight(highlight));
 
             const meta = document.createElement('p');
             meta.className = 'reader-hl__meta';
-            meta.textContent = `Page ${highlight.page_number}${highlight.quoted ? ' · In your quotes' : ''}`;
+            meta.textContent = t('Page :page', { page: highlight.page_number }) + (highlight.quoted ? ` · ${t('In your quotes')}` : '');
 
             const actions = document.createElement('div');
             actions.className = 'reader-hl__actions';
 
-            const quoteButton = listButton(highlight.quoted ? 'Quoted' : 'Quote');
+            const quoteButton = listButton(highlight.quoted ? t('Quoted') : t('Quote'));
             quoteButton.disabled = Boolean(highlight.quoted);
-            quoteButton.setAttribute('aria-label', `Save quote: ${highlight.text}`);
+            quoteButton.setAttribute('aria-label', t('Save quote: :text', { text: highlight.text }));
             quoteButton.addEventListener('click', async () => {
                 quoteButton.disabled = true;
                 try {
                     await saveQuote(highlight);
                     renderHighlightList();
-                    announce('Saved to your quotes.');
+                    announce(t('Saved to your quotes.'));
                 } catch (error) {
                     quoteButton.disabled = false;
                     announce(error.message, true);
                 }
             });
 
-            const copyButton = listButton('Copy');
+            const copyButton = listButton(t('Copy'));
             copyButton.addEventListener('click', () => copyText(quoteWithCredit(highlight.text, highlight.page_number)));
 
-            const shareButton = listButton('Share');
-            shareButton.setAttribute('aria-label', `Share to the feed: ${highlight.text}`);
+            const shareButton = listButton(t('Share'));
+            shareButton.setAttribute('aria-label', t('Share to the feed: :text', { text: highlight.text }));
             shareButton.addEventListener('click', () => {
                 closePanels();
                 openShare({ text: highlight.text, page: highlight.page_number, highlight });
             });
 
-            const deleteButton = listButton('Remove', 'reader-chip--danger');
-            deleteButton.setAttribute('aria-label', `Remove highlight: ${highlight.text}`);
+            const deleteButton = listButton(t('Remove'), 'reader-chip--danger');
+            deleteButton.setAttribute('aria-label', t('Remove highlight: :text', { text: highlight.text }));
             deleteButton.addEventListener('click', async () => {
                 deleteButton.disabled = true;
                 try {
                     await removeHighlight(highlight);
                     redrawHighlights();
-                    announce('Highlight removed.');
+                    announce(t('Highlight removed.'));
                 } catch (error) {
                     deleteButton.disabled = false;
                     announce(error.message, true);
@@ -1955,11 +1956,11 @@ function initializeReader(reader) {
     }
 
     loadReader().catch((error) => {
-        console.error('Unable to load private PDF reader.', error);
+        console.error(t('Unable to load private PDF reader.'), error);
         loading.hidden = false;
         loading.querySelector('.reader-spinner')?.remove();
-        loadingLabel.textContent = 'This PDF could not be opened. Try downloading it or refresh the page.';
-        announce('This PDF could not be opened.', true);
+        loadingLabel.textContent = t('This PDF could not be opened. Try downloading it or refresh the page.');
+        announce(t('This PDF could not be opened.'), true);
     });
 }
 

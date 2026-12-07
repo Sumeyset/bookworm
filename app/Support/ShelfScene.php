@@ -140,7 +140,7 @@ class ShelfScene
             'decor_scale' => 1.5,
             // the glass, so the view can sit behind it
             'window' => ['x1' => 645, 'y1' => 100, 'x2' => 1356, 'y2' => 872],
-            // two casement leaves (scripts/make-window-casement.py) that swing into the room on side hinges
+            // two casement leaves (scripts/make-window-casement.py) that swing outward on side hinges
             'casement' => [
                 'left' => ['image' => 'images/shelves/window-leaf-left.webp', 'x1' => 651, 'y1' => 110, 'x2' => 983, 'y2' => 869],
                 'right' => ['image' => 'images/shelves/window-leaf-right.webp', 'x1' => 1017, 'y1' => 110, 'x2' => 1352, 'y2' => 869],

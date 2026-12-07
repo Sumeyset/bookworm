@@ -30,7 +30,7 @@ class QuoteController extends Controller
             return response()->json(['saved' => true, 'quote_card_id' => $card->id], 201);
         }
 
-        return back()->with('status', 'Saved to your quote collection.');
+        return back()->with('status', __('Saved to your quote collection.'));
     }
 
     public function share(Request $request, QuoteCard $quote): RedirectResponse
@@ -38,7 +38,7 @@ class QuoteController extends Controller
         abort_unless($quote->user_id === $request->user()->id, 404);
         $quote->forceFill(['shared_at' => $quote->shared_at ? null : now()])->save();
 
-        return back()->with('status', $quote->shared_at ? 'Your quote link is ready to share.' : 'Quote sharing is turned off.');
+        return back()->with('status', $quote->shared_at ? __('Your quote link is ready to share.') : __('Quote sharing is turned off.'));
     }
 
     public function destroy(Request $request, QuoteCard $quote): RedirectResponse
@@ -47,7 +47,7 @@ class QuoteController extends Controller
         $book = $quote->highlight->bookPdf->book;
         $quote->delete();
 
-        return to_route('books.show', $book)->with('status', 'Quote removed from your collection.');
+        return to_route('books.show', $book)->with('status', __('Quote removed from your collection.'));
     }
 
     public function showPublic(QuoteCard $quote): View

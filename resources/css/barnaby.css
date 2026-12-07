@@ -301,7 +301,7 @@
     padding: .2rem;
     background: linear-gradient(135deg, #6d1a2b, #4a1220);
     color: #fff8ef;
-    font-family: Lora, Georgia, serif;
+    font-family: Lora, 'Nunito Sans', Georgia, serif;
     font-size: .55rem;
     text-align: center;
 }
@@ -309,7 +309,7 @@
 .barnaby-book__title {
     display: -webkit-box;
     overflow: hidden;
-    font-family: Lora, Georgia, serif;
+    font-family: Lora, 'Nunito Sans', Georgia, serif;
     font-size: .88rem;
     font-weight: 600;
     line-height: 1.2;

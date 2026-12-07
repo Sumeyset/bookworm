@@ -31,7 +31,7 @@ class LibraryController extends Controller
         ]);
 
         if (isset($validated['total_pages']) && isset($validated['current_page']) && $validated['current_page'] > $validated['total_pages']) {
-            return back()->withErrors(['current_page' => 'Current page cannot be greater than the total page count.'])->withInput();
+            return back()->withErrors(['current_page' => __('Current page cannot be greater than the total page count.')])->withInput();
         }
 
         $user = $request->user();
@@ -47,7 +47,7 @@ class LibraryController extends Controller
 
             $fits = ShelfScene::capacityFor($user, $targetSlot);
             if ($existingCount >= $fits) {
-                $message = 'This shelf is full (it holds ' . $fits . ' ' . ($fits === 1 ? 'book' : 'books') . '). Remove or move one to add another.';
+                $message = trans_choice('This shelf is full (it holds :count book). Remove or move one to add another.|This shelf is full (it holds :count books). Remove or move one to add another.', $fits);
                 if ($request->expectsJson()) {
                     return response()->json(['error' => $message], 422);
                 }
@@ -71,7 +71,7 @@ class LibraryController extends Controller
             return response()->json(['saved' => true, 'shelf_slot' => $shelfItem->shelf_slot], 200);
         }
 
-        return back()->with('status', 'Your reading shelf has been updated.');
+        return back()->with('status', __('Your reading shelf has been updated.'));
     }
 
     public function updateShelfTitle(Request $request, int $slot): RedirectResponse|JsonResponse
@@ -94,7 +94,7 @@ class LibraryController extends Controller
             return response()->json(['saved' => true, 'slot' => $slot, 'title' => $shelfNames[$slot]], 200);
         }
 
-        return back()->with('status', 'Shelf title updated to "' . e($shelfNames[$slot]) . '".');
+        return back()->with('status', __('Shelf title updated to “:name”.', ['name' => $shelfNames[$slot]]));
     }
 
     public function removeBookFromShelf(Request $request, int $slot, Book $book): RedirectResponse|JsonResponse
@@ -122,6 +122,6 @@ class LibraryController extends Controller
             return response()->json(['removed' => true], 200);
         }
 
-        return back()->with('status', 'Book removed from shelf.');
+        return back()->with('status', __('Book removed from shelf.'));
     }
 }

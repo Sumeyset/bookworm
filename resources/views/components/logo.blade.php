@@ -22,7 +22,7 @@
     <span {{ $attributes->class(['relative block aspect-square select-none overflow-hidden rounded-[6%] shadow-[0_24px_50px_-24px_rgba(26,15,18,0.7)]']) }}>
         <picture>
             <source srcset="{{ asset('images/brand/bookworm-logo.webp') }}" type="image/webp">
-            <img src="{{ asset('images/brand/bookworm-logo.png') }}" alt="Bookworm — Living library" width="560" height="560" decoding="async"
+            <img src="{{ asset('images/brand/bookworm-logo.png') }}" alt="{{ __('Bookworm — Living library') }}" width="560" height="560" decoding="async"
                  class="absolute max-w-none" style="width: 117.65%; left: -8.82%; top: -8.82%;">
         </picture>
     </span>
@@ -36,9 +36,9 @@
 
         @if ($variant === 'full')
             <span class="flex min-w-0 flex-col items-start text-left leading-none">
-                <span class="font-serif text-[1.55rem] font-bold leading-none tracking-tight {{ $isLight ? 'text-[#FFF8EF]' : 'text-ink dark:text-[#FFF8EF]' }}">Book<span class="{{ $isLight ? 'text-[#F4A9B8]' : 'text-burgundy dark:text-[#F0A8B4]' }}">worm</span></span>
+                <span class="font-serif text-[1.55rem] font-bold leading-none tracking-tight {{ $isLight ? 'text-[#FFF8EF]' : 'text-ink dark:text-[#FFF8EF]' }}">{{ __('Book') }}<span class="{{ $isLight ? 'text-[#F4A9B8]' : 'text-burgundy dark:text-[#F0A8B4]' }}">{{ __('worm') }}</span></span>
                 <span class="mt-1.5 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.3em] {{ $isLight ? 'text-[#F1D9C4]/80' : 'text-tan dark:text-[#C7A491]' }}">
-                    <span class="h-px w-3 bg-current opacity-60"></span>Living library<span class="h-px w-3 bg-current opacity-60"></span>
+                    <span class="h-px w-3 bg-current opacity-60"></span>{{ __('Living library') }}<span class="h-px w-3 bg-current opacity-60"></span>
                 </span>
             </span>
         @endif

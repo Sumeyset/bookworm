@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 // Reading room: shared countdown, who's here, and a quiet chat (polled every 5 seconds).
 const root = document.querySelector('[data-room]');
 if (root) {
@@ -34,7 +35,7 @@ if (root) {
             const li = el('li', `room__person ${m.here ? 'is-here' : ''}`);
             const avatar = m.photo ? Object.assign(el('img', 'room__avatar'), { src: m.photo, alt: '' }) : el('span', 'room__avatar', m.initial);
             const text = el('span', 'min-w-0 flex-1');
-            text.append(el('b', 'block truncate', m.name), el('small', 'block truncate', m.book ? `📖 ${m.book.title}` : 'Reading'));
+            text.append(el('b', 'block truncate', m.name), el('small', 'block truncate', m.book ? `📖 ${m.book.title}` : t('Reading')));
             li.append(avatar, text);
             return li;
         }));

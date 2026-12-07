@@ -23,7 +23,7 @@
 .shelf-hub__badge span { position: absolute; inset: .55rem; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: linear-gradient(140deg, #8fb86a, #4e6b39); font-size: 1.35rem; box-shadow: inset 0 -3px 6px rgb(0 0 0 / 15%); }
 
 .shelf-hub__eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #8a6a55; }
-.shelf-hub__title { margin-top: .1rem; font-family: Lora, Georgia, serif; font-size: 1.55rem; font-weight: 700; line-height: 1.15; color: #2a1a1d; }
+.shelf-hub__title { margin-top: .1rem; font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 1.55rem; font-weight: 700; line-height: 1.15; color: #2a1a1d; }
 .shelf-hub__text { margin-top: .2rem; font-size: .92rem; color: #5a3a2e; }
 .shelf-hub__text b { color: #4e6b39; }
 .dark .shelf-hub__title { color: #f4e9e2; }
@@ -38,7 +38,7 @@
     text-align: center;
 }
 .dark .shelf-hub__stats > div { background: rgb(255 255 255 / 5%); }
-.shelf-hub__stats dd { font-family: Lora, Georgia, serif; font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: #2a1a1d; }
+.shelf-hub__stats dd { font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 1.5rem; font-weight: 700; line-height: 1.1; color: #2a1a1d; }
 .dark .shelf-hub__stats dd { color: #f4e9e2; }
 .shelf-hub__stats dt { display: flex; align-items: center; justify-content: center; gap: .35rem; font-size: .72rem; font-weight: 600; color: #8a6a55; white-space: nowrap; }
 .shelf-hub__stats dt::before { content: ""; width: .5rem; height: .5rem; border-radius: 2px; background: var(--dot); }
@@ -152,7 +152,7 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 }
 .dark .badge-tile { border-color: #4B3035; background: rgb(255 255 255 / 4%); }
 .badge-tile__emoji { font-size: 2rem; line-height: 1.2; }
-.badge-tile__name { font-family: Lora, Georgia, serif; font-weight: 600; color: #2a1a1d; }
+.badge-tile__name { font-family: Lora, 'Nunito Sans', Georgia, serif; font-weight: 600; color: #2a1a1d; }
 .dark .badge-tile__name { color: #f4e9e2; }
 .badge-tile__desc { font-size: .75rem; color: #9b7b62; }
 .badge-tile.is-locked { opacity: .5; filter: grayscale(1); }
@@ -219,12 +219,12 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 .year-story__slide--ink { background: linear-gradient(160deg, #2a1a1d, #4a2a2f); }
 
 .year-story__kicker { font-size: .78rem; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; color: #f2c38b; }
-.year-story__huge { font-family: Caveat, cursive; font-size: clamp(3rem, 11vh, 5.5rem); font-weight: 700; line-height: .95; }
-.year-story__number { font-family: Lora, Georgia, serif; font-size: clamp(4.5rem, 18vh, 9rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.year-story__huge { font-family: Caveat, 'Nunito Sans', cursive; font-size: clamp(3rem, 11vh, 5.5rem); font-weight: 700; line-height: .95; }
+.year-story__number { font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: clamp(4.5rem, 18vh, 9rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .year-story__lead { font-size: 1.2rem; line-height: 1.5; color: #f6e6d6; }
 .year-story__small { font-size: .95rem; color: #f1d9c4; }
-.year-story__title { font-family: Lora, Georgia, serif; font-size: 2rem; font-weight: 700; line-height: 1.15; }
-.year-story__quote { font-family: Lora, Georgia, serif; font-size: 1.6rem; font-style: italic; line-height: 1.35; }
+.year-story__title { font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 2rem; font-weight: 700; line-height: 1.15; }
+.year-story__quote { font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 1.6rem; font-style: italic; line-height: 1.35; }
 .year-story__emojis { font-size: 2rem; letter-spacing: .2em; }
 .year-story__type-emoji { font-size: 5rem; line-height: 1; }
 
@@ -254,10 +254,10 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 .year-story__slide:not(.is-active) .year-story__months span::before { animation: none; }
 @keyframes story-grow { from { transform: scaleY(0); } }
 
-.year-story__list { display: grid; gap: .8rem; margin: .5rem 0; font-family: Lora, Georgia, serif; font-size: 1.6rem; font-weight: 600; }
+.year-story__list { display: grid; gap: .8rem; margin: .5rem 0; font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 1.6rem; font-weight: 600; }
 .year-story__list li { display: flex; align-items: baseline; gap: .8rem; }
 .year-story__list span { color: #f2c38b; font-size: 2.2rem; }
-.year-story__list small { margin-left: auto; font-family: Figtree, sans-serif; font-size: .85rem; font-weight: 400; color: #f1d9c4; }
+.year-story__list small { margin-left: auto; font-family: 'Nunito Sans', sans-serif; font-size: .85rem; font-weight: 400; color: #f1d9c4; }
 
 .year-story__fav { width: 45%; aspect-ratio: 2 / 3; margin: .5rem 0; border-radius: .5rem; object-fit: cover; box-shadow: 0 20px 40px rgb(0 0 0 / 50%); }
 
@@ -313,7 +313,7 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 }
 .year-banner:hover { transform: translateY(-2px); }
 .year-banner__emoji { font-size: 2.2rem; }
-.year-banner__title { display: block; font-family: Lora, Georgia, serif; font-size: 1.25rem; font-weight: 700; }
+.year-banner__title { display: block; font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 1.25rem; font-weight: 700; }
 .year-banner__text { display: block; font-size: .9rem; color: #f1d9c4; }
 .year-banner__play { flex: none; border-radius: 999px; background: #f2c38b; padding: .55rem 1.1rem; font-weight: 700; color: #4a1220; }
 .year-story__tap:focus { outline: none; }
@@ -389,7 +389,7 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
     height: 2.2rem;
     border-radius: 999px;
     background: #f3e6d4;
-    font-family: Lora, Georgia, serif;
+    font-family: Lora, 'Nunito Sans', Georgia, serif;
     font-weight: 700;
     color: #6d1a2b;
 }
@@ -569,13 +569,13 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 @media (min-width: 1024px) { .room { grid-template-columns: minmax(0, 1fr) 22rem; } }
 .room__stage { border-radius: 2rem; background: radial-gradient(60% 60% at 50% 40%, rgb(255 190 100 / 22%), transparent 70%), linear-gradient(160deg, #1c1220, #2a1626 60%, #3a1a24); padding: 2.5rem 1.5rem; text-align: center; color: #fff4e6; }
 .room__kicker { font-size: .75rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #f2c38b; }
-.room__title { margin-top: .4rem; font-family: Caveat, cursive; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 700; line-height: 1; }
+.room__title { margin-top: .4rem; font-family: Caveat, 'Nunito Sans', cursive; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 700; line-height: 1; }
 .room__timer { position: relative; width: min(16rem, 70vw); aspect-ratio: 1; margin: 1.5rem auto .5rem; }
 .room__timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .room__track { fill: none; stroke: rgb(255 255 255 / 10%); stroke-width: 6; }
 .room__ring { fill: none; stroke: #f2c38b; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
 .room__timer::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; box-shadow: 0 0 40px rgb(242 195 139 / 35%); }
-.room__timer span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: Lora, Georgia, serif; font-size: clamp(2.5rem, 7vw, 3.6rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.room__timer span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: clamp(2.5rem, 7vw, 3.6rem); font-weight: 700; font-variant-numeric: tabular-nums; }
 .room__note { font-size: .95rem; color: #f1d9c4; }
 .room__done { margin-top: 1rem; }
 .room__side { border: 1px solid rgb(184 137 59 / 25%); border-radius: 1.5rem; background: rgb(255 253 249 / 85%); padding: 1.1rem; color: #2a1a1d; }
@@ -594,10 +594,10 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 
 /* ---- Author pages ---- */
 .author-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; border-radius: 2rem; background: radial-gradient(60% 120% at 100% 0%, rgb(242 195 139 / 28%), transparent 60%), linear-gradient(135deg, #2a0d15, #4a1220 50%, #8b2a3d); padding: 2rem; color: #fff8ef; }
-.author-hero__mark { display: flex; width: 5rem; height: 5rem; flex: none; align-items: center; justify-content: center; border-radius: 1.5rem; background: rgb(255 255 255 / 12%); font-family: Lora, Georgia, serif; font-size: 2.6rem; font-weight: 700; color: #f2c38b; }
+.author-hero__mark { display: flex; width: 5rem; height: 5rem; flex: none; align-items: center; justify-content: center; border-radius: 1.5rem; background: rgb(255 255 255 / 12%); font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 2.6rem; font-weight: 700; color: #f2c38b; }
 .author-quote { display: block; border-radius: 1.5rem; background: linear-gradient(140deg, #4a1220, #8b2a3d); padding: 1.4rem; color: #fff8ef; transition: transform .15s ease; }
 .author-quote:hover { transform: translateY(-2px); }
-.author-quote blockquote { font-family: Lora, Georgia, serif; font-size: 1.1rem; font-style: italic; line-height: 1.5; }
+.author-quote blockquote { font-family: Lora, 'Nunito Sans', Georgia, serif; font-size: 1.1rem; font-style: italic; line-height: 1.5; }
 .author-quote p { color: #f1d9c4; }
 
 /* ---- Pro ---- */

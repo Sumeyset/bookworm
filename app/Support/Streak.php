@@ -76,10 +76,10 @@ class Streak
             $row = DB::table('users')->where('id', $user->id)->lockForUpdate()->first(['acorns', 'streak_freezes']);
             $max = self::maxFor($user);
             if ($row->streak_freezes >= $max) {
-                return 'You can hold ' . $max . ' streak freezes at a time.';
+                return __('You can hold :max streak freezes at a time.', ['max' => $max]);
             }
             if ($row->acorns < self::FREEZE_PRICE) {
-                return 'You need ' . (self::FREEZE_PRICE - $row->acorns) . ' more acorns for a streak freeze.';
+                return __('You need :count more acorns for a streak freeze.', ['count' => self::FREEZE_PRICE - $row->acorns]);
             }
             DB::table('users')->where('id', $user->id)->update([
                 'acorns' => $row->acorns - self::FREEZE_PRICE,
@@ -114,7 +114,7 @@ class Streak
             }
             $user->decrement('streak_freezes');
             $streak = self::current($user);
-            BookwormNotification::send($user, 'streak', "🧊 A streak freeze covered yesterday — your {$streak}-day streak is safe. Read today to keep it going!", route('users.show', $user->username));
+            BookwormNotification::send($user, 'streak', fn () => __('🧊 A streak freeze covered yesterday — your :streak-day streak is safe. Read today to keep it going!', ['streak' => $streak]), route('users.show', $user->username));
             $saved++;
         });
 
@@ -138,8 +138,8 @@ class Streak
                 return;
             }
             $streak = self::current($user);
-            $freeze = $user->streak_freezes > 0 ? ' (A streak freeze will cover tonight if you can’t.)' : '';
-            BookwormNotification::send($user, 'streak', "🔥 Your {$streak}-day reading streak ends tonight — read a few pages to keep it going!{$freeze}", route('library.index'));
+            $hasFreeze = $user->streak_freezes > 0;
+            BookwormNotification::send($user, 'streak', fn () => __('🔥 Your :streak-day reading streak ends tonight — read a few pages to keep it going!', ['streak' => $streak]) . ($hasFreeze ? ' ' . __('(A streak freeze will cover tonight if you can’t.)') : ''), route('library.index'));
             $user->forceFill(['last_reminded_on' => $local->toDateString()])->save();
             $sent++;
         });

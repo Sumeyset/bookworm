@@ -64,10 +64,10 @@ class ProController extends Controller
         } catch (RuntimeException $e) {
             report($e);
 
-            return back()->withErrors(['pro' => 'We couldn’t reach the payment service to cancel. Please try again in a minute — you won’t be charged while we fix it.']);
+            return back()->withErrors(['pro' => __('We couldn’t reach the payment service to cancel. Please try again in a minute — you won’t be charged while we fix it.')]);
         }
 
-        return back()->with('status', 'Cancelled. You keep Pro until ' . ($user->pro_cancels_at ?? $user->pro_until)?->format('j F Y') . ' and won’t be charged again.');
+        return back()->with('status', __('Cancelled. You keep Pro until :date and won’t be charged again.', ['date' => ($user->pro_cancels_at ?? $user->pro_until)?->translatedFormat('j F Y')]));
     }
 
     public function resume(Request $request): RedirectResponse
@@ -79,7 +79,7 @@ class ProController extends Controller
         } catch (RuntimeException $e) {
             report($e);
 
-            return back()->withErrors(['pro' => 'We couldn’t reach the payment service. Please try again in a minute.']);
+            return back()->withErrors(['pro' => __('We couldn’t reach the payment service. Please try again in a minute.')]);
         }
 
         return back()->with('status', 'Welcome back — your Pro will renew as usual.');
@@ -144,7 +144,7 @@ class ProController extends Controller
             'billing_event_at' => $occurredAt ?? $user->billing_event_at,
         ])->save();
         if ($active && ! $wasPro) {
-            BookwormNotification::send($user, 'badge', '✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.', route('pro.show'));
+            BookwormNotification::send($user, 'badge', fn () => __('✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.'), route('pro.show'));
         }
     }
 
@@ -193,7 +193,7 @@ class ProController extends Controller
             // Until Stripe sends the subscription's period, give a month.
             'pro_until' => max($user->pro_until ?? now(), now()->addMonth()),
         ])->save();
-        BookwormNotification::send($user, 'badge', '✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.', route('pro.show'));
+        BookwormNotification::send($user, 'badge', fn () => __('✦ Welcome to Bookworm Pro! Thank you for supporting Bookworm.'), route('pro.show'));
     }
 
     private function subscriptionChanged(array $subscription, ?Carbon $occurredAt = null): void

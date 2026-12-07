@@ -23,12 +23,12 @@
                     <article class="shop-item {{ $has ? 'is-owned' : '' }} {{ $on ? 'is-on' : '' }}">
                         <div class="shop-item__art" aria-hidden="true">@include('decor.scene', ['item' => $key])</div>
                         <div class="flex items-start justify-between gap-2">
-                            <h2 class="font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ $name }}</h2>
+                            <h2 class="font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ __($name) }}</h2>
                             @if ($window)
                                 <span class="shrink-0 rounded-full bg-[#fff1d6] px-2 py-0.5 text-[11px] font-semibold text-[#8a5a12] dark:bg-white/10 dark:text-[#f2c38b]">{{ $sale ? __('Seasonal') : __('Out of season') }}</span>
                             @endif
                         </div>
-                        <p class="mt-1 flex-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ $description }}</p>
+                        <p class="mt-1 flex-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ __($description) }}</p>
 
                         @if ($has)
                             <form method="POST" action="{{ route('shop.toggle', $key) }}" class="mt-4">
@@ -39,17 +39,17 @@
                                 </button>
                             </form>
                         @elseif (! $sale)
-                            <p class="mt-4 text-sm font-semibold text-tan">Back in season soon · 🌰 {{ $price }}</p>
+                            <p class="mt-4 text-sm font-semibold text-tan">{{ __('Back in season soon · 🌰 :price', ['price' => $price]) }}</p>
                         @else
                             <form method="POST" action="{{ route('shop.buy', $key) }}" class="mt-4">
                                 @csrf
                                 <button class="btn-primary w-full min-h-0 py-2" @disabled($short > 0)>
-                                    {{ $short > 0 ? $short . ' more acorns needed' : __('Buy for 🌰 ') . $price }}
+                                    {{ $short > 0 ? trans_choice(':count more acorn needed|:count more acorns needed', $short) : __('Buy for 🌰 ') . $price }}
                                 </button>
                             </form>
                         @endif
                         @if ($has && $gifts->has($key))
-                            <p class="mt-2 text-xs font-semibold text-tan">🎁 A gift from {{ $gifts[$key]->giver?->name ?? 'a friend' }}</p>
+                            <p class="mt-2 text-xs font-semibold text-tan">🎁 {{ __('A gift from :name', ['name' => $gifts[$key]->giver?->name ?? __('a friend')]) }}</p>
                         @endif
                         @if ($sale && $friends->isNotEmpty())
                             <details class="shop-gift mt-3">
@@ -76,7 +76,7 @@
             <div class="rounded-3xl bg-gradient-to-br from-[#5a3a1e] via-[#7a4f2a] to-[#a8743c] p-5 text-[#fff8ef] shadow-bookplate">
                 <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#f2d49a]">{{ __('Your acorns') }}</p>
                 <p class="mt-1 font-display text-6xl font-bold leading-none">🌰 {{ number_format($balance) }}</p>
-                <p class="mt-2 text-sm text-[#f1d9c4]">{{ $streak > 0 ? '🔥 ' . $streak . '-day reading streak' : __('Read today to start a streak.') }}</p>
+                <p class="mt-2 text-sm text-[#f1d9c4]">{{ $streak > 0 ? '🔥 ' . __(':count-day reading streak', ['count' => $streak]) : __('Read today to start a streak.') }}</p>
             </div>
 
             <div id="streak-freeze" class="bw-card scroll-mt-28 p-5">
@@ -84,11 +84,11 @@
                     <span class="text-3xl" aria-hidden="true">🧊</span>
                     <div class="min-w-0">
                         <h2 class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Streak freeze') }}</h2>
-                        <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">Covers one day you miss, all by itself, so your streak keeps going. Hold up to {{ \App\Support\Streak::maxFor(auth()->user()) }}.</p>
+                        <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('Covers one day you miss, all by itself, so your streak keeps going. Hold up to :max.', ['max' => \App\Support\Streak::maxFor(auth()->user())]) }}</p>
                     </div>
                 </div>
                 @php $freezes = (int) auth()->user()->streak_freezes; @endphp
-                <p class="mt-3 text-sm font-semibold text-tan">You have {{ $freezes }} of {{ \App\Support\Streak::maxFor(auth()->user()) }}</p>
+                <p class="mt-3 text-sm font-semibold text-tan">{{ __('You have :count of :max', ['count' => $freezes, 'max' => \App\Support\Streak::maxFor(auth()->user())]) }}</p>
                 <form method="POST" action="{{ route('shop.freeze') }}" class="mt-3">
                     @csrf
                     <button class="btn-primary w-full min-h-0 py-2" @disabled($freezes >= \App\Support\Streak::maxFor(auth()->user()) || $balance < \App\Support\Streak::FREEZE_PRICE)>

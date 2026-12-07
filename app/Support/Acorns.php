@@ -109,7 +109,7 @@ class Acorns
             return;
         }
         $bonus = min(self::FINISH_PAGE_BONUS_MAX, intdiv((int) $item->total_pages, 20));
-        self::award($user, self::FINISH_BASE + $bonus, 'finish', 'finish:' . $item->book_id, 'for finishing “' . $item->book->title . '”');
+        self::award($user, self::FINISH_BASE + $bonus, 'finish', 'finish:' . $item->book_id, __('for finishing “:title”', ['title' => $item->book->title]));
     }
 
     /** Any reading today: the day, a streak, and the pages read. */
@@ -119,11 +119,11 @@ class Acorns
             return;
         }
         $today = $user->localToday()->toDateString();
-        self::award($user, self::READING_DAY, 'day', 'day:' . $today, 'for reading today');
+        self::award($user, self::READING_DAY, 'day', 'day:' . $today, __('for reading today'));
 
         $streak = self::streak($user);
         if ($streak > 0 && $streak % 7 === 0) {
-            self::award($user, self::STREAK_BONUS, 'streak', 'streak:' . $today, "for a {$streak}-day reading streak");
+            self::award($user, self::STREAK_BONUS, 'streak', 'streak:' . $today, __('for a :streak-day reading streak', ['streak' => $streak]));
         }
 
         // A minute of listening counts like a page.
@@ -131,22 +131,22 @@ class Acorns
         $due = min(self::PAGES_DAILY_MAX, intdiv($pages, self::PAGES_PER_ACORN));
         $earned = (int) AcornEvent::where('user_id', $user->id)->where('reason', 'pages')->whereBetween('created_at', $user->localDayBounds())->sum('amount');
         if ($due > $earned) {
-            self::award($user, $due - $earned, 'pages', null, 'for the pages you read');
+            self::award($user, $due - $earned, 'pages', null, __('for the pages you read'));
         }
     }
 
     public static function reviewed(Review $review): void
     {
         if ($review->user && filled($review->body)) {
-            self::award($review->user, self::REVIEW, 'review', 'review:' . $review->book_id, 'for your review');
+            self::award($review->user, self::REVIEW, 'review', 'review:' . $review->book_id, __('for your review'));
         }
     }
 
     public static function goal(User $user, int $percent, int $year): void
     {
         match ($percent) {
-            50 => self::award($user, 100, 'goal', "goal50:$year", 'for reaching halfway to your goal'),
-            100 => self::award($user, 250, 'goal', "goal100:$year", 'for reaching your reading goal!'),
+            50 => self::award($user, 100, 'goal', "goal50:$year", __('for reaching halfway to your goal')),
+            100 => self::award($user, 250, 'goal', "goal100:$year", __('for reaching your reading goal!')),
             default => null,
         };
     }
@@ -180,7 +180,7 @@ class Acorns
     public static function buy(User $user, string $item): ?string
     {
         if (! array_key_exists($item, self::ITEMS)) {
-            return 'That decoration doesn’t exist.';
+            return __('That decoration doesn’t exist.');
         }
         [$name, , $price] = self::ITEMS[$item];
         if ($user->decorations()->where('item', $item)->exists()) {
@@ -194,7 +194,7 @@ class Acorns
             // Re-read the balance inside the transaction so it can't go below zero.
             $balance = (int) User::whereKey($user->id)->lockForUpdate()->value('acorns');
             if ($balance < $price) {
-                return 'You need ' . ($price - $balance) . ' more acorns for the ' . $name . '. Keep reading! 📚';
+                return __('You need :count more acorns for the :item. Keep reading! 📚', ['count' => $price - $balance, 'item' => __($name)]);
             }
             User::whereKey($user->id)->decrement('acorns', $price);
             AcornEvent::create(['user_id' => $user->id, 'amount' => -$price, 'reason' => 'shop', 'key' => 'shop:' . $item, 'note' => 'bought ' . $name]);
@@ -209,11 +209,11 @@ class Acorns
     public static function gift(User $giver, User $friend, string $item): ?string
     {
         if (! array_key_exists($item, self::ITEMS)) {
-            return 'That decoration doesn’t exist.';
+            return __('That decoration doesn’t exist.');
         }
         [$name, $emoji, $price] = self::ITEMS[$item];
         if ($giver->is($friend)) {
-            return 'Gifts are for friends — buy it for yourself above!';
+            return __('Gifts are for friends — buy it for yourself above!');
         }
         if ($friend->decorations()->where('item', $item)->exists()) {
             return "{$friend->name} already has the {$name}.";
@@ -225,7 +225,7 @@ class Acorns
         $error = DB::transaction(function () use ($giver, $friend, $item, $name, $price) {
             $balance = (int) User::whereKey($giver->id)->lockForUpdate()->value('acorns');
             if ($balance < $price) {
-                return 'You need ' . ($price - $balance) . ' more acorns to gift the ' . $name . '.';
+                return __('You need :count more acorns to gift the :item.', ['count' => $price - $balance, 'item' => __($name)]);
             }
             User::whereKey($giver->id)->decrement('acorns', $price);
             AcornEvent::create(['user_id' => $giver->id, 'amount' => -$price, 'reason' => 'gift', 'note' => 'gave ' . $friend->name . ' the ' . $name]);
@@ -236,7 +236,7 @@ class Acorns
         });
 
         if ($error === null) {
-            BookwormNotification::send($friend, 'gift', "{$giver->name} gave you the {$emoji} {$name} for your shelf! It’s already up.", route('users.show', $friend->username), $giver);
+            BookwormNotification::send($friend, 'gift', fn () => __(':name gave you the :item for your shelf! It’s already up.', ['name' => $giver->name, 'item' => $emoji . ' ' . __($name)]), route('users.show', $friend->username), $giver);
         }
 
         return $error;

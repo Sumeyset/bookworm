@@ -494,7 +494,7 @@
         repeating-linear-gradient(0deg, rgb(255 255 255 / 4%) 0 1px, transparent 1px 3px),
         var(--spine);
     color: #fff4df;
-    font-family: Lora, Georgia, serif;
+    font-family: Lora, 'Nunito Sans', Georgia, serif;
     writing-mode: vertical-rl;
     box-shadow:
         calc(var(--u) * 2) 0 calc(var(--u) * 3) rgb(0 0 0 / 35%),
@@ -541,7 +541,7 @@
 
 .photo-shelf--spines .tree-book__spine-author {
     overflow: hidden;
-    font-family: Figtree, sans-serif;
+    font-family: 'Nunito Sans', sans-serif;
     font-size: max(5px, calc(var(--u) * var(--spine-px) * .34));
     letter-spacing: .04em;
     opacity: .85;
@@ -847,7 +847,7 @@
 .photo-shelf__more-title {
     margin-bottom: .75rem;
     color: #f2d49a;
-    font-family: Lora, Georgia, serif;
+    font-family: Lora, 'Nunito Sans', Georgia, serif;
     font-weight: 600;
 }
 
@@ -1317,11 +1317,13 @@ svg.tree-lantern {
 .book-tree.is-arranging [data-decor-piece].is-moving { cursor: grabbing; outline-style: solid; outline-color: #f5d590; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 40%)); }
 .book-tree.is-arranging .tree-book { opacity: .55; pointer-events: none; }
 
-/* ---- The window nook's window: two casement leaves that swing into the room ---- */
+/* ---- The window nook's window: two casement leaves that swing outward, away from the room ----
+   They sit behind the room picture (z-index 0 under its 1) but over the view, so a leaf swinging
+   outside is framed by the window opening, as it would be from inside the room. */
 .photo-casement {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 0;
     pointer-events: none;
     perspective: calc(var(--u) * 1150);
     perspective-origin: var(--hinge-x) var(--hinge-y);
@@ -1372,8 +1374,8 @@ svg.tree-lantern {
 
 /* open: the handles turn, then the leaves swing in on their hinges */
 .photo-shelf.is-window-open .photo-casement__handle { transform: rotate(-90deg); }
-.photo-shelf.is-window-open .photo-casement__leaf--left { transform: rotateY(-58deg); transition-delay: .25s; filter: drop-shadow(calc(var(--u) * 14) calc(var(--u) * 10) calc(var(--u) * 14) rgb(30 15 5 / 35%)); }
-.photo-shelf.is-window-open .photo-casement__leaf--right { transform: rotateY(58deg); transition-delay: .35s; filter: drop-shadow(calc(var(--u) * -14) calc(var(--u) * 10) calc(var(--u) * 14) rgb(30 15 5 / 35%)); }
+.photo-shelf.is-window-open .photo-casement__leaf--left { transform: rotateY(62deg); transition-delay: .25s; filter: brightness(.82); }
+.photo-shelf.is-window-open .photo-casement__leaf--right { transform: rotateY(-62deg); transition-delay: .35s; filter: brightness(.82); }
 .photo-shelf.is-window-open .photo-casement__glint { background-color: rgb(40 20 5 / 18%); }
 
 .photo-shelf__window-toggle {
@@ -1571,17 +1573,17 @@ svg.tree-lantern {
 }
 .sticky-notes { margin-top: 1.25rem; }
 .sticky-notes__list { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .6rem; }
-.sticky-note { position: relative; width: 10.5rem; min-height: 6rem; padding: .7rem .75rem .55rem; font-family: Caveat, cursive; font-size: 1.2rem; line-height: 1.15; color: #3a2a1d; box-shadow: 0 6px 12px -6px rgb(0 0 0 / 40%); transform: rotate(-1.5deg); }
+.sticky-note { position: relative; width: 10.5rem; min-height: 6rem; padding: .7rem .75rem .55rem; font-family: Caveat, 'Nunito Sans', cursive; font-size: 1.2rem; line-height: 1.15; color: #3a2a1d; box-shadow: 0 6px 12px -6px rgb(0 0 0 / 40%); transform: rotate(-1.5deg); }
 .sticky-note:nth-child(2n) { transform: rotate(1.8deg); }
-.sticky-note small { display: block; margin-top: .35rem; font-family: Figtree, sans-serif; font-size: .68rem; opacity: .7; }
+.sticky-note small { display: block; margin-top: .35rem; font-family: 'Nunito Sans', sans-serif; font-size: .68rem; opacity: .7; }
 .sticky-note--yellow { background: #fff1a6; }
 .sticky-note--pink { background: #ffd3df; }
 .sticky-note--mint { background: #cdf0d9; }
 .sticky-note--blue { background: #d3e6ff; }
-.sticky-note__remove { position: absolute; top: .1rem; right: .35rem; font-family: Figtree, sans-serif; font-size: 1rem; opacity: 0; color: #3a2a1d; }
+.sticky-note__remove { position: absolute; top: .1rem; right: .35rem; font-family: 'Nunito Sans', sans-serif; font-size: 1rem; opacity: 0; color: #3a2a1d; }
 .sticky-note:hover .sticky-note__remove, .sticky-note__remove:focus-visible { opacity: .7; }
 .sticky-notes__form { margin-top: .6rem; }
-.sticky-notes__form textarea { width: 100%; resize: none; border: 0; background: #fff1a6; padding: .6rem .7rem; font-family: Caveat, cursive; font-size: 1.25rem; color: #3a2a1d; box-shadow: 0 6px 12px -6px rgb(0 0 0 / 40%); }
+.sticky-notes__form textarea { width: 100%; resize: none; border: 0; background: #fff1a6; padding: .6rem .7rem; font-family: Caveat, 'Nunito Sans', cursive; font-size: 1.25rem; color: #3a2a1d; box-shadow: 0 6px 12px -6px rgb(0 0 0 / 40%); }
 .sticky-notes__swatch { width: 1.4rem; height: 1.4rem; border-radius: .3rem; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); }
 .sticky-notes__swatch.is-on { outline: 2px solid #8b2a3d; outline-offset: 1px; }
 .sticky-notes__swatch--yellow { background: #fff1a6; }

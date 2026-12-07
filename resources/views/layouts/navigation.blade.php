@@ -77,7 +77,7 @@
                                 @endif
                             </span>
                             <span class="min-w-0 leading-tight">
-                                <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F2C38B]/90">Now reading · {{ $readingPercent }}%</span>
+                                <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F2C38B]/90">{{ __('Now reading · :reading_percent%', ['reading_percent' => $readingPercent]) }}</span>
                                 <span class="block max-w-[9rem] truncate text-xs font-semibold text-[#FFF8EF]">{{ $readingNow->book->title }}</span>
                             </span>
                         </a>
@@ -193,7 +193,7 @@
         </form>
         @php
             $paletteGroups = [
-                'Your reading' => [
+                __('Your reading') => [
                     ['My bookshelf', route('users.show', Auth::user()->username), '🌳', 'tree shelf bookshelf my library', 'green'],
                     ['Reading challenges', route('challenges.index'), '🎯', 'challenges badges monthly goals achievements', 'rose'],
                     ['Reading insights', route('insights.show'), '📊', 'insights stats statistics habits pace authors pro', 'gold'],
@@ -201,7 +201,7 @@
                     ['Tree shop', route('shop.index'), '🌰', 'shop acorns coins decorations tree store', 'gold'],
                     ['Search books', route('books.index'), '📚', 'books find add discover', 'blue'],
                 ],
-                'Community' => [
+                __('Community') => [
                     ['Reading feed', route('feed.index'), '✍️', 'activity feed reviews posts write', 'rose'],
                     ['Book clubs', route('clubs.index'), '📖', 'book club clubs group schedule discussion', 'green'],
                     ['Reading rooms', route('rooms.index'), '🕯️', 'reading room together timer live silent', 'gold'],
@@ -211,7 +211,7 @@
                     ['Notifications', route('notifications.index'), '🔔', 'notifications alerts', 'gold'],
                     ['Find readers', route('users.index'), '👋', 'readers people follow', 'green'],
                 ],
-                'Tools & settings' => [
+                __('Tools & settings') => [
                     ['Import books', route('import.show'), '⬆️', 'import goodreads storygraph librarything csv spreadsheet', 'blue'],
                     ['Reading preferences', route('onboarding.show'), '🎛️', 'goal genres preferences', 'rose'],
                     ['Settings', route('profile.edit'), '⚙️', 'settings profile account password bio privacy notifications reminders', 'stone'],

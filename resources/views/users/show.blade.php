@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="title">{{ $isOwnProfile ? 'My shelf' : $profile->name . '’s shelf' }} · Bookworm</x-slot>
+    <x-slot name="title">{{ $isOwnProfile ? __('My shelf') : __(':name’s shelf', ['name' => $profile->name]) }} · Bookworm</x-slot>
 
     <div class="page-section space-y-10">
         @include('users.partials.hero')
@@ -9,10 +9,10 @@
             <a href="{{ route('year.show', [$profile->username, $storyYear]) }}#story" class="year-banner">
                 <span class="year-banner__emoji" aria-hidden="true">📚</span>
                 <span class="min-w-0 flex-1">
-                    <span class="year-banner__title">Your {{ $storyYear }} in books is ready</span>
-                    <span class="year-banner__text">Tap through your year: books, pages, streaks, favourites and your reading type.</span>
+                    <span class="year-banner__title">{{ __('Your :story_year in books is ready', ['story_year' => $storyYear]) }}</span>
+                    <span class="year-banner__text">{{ __('Tap through your year: books, pages, streaks, favourites and your reading type.') }}</span>
                 </span>
-                <span class="year-banner__play">▶ Play</span>
+                <span class="year-banner__play">{{ __('▶ Play') }}</span>
             </a>
         @endif
 
@@ -22,13 +22,13 @@
         <section id="bookshelf" aria-labelledby="bookshelf-heading" class="scroll-mt-24">
             <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p class="eyebrow">{{ $isOwnProfile ? 'Bookshelf · your reading life, all on one shelf' : 'Reader collection' }}</p>
-                    <h2 id="bookshelf-heading" class="font-display mt-1 text-4xl text-ink dark:text-[#f4e9e2] font-bold">{{ $isOwnProfile ? 'My bookshelf' : 'Bookshelf by ' . $profile->name }}</h2>
+                    <p class="eyebrow">{{ $isOwnProfile ? __('Bookshelf · your reading life, all on one shelf') : __('Reader collection') }}</p>
+                    <h2 id="bookshelf-heading" class="font-display mt-1 text-4xl text-ink dark:text-[#f4e9e2] font-bold">{{ $isOwnProfile ? __('My bookshelf') : __('Bookshelf by :name', ['name' => $profile->name]) }}</h2>
                 </div>
                 @if ($isOwnProfile)
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="{{ route('import.show') }}" class="btn-ghost">⬆️ Import books</a>
-                        <a href="{{ route('books.index') }}" class="btn-primary">+ Add a book</a>
+                        <a href="{{ route('import.show') }}" class="btn-ghost">{{ __('⬆️ Import books') }}</a>
+                        <a href="{{ route('books.index') }}" class="btn-primary">{{ __('+ Add a book') }}</a>
                     </div>
                 @endif
             </div>
@@ -40,34 +40,34 @@
             <section aria-labelledby="yearly-reading-heading" class="bw-card p-5 sm:p-8">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <p class="eyebrow">A look back at {{ now()->format('Y') }}</p>
-                        <h2 id="yearly-reading-heading" class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">Your reading year</h2>
+                        <p class="eyebrow">{{ __('A look back at :y', ['y' => now()->format('Y')]) }}</p>
+                        <h2 id="yearly-reading-heading" class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">{{ __('Your reading year') }}</h2>
                     </div>
                     @if (count($readingStats['genres']))
-                        <a href="{{ route('onboarding.show') }}" class="btn-ghost text-xs">Update reading preferences</a>
+                        <a href="{{ route('onboarding.show') }}" class="btn-ghost text-xs">{{ __('Update reading preferences') }}</a>
                     @else
-                        <a href="{{ route('onboarding.show') }}" class="btn-ghost text-xs">Set preferences</a>
+                        <a href="{{ route('onboarding.show') }}" class="btn-ghost text-xs">{{ __('Set preferences') }}</a>
                     @endif
                 </div>
                 <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    @foreach ([['Books finished', $readingStats['books_this_year']], ['Currently reading', $readingStats['currently_reading']], ['Pages read', number_format($readingStats['pages_read'])]] as [$label, $value])
+                    @foreach ([[__('Books finished'), $readingStats['books_this_year']], [__('Currently reading'), $readingStats['currently_reading']], [__('Pages read'), number_format($readingStats['pages_read'])]] as [$label, $value])
                         <div class="rounded-2xl bg-parchment/70 p-4 dark:bg-white/5"><p class="text-xs font-semibold text-tan">{{ $label }}</p><p class="font-display mt-1 text-4xl text-ink dark:text-[#f4e9e2] font-bold">{{ $value }}</p></div>
                     @endforeach
                     <div class="rounded-2xl bg-gradient-to-br from-burgundy to-burgundy-deep p-4 text-[#FFF8EF]">
-                        <p class="text-xs font-semibold text-[#F1D9C4]">Yearly goal</p>
+                        <p class="text-xs font-semibold text-[#F1D9C4]">{{ __('Yearly goal') }}</p>
                         <p class="font-display mt-1 text-4xl font-bold">{{ $readingStats['books_this_year'] }} / {{ $readingStats['yearly_goal'] }}</p>
-                        <div class="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-label="Yearly reading goal" aria-valuemin="0" aria-valuemax="{{ $readingStats['yearly_goal'] }}" aria-valuenow="{{ min($readingStats['books_this_year'], $readingStats['yearly_goal']) }}"><span class="block h-full rounded-full bg-[#F2C38B]" style="width: {{ $goalPercent }}%"></span></div>
+                        <div class="mt-2 h-2 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-label="{{ __('Yearly reading goal') }}" aria-valuemin="0" aria-valuemax="{{ $readingStats['yearly_goal'] }}" aria-valuenow="{{ min($readingStats['books_this_year'], $readingStats['yearly_goal']) }}"><span class="block h-full rounded-full bg-[#F2C38B]" style="width: {{ $goalPercent }}%"></span></div>
                     </div>
                 </div>
                 @if (count($readingStats['genres']))
-                    <p class="mt-5 text-sm text-tan">On your mind lately: <span class="font-semibold text-burgundy dark:text-[#E9A2AE]">{{ implode(' · ', $readingStats['genres']) }}</span></p>
+                    <p class="mt-5 text-sm text-tan">{{ __('On your mind lately:') }} <span class="font-semibold text-burgundy dark:text-[#E9A2AE]">{{ implode(' · ', $readingStats['genres']) }}</span></p>
                 @endif
                 <div class="mt-6 border-t border-warmborder pt-5 dark:border-[#4B3035]">
-                    <p class="eyebrow">Books marked read by month</p>
-                    <div class="mt-4 grid h-32 grid-cols-12 items-end gap-1.5 sm:gap-2" aria-label="Books read each month">
+                    <p class="eyebrow">{{ __('Books marked read by month') }}</p>
+                    <div class="mt-4 grid h-32 grid-cols-12 items-end gap-1.5 sm:gap-2" aria-label="{{ __('Books read each month') }}">
                         @foreach ($readingStats['monthly_reads'] as $monthIndex => $count)
                             @php $barHeight = $count > 0 ? max(14, min(100, $count * 18)) : 4; @endphp
-                            <div class="flex h-full flex-col items-center justify-end gap-1.5" aria-label="{{ $count }} {{ Str::plural('book', $count) }} in {{ \Carbon\Carbon::create()->month($monthIndex + 1)->translatedFormat('F') }}">
+                            <div class="flex h-full flex-col items-center justify-end gap-1.5" aria-label="{{ trans_choice(':count book|:count books', $count) }} in {{ \Carbon\Carbon::create()->month($monthIndex + 1)->translatedFormat('F') }}">
                                 @if ($count)<span class="text-[10px] font-semibold text-burgundy dark:text-[#E9A2AE]">{{ $count }}</span>@endif
                                 <span class="w-full rounded-t-lg {{ $count ? 'bg-gradient-to-t from-burgundy to-burgundy-hover dark:from-burgundy-dark dark:to-[#c25670]' : 'bg-warmborder dark:bg-white/10' }}" style="height: {{ $barHeight }}%"></span>
                                 <span class="text-[10px] text-tan dark:text-[#c7a491]">{{ \Carbon\Carbon::create()->month($monthIndex + 1)->translatedFormat('M') }}</span>
@@ -82,28 +82,28 @@
         <section id="shelf-list" aria-labelledby="shelf-list-heading" class="scroll-mt-24">
             <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                    <p class="eyebrow">Every book, at a glance</p>
-                    <h2 id="shelf-list-heading" class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">Shelf list</h2>
+                    <p class="eyebrow">{{ __('Every book, at a glance') }}</p>
+                    <h2 id="shelf-list-heading" class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">{{ __('Shelf list') }}</h2>
                 </div>
-                <span class="text-sm text-tan">{{ $bookshelf->total() }} {{ Str::plural('book', $bookshelf->total()) }}</span>
+                <span class="text-sm text-tan">{{ trans_choice(':count book|:count books', $bookshelf->total()) }}</span>
             </div>
 
             @if ($isOwnProfile)
                 <div class="bw-card mb-5 p-4 sm:p-5">
                     <form method="GET" action="{{ route('users.show', $profile->username) }}#shelf-list" class="flex flex-col gap-3 sm:flex-row">
-                        <label for="shelf-search" class="sr-only">Search your bookshelf</label>
-                        <input id="shelf-search" name="q" type="search" class="bw-input min-w-0 flex-1" placeholder="Find a book on your shelf" value="{{ $shelfQuery }}">
+                        <label for="shelf-search" class="sr-only">{{ __('Search your bookshelf') }}</label>
+                        <input id="shelf-search" name="q" type="search" class="bw-input min-w-0 flex-1" placeholder="{{ __('Find a book on your shelf') }}" value="{{ $shelfQuery }}">
                         <input type="hidden" name="status" value="{{ $shelfStatus }}">
-                        <label for="shelf-sort" class="sr-only">Sort your bookshelf</label>
+                        <label for="shelf-sort" class="sr-only">{{ __('Sort your bookshelf') }}</label>
                         <select id="shelf-sort" name="sort" class="bw-input text-sm">
-                            <option value="recent" @selected($shelfSort === 'recent')>Recently updated</option>
-                            <option value="added" @selected($shelfSort === 'added')>Recently added</option>
-                            <option value="title" @selected($shelfSort === 'title')>Title A–Z</option>
+                            <option value="recent" @selected($shelfSort === 'recent')>{{ __('Recently updated') }}</option>
+                            <option value="added" @selected($shelfSort === 'added')>{{ __('Recently added') }}</option>
+                            <option value="title" @selected($shelfSort === 'title')>{{ __('Title A–Z') }}</option>
                         </select>
-                        <button type="submit" class="btn-primary">Find book</button>
+                        <button type="submit" class="btn-primary">{{ __('Find book') }}</button>
                     </form>
-                    <nav class="mt-4 flex flex-wrap gap-2" aria-label="Filter your bookshelf">
-                        @foreach (['' => 'All'] + $shelfStatuses as $key => $label)
+                    <nav class="mt-4 flex flex-wrap gap-2" aria-label="{{ __('Filter your bookshelf') }}">
+                        @foreach (['' => __('All')] + $shelfStatuses as $key => $label)
                             <a href="{{ route('users.show', array_filter(['user' => $profile->username, 'status' => $key, 'sort' => $shelfSort, 'q' => $shelfQuery])) }}#shelf-list"
                                @if ($shelfStatus === $key) aria-current="page" @endif
                                class="{{ $shelfStatus === $key ? 'border-burgundy bg-burgundy text-[#FFF8EF] dark:border-burgundy-dark dark:bg-burgundy-dark' : 'border-warmborder text-walnut hover:border-burgundy/40 dark:border-[#4B3035] dark:text-[#e3d3ca]' }} focus-ring rounded-full border px-4 py-2 text-sm font-semibold transition">
@@ -116,14 +116,14 @@
 
             @if ($bookshelf->isEmpty())
                 @if ($isOwnProfile && ! $profile->shelfItems()->exists())
-                    <x-empty-state title="Your shelf is empty" message="Search for a book you love, or bring your list from another reading app." >
+                    <x-empty-state :title="__('Your shelf is empty')" :message="__('Search for a book you love, or bring your list from another reading app.')" >
                         <div class="flex flex-wrap justify-center gap-3">
-                            <a href="{{ route('books.index') }}" class="btn-primary">Find a book</a>
-                            <a href="{{ route('import.show') }}" class="btn-ghost">Import books</a>
+                            <a href="{{ route('books.index') }}" class="btn-primary">{{ __('Find a book') }}</a>
+                            <a href="{{ route('import.show') }}" class="btn-ghost">{{ __('Import books') }}</a>
                         </div>
                     </x-empty-state>
                 @else
-                    <x-empty-state :title="$isOwnProfile ? 'No books match' : 'No shared reviews yet'" :message="$isOwnProfile ? 'Try a different search or filter.' : 'Books this reader reviews will appear here.'" />
+                    <x-empty-state :title="$isOwnProfile ? __('No books match') : __('No shared reviews yet')" :message="$isOwnProfile ? __('Try a different search or filter.') : __('Books this reader reviews will appear here.')" />
                 @endif
             @else
                 <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -139,8 +139,8 @@
                             </a>
                             <div class="min-w-0">
                                 <a href="{{ route('books.show', $book) }}" class="focus-ring line-clamp-2 font-serif text-base font-semibold leading-5 text-ink hover:text-burgundy dark:text-[#f4e9e2]">{{ $book->title }}</a>
-                                <p class="mt-0.5 truncate text-xs text-tan">{{ $book->author_name ?? 'Unknown author' }}</p>
-                                <p class="mt-2 inline-flex rounded-full bg-parchment px-2 py-0.5 text-[11px] font-semibold text-walnut dark:bg-white/10 dark:text-[#e3d3ca]">{{ $shelfStatuses[$item->status] ?? 'On shelf' }}</p>
+                                <p class="mt-0.5 truncate text-xs text-tan">{{ $book->author_name ?? __('Unknown author') }}</p>
+                                <p class="mt-2 inline-flex rounded-full bg-parchment px-2 py-0.5 text-[11px] font-semibold text-walnut dark:bg-white/10 dark:text-[#e3d3ca]">{{ $shelfStatuses[$item->status] ?? __('On shelf') }}</p>
                                 @if ($item->rating)
                                     <div class="mt-1.5"><x-star-display :rating="$item->rating" /></div>
                                 @endif

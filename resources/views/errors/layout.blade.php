@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#4A1220">
     <meta name="robots" content="noindex">
-    <title>@yield('title') · Bookworm</title>
+    <title>@yield('title') {{ __('· Bookworm') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     @include('layouts.partials.head-assets')
 </head>
@@ -14,7 +14,7 @@
     <main class="paper-grain flex min-h-screen items-center justify-center px-5 py-12">
         <section class="error-card bw-card w-full max-w-xl px-7 py-10 text-center sm:px-12 sm:py-12">
             <a href="{{ url('/') }}" aria-label="{{ __('Bookworm home') }}" class="focus-ring mx-auto inline-flex rounded-full">
-                <x-barnaby-avatar class="h-20 w-20 drop-shadow-lg" />
+                <x-barnaby-avatar class="h-20 w-20 drop-shadow-lg" size="80" />
             </a>
             <p class="error-card__code" aria-hidden="true">@yield('code')</p>
             <h1 class="font-display text-4xl font-bold leading-tight text-ink dark:text-[#F4E9E2] sm:text-5xl">@yield('heading')</h1>

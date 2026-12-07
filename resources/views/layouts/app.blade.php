@@ -7,7 +7,7 @@
         @auth<meta name="user-timezone" content="{{ auth()->user()->timezone }}" data-save-url="{{ route('settings.timezone') }}">@endauth
         <meta name="theme-color" content="#4A1220">
 
-        <title>{{ $title ?? 'Bookworm — a home for readers' }}</title>
+        <title>{{ $title ?? __('Bookworm — a home for readers') }}</title>
         <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
         <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
@@ -29,7 +29,7 @@
         @stack('scripts')
     </head>
     <body id="top" class="bg-ivory font-sans text-ink antialiased selection:bg-burgundy/20 dark:bg-wineblack dark:text-[#f4e9e2]">
-        <a href="#main" class="skip-link">Skip to main content</a>
+        <a href="#main" class="skip-link">{{ __('Skip to main content') }}</a>
         <div class="paper-grain flex min-h-screen flex-col bg-ivory dark:bg-wineblack">
             {{-- soft page glow behind the header --}}
             <div class="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(60rem_22rem_at_15%_-10%,rgba(109,26,43,0.10),transparent_70%),radial-gradient(40rem_20rem_at_95%_0%,rgba(184,137,59,0.12),transparent_70%)] dark:bg-[radial-gradient(60rem_22rem_at_15%_-10%,rgba(163,50,74,0.18),transparent_70%)]" aria-hidden="true"></div>
@@ -55,9 +55,9 @@
 
             @php
                 $statusMessages = [
-                    'profile-updated' => 'Your profile has been saved.',
-                    'password-updated' => 'Your password has been updated.',
-                    'verification-link-sent' => 'A new verification link is on its way.',
+                    'profile-updated' => __('Your profile has been saved.'),
+                    'password-updated' => __('Your password has been updated.'),
+                    'verification-link-sent' => __('A new verification link is on its way.'),
                 ];
                 $status = session('status');
             @endphp
@@ -80,7 +80,7 @@
                         ['label' => __('Readers'), 'url' => route('users.index'), 'active' => request()->routeIs('users.index'), 'icon' => '<circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19a5.5 5.5 0 0 1 11 0m2-8.5a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 4.5"/>'],
                     ];
                 @endphp
-                <nav class="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-2xl border border-warmborder/80 bg-paper/90 p-1.5 shadow-[0_18px_40px_-18px_rgba(26,15,18,0.6)] backdrop-blur-md dark:border-[#4B3035] dark:bg-raised/90 md:hidden" aria-label="Mobile navigation">
+                <nav class="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-2xl border border-warmborder/80 bg-paper/90 p-1.5 shadow-[0_18px_40px_-18px_rgba(26,15,18,0.6)] backdrop-blur-md dark:border-[#4B3035] dark:bg-raised/90 md:hidden" aria-label="{{ __('Mobile navigation') }}">
                     @foreach ($mobileNav as $item)
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif class="{{ $item['active'] ? 'bg-burgundy text-[#FFF8EF] dark:bg-burgundy-dark' : 'text-tan dark:text-[#c7a491]' }} focus-ring flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">{!! $item['icon'] !!}</svg>

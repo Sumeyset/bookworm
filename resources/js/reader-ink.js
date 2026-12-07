@@ -40,6 +40,7 @@ function distanceToSegment(px, py, ax, ay, bx, by) {
 }
 
 import { requestJson } from './http.js';
+import { t } from './i18n.js';
 
 export function createInkLayer({ stage, toolbar, toggle, adapter, urls, csrfToken, announce, onModeChange }) {
     const canvas = document.createElement('canvas');
@@ -58,7 +59,7 @@ export function createInkLayer({ stage, toolbar, toggle, adapter, urls, csrfToke
 
     /* ---------------- server ---------------- */
 
-    const request = (url, method = 'GET', body = null) => requestJson(url, { method, body, fallback: 'Your drawing could not be saved.' });
+    const request = (url, method = 'GET', body = null) => requestJson(url, { method, body, fallback: t('Your drawing could not be saved.') });
 
     async function load() {
         try {
@@ -319,7 +320,7 @@ export function createInkLayer({ stage, toolbar, toggle, adapter, urls, csrfToke
     function clearPage() {
         const shown = visible().map(({ drawing }) => drawing);
         if (!shown.length) return;
-        if (!window.confirm(toolbar.dataset.clearConfirm || 'Erase all the ink on these pages?')) return;
+        if (!window.confirm(toolbar.dataset.clearConfirm || t('Erase all the ink on these pages?'))) return;
         drawings = drawings.filter((drawing) => !shown.includes(drawing));
         undoStack.push({ type: 'erase', drawings: shown });
         remove(shown);

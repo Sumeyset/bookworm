@@ -1,22 +1,23 @@
+import { t } from './i18n.js';
 // Builds the same quote card markup as resources/views/components/quote-card.blade.php.
 
 export const CARD_STYLES = [
-    { value: 'wine', label: 'Wine' },
-    { value: 'paper', label: 'Paper' },
-    { value: 'midnight', label: 'Midnight' },
-    { value: 'sage', label: 'Sage' },
-    { value: 'sunset', label: 'Sunset' },
-    { value: 'noir', label: 'Noir' },
-    { value: 'blush', label: 'Blush' },
-    { value: 'ocean', label: 'Ocean' },
+    { value: 'wine', label: t('Wine') },
+    { value: 'paper', label: t('Paper') },
+    { value: 'midnight', label: t('Midnight') },
+    { value: 'sage', label: t('Sage') },
+    { value: 'sunset', label: t('Sunset') },
+    { value: 'noir', label: t('Noir') },
+    { value: 'blush', label: t('Blush') },
+    { value: 'ocean', label: t('Ocean') },
 ];
 
 export const CARD_FONTS = [
-    { value: 'serif', label: 'Serif' },
-    { value: 'classic', label: 'Classic' },
-    { value: 'hand', label: 'Handwritten' },
-    { value: 'sans', label: 'Modern' },
-    { value: 'mono', label: 'Typewriter' },
+    { value: 'serif', label: t('Serif') },
+    { value: 'classic', label: t('Classic') },
+    { value: 'hand', label: t('Handwritten') },
+    { value: 'sans', label: t('Modern') },
+    { value: 'mono', label: t('Typewriter') },
 ];
 
 export function cardLength(text) {

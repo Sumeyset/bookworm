@@ -10,7 +10,7 @@
     <form method="POST" action="{{ route('login') }}">
         @csrf
         <div>
-            <x-input-label for="email" value="Email or username" />
+            <x-input-label for="email" :value="__('Email or username')" />
             <x-text-input id="email" class="mt-2 block w-full px-4 py-3" type="text" autocapitalize="none" spellcheck="false" name="email" :value="old('email')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>

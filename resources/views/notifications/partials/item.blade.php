@@ -15,5 +15,5 @@
         <span class="block text-sm leading-5 text-ink dark:text-[#F4E9E2]">{{ $data['message'] ?? '' }}</span>
         <span class="mt-0.5 block text-xs text-tan">{{ $notification->created_at->diffForHumans() }}</span>
     </span>
-    @unless ($notification->read_at)<span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-burgundy dark:bg-[#F0A8B4]" aria-label="Unread"></span>@endunless
+    @unless ($notification->read_at)<span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-burgundy dark:bg-[#F0A8B4]" aria-label="{{ __('Unread') }}"></span>@endunless
 </a>

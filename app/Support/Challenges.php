@@ -158,7 +158,7 @@ class Challenges
             return false;
         }
 
-        BookwormNotification::send($user, 'badge', "{$emoji} New badge: {$name}! {$description}.", route('challenges.index'));
+        BookwormNotification::send($user, 'badge', fn () => $emoji . ' ' . __('New badge: :name! :description.', ['name' => __($name), 'description' => __($description)]), route('challenges.index'));
 
         return true;
     }

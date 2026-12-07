@@ -21,10 +21,10 @@ class ShelfNoteController extends Controller
             'body' => ['required', 'string', 'max:200'],
             'color' => ['nullable', Rule::in(ShelfNote::COLORS)],
         ]);
-        abort_if(ShelfNote::where('author_id', $me->id)->where('user_book_shelf_id', $item->id)->count() >= 5, 422, 'You can leave up to 5 notes on one book.');
+        abort_if(ShelfNote::where('author_id', $me->id)->where('user_book_shelf_id', $item->id)->count() >= 5, 422, __('You can leave up to 5 notes on one book.'));
 
         $note = $item->stickyNotes()->create(['author_id' => $me->id, 'body' => trim($validated['body']), 'color' => $validated['color'] ?? 'yellow']);
-        BookwormNotification::send($owner, 'note', $me->name . ' left a sticky note on “' . $item->book->title . '”: “' . str($note->body)->limit(60) . '”', route('users.show', $owner->username) . '#bookshelf', $me);
+        BookwormNotification::send($owner, 'note', fn () => __(':name left a sticky note on “:title”: “:note”', ['name' => $me->name, 'title' => $item->book->title, 'note' => str($note->body)->limit(60)]), route('users.show', $owner->username) . '#bookshelf', $me);
 
         return response()->json(['notes' => $item->stickyNotesFor($me)]);
     }

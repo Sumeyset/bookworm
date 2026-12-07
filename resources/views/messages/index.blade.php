@@ -1,5 +1,5 @@
 <x-app-layout>
-    <x-slot name="title">{{ isset($other) && $other ? $other->name . ' · Messages' : __('Messages') }} · Bookworm</x-slot>
+    <x-slot name="title">{{ isset($other) && $other ? $other->name . ' · ' . __('Messages') : __('Messages') }} · Bookworm</x-slot>
 
     @php $me = auth()->user(); @endphp
 
@@ -31,7 +31,7 @@
             </aside>
 
             {{-- Chat --}}
-            <section class="dm-chat" aria-label="Chat">
+            <section class="dm-chat" aria-label="{{ __('Chat') }}">
                 @if ($active && $other)
                     <header class="dm-chat__head">
                         <a href="{{ route('messages.index', $isRequest ? ['tab' => 'requests'] : []) }}" class="ig-icon !h-10 !w-10 md:!hidden" aria-label="{{ __('Back to messages') }}">
@@ -62,7 +62,7 @@
                         <div class="dm-chat__intro">
                             <x-avatar :src="$other->profile_photo_url" :name="$other->name" size="lg" class="!ring-0 !ring-offset-0" />
                             <p class="mt-2 font-semibold text-ink dark:text-[#F4E9E2]">{{ $other->name }}</p>
-                            <p class="text-sm text-tan">{{ '@' . $other->username }} · Bookworm</p>
+                            <p class="text-sm text-tan">{{ __(':username · Bookworm', ['username' => '@' . $other->username]) }}</p>
                             <a href="{{ route('users.show', $other->username) }}" class="btn-ghost mt-3 min-h-0 py-1.5 text-xs">{{ __('View profile') }}</a>
                             @if ($hasOlder)<p class="mt-4 text-xs text-tan">{{ __('Showing the latest messages') }}</p>@endif
                         </div>
@@ -77,7 +77,7 @@
                             <p class="text-sm text-ink dark:text-[#F4E9E2]"><b>{{ $other->name }}</b> {{ __('wants to send you a message.') }}</p>
                             <p class="text-xs text-tan">{{ __('Accept to move this chat to your inbox. They won’t know you’ve seen it until you accept or reply.') }}</p>
                             <div class="mt-3 flex gap-2">
-                                <form method="POST" action="{{ route('messages.destroy', $active) }}" class="flex-1" data-confirm="Delete this request?">@csrf @method('DELETE')<button class="btn-ghost w-full min-h-0 py-2 !text-red-700 dark:!text-red-300">{{ __('Delete') }}</button></form>
+                                <form method="POST" action="{{ route('messages.destroy', $active) }}" class="flex-1" data-confirm="{{ __('Delete this request?') }}">@csrf @method('DELETE')<button class="btn-ghost w-full min-h-0 py-2 !text-red-700 dark:!text-red-300">{{ __('Delete') }}</button></form>
                                 <form method="POST" action="{{ route('messages.accept', $active) }}" class="flex-1">@csrf<button class="btn-primary w-full min-h-0 py-2">{{ __('Accept') }}</button></form>
                             </div>
                         </div>
@@ -110,7 +110,7 @@
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20.5 11.5-8.3 8.3a5 5 0 0 1-7.1-7.1l8.3-8.3a3.4 3.4 0 0 1 4.8 4.8l-8.3 8.3a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></svg>
                             </label>
                             <label for="dm-body" class="sr-only">{{ __('Message') }}</label>
-                            <textarea id="dm-body" name="body" rows="1" maxlength="2000" placeholder="Message…" autocomplete="off" data-dm-input></textarea>
+                            <textarea id="dm-body" name="body" rows="1" maxlength="2000" placeholder="{{ __('Message…') }}" autocomplete="off" data-dm-input></textarea>
                             <button type="button" class="dm-tool" data-dm-record title="{{ __('Record a voice message') }}" aria-label="{{ __('Record a voice message') }}">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
                             </button>

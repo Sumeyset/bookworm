@@ -14,7 +14,7 @@
             </div>
             <div x-show="recovery" x-cloak>
                 <label for="recovery_code" class="sr-only">{{ __('Recovery code') }}</label>
-                <input id="recovery_code" name="recovery_code" autocomplete="off" maxlength="20" class="bw-input block w-full py-3 text-center font-mono text-lg" :disabled="! recovery" placeholder="abcd-efgh">
+                <input id="recovery_code" name="recovery_code" autocomplete="off" maxlength="20" class="bw-input block w-full py-3 text-center font-mono text-lg" :disabled="! recovery" placeholder="{{ __('abcd-efgh') }}">
             </div>
             <x-input-error :messages="$errors->get('code')" />
             <button class="btn-primary w-full">{{ __('Sign in') }}</button>

@@ -7,7 +7,7 @@
                 <div class="min-w-0 flex-1">
                     <p class="eyebrow">{{ $isOwnProfile ? __('Your reading life') : __('Bookworm reader') }}</p>
                     <h1 id="reader-profile-heading" class="font-display mt-1 break-words text-4xl leading-tight text-ink dark:text-[#f4e9e2] sm:text-5xl font-bold">{{ $profile->name }}</h1>
-                    <p class="mt-1 text-sm text-tan dark:text-[#c1aaa0]">{{ '@' . $profile->username }}{{ $profile->is_private ? ' · 🔒 private' : '' }}@if ($profile->isPro()) <span class="pro-badge">{{ __('✦ PRO') }}</span>@endif · reading since {{ $profile->created_at->translatedFormat('F Y') }}</p>
+                    <p class="mt-1 text-sm text-tan dark:text-[#c1aaa0]">{{ '@' . $profile->username }}{{ $profile->is_private ? ' · 🔒 ' . __('private') : '' }}@if ($profile->isPro()) <span class="pro-badge">{{ __('✦ PRO') }}</span>@endif {{ __('· reading since :y', ['y' => $profile->created_at->translatedFormat('F Y')]) }}</p>
                 </div>
                 <div class="shrink-0">
                     @if ($isOwnProfile)
@@ -43,17 +43,17 @@
                     @if ($profileBadges->isNotEmpty() || $isOwnProfile)
                         <div class="badge-strip" aria-label="{{ __('Badges') }}">
                             @foreach ($profileBadges as $badge)
-                                <span class="badge-chip" title="{{ $badge->description }}"><span aria-hidden="true">{{ $badge->emoji }}</span>{{ $badge->name }}</span>
+                                <span class="badge-chip" title="{{ __($badge->description) }}"><span aria-hidden="true">{{ $badge->emoji }}</span>{{ __($badge->name) }}</span>
                             @endforeach
                             @if ($isOwnProfile)
                                 <a href="{{ route('challenges.index') }}" class="badge-chip">🎯 {{ $profileBadges->isEmpty() ? __('Earn your first badge') : __('Challenges') }}</a>
-                                <a href="{{ route('year.show', $profile->username) }}" class="badge-chip badge-chip--year">✨ {{ now()->year }} in books</a>
+                                <a href="{{ route('year.show', $profile->username) }}" class="badge-chip badge-chip--year">{{ __('✨ :year in books', ['year' => now()->year]) }}</a>
                             @endif
                         </div>
                     @endif
                 </div>
                 <dl class="grid grid-cols-3 gap-2 text-center">
-                    @foreach (['Posts' => [$profile->posts_count, null], 'Followers' => [$profile->followers_count, route('users.followers', $profile->username)], 'Following' => [$profile->following_count, route('users.following', $profile->username)]] as $label => [$value, $link])
+                    @foreach ([__('Posts') => [$profile->posts_count, null], __('Followers') => [$profile->followers_count, route('users.followers', $profile->username)], __('Following') => [$profile->following_count, route('users.following', $profile->username)]] as $label => [$value, $link])
                         <div class="relative rounded-2xl bg-parchment/70 px-4 py-2.5 dark:bg-white/5 {{ $link ? 'transition hover:bg-parchment dark:hover:bg-white/10' : '' }}">
                             <dd class="font-display text-3xl text-ink dark:text-[#f4e9e2] font-bold">@if ($link)<a href="{{ $link }}" class="after:absolute after:inset-0 after:rounded-2xl">{{ $value }}</a>@else{{ $value }}@endif</dd>
                             <dt class="font-hand text-lg leading-none text-tan">{{ $label }}</dt>

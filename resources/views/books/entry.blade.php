@@ -1,9 +1,9 @@
 @php($editing = $book->exists)
 <x-app-layout>
-    <x-slot name="title">{{ $editing ? __('Edit “') . $book->title . '”' : __('Add a book yourself') }} · Bookworm</x-slot>
+    <x-slot name="title">{{ $editing ? __('Edit “:title”', ['title' => $book->title]) : __('Add a book yourself') }} · Bookworm</x-slot>
     <x-slot name="header">
-        <x-page-header :eyebrow="$editing ? 'A book you added' : 'Not in the search?'" :title="$editing ? 'Edit book details' : 'Add a book yourself'"
-            :subtitle="$editing ? 'Fix a typo, add a cover or more details. Changes show for every reader.' : 'Self-published, very new, or a local edition? Add it here and it joins Bookworm for every reader.'" />
+        <x-page-header :eyebrow="$editing ? __('A book you added') : __('Not in the search?')" :title="$editing ? __('Edit book details') : __('Add a book yourself')"
+            :subtitle="$editing ? __('Fix a typo, add a cover or more details. Changes show for every reader.') : __('Self-published, very new, or a local edition? Add it here and it joins Bookworm for every reader.')" />
     </x-slot>
 
     <div class="page-section">
@@ -17,9 +17,9 @@
             <div>
                 <p class="text-sm font-semibold text-ink dark:text-[#F4E9E2]">{{ __('Cover') }}</p>
                 <label class="book-entry__cover mt-2" :class="preview && ! removed ? 'has-image' : ''">
-                    <img x-show="preview && ! removed" :src="preview" alt="Cover preview" x-cloak>
+                    <img x-show="preview && ! removed" :src="preview" alt="{{ __('Cover preview') }}" x-cloak>
                     <span class="book-entry__blank" x-show="! preview || removed">
-                        <b x-text="title || 'Your book'"></b>
+                        <b x-text="title || @js(__('Your book'))"></b>
                         <small x-text="author || ''"></small>
                         <em>{{ __('📷 Add a cover photo') }}</em>
                     </span>
@@ -38,35 +38,35 @@
             {{-- Details --}}
             <div class="space-y-5">
                 <div>
-                    <x-input-label for="title" value="Title" />
+                    <x-input-label for="title" :value="__('Title')" />
                     <x-text-input id="title" name="title" class="mt-1 block w-full" required maxlength="250" x-model="title" autofocus />
                     <x-input-error :messages="$errors->get('title')" class="mt-2" />
                 </div>
                 <div>
-                    <x-input-label for="author_name" value="Author" />
-                    <x-text-input id="author_name" name="author_name" class="mt-1 block w-full" maxlength="250" x-model="author" placeholder="First and last name" />
+                    <x-input-label for="author_name" :value="__('Author')" />
+                    <x-text-input id="author_name" name="author_name" class="mt-1 block w-full" maxlength="250" x-model="author" :placeholder="__('First and last name')" />
                     <x-input-error :messages="$errors->get('author_name')" class="mt-2" />
                 </div>
                 <div class="grid gap-5 sm:grid-cols-3">
                     <div>
-                        <x-input-label for="first_publish_year" value="Year published" />
+                        <x-input-label for="first_publish_year" :value="__('Year published')" />
                         <x-text-input id="first_publish_year" name="first_publish_year" type="number" inputmode="numeric" min="1" max="{{ now()->year + 2 }}" class="mt-1 block w-full" :value="old('first_publish_year', $book->first_publish_year)" />
                         <x-input-error :messages="$errors->get('first_publish_year')" class="mt-2" />
                     </div>
                     <div>
-                        <x-input-label for="page_count" value="Pages" />
+                        <x-input-label for="page_count" :value="__('Pages')" />
                         <x-text-input id="page_count" name="page_count" type="number" inputmode="numeric" min="1" max="20000" class="mt-1 block w-full" :value="old('page_count', $book->page_count)" />
                         <x-input-error :messages="$errors->get('page_count')" class="mt-2" />
                     </div>
                     <div>
-                        <x-input-label for="isbn" value="ISBN" />
-                        <x-text-input id="isbn" name="isbn" inputmode="numeric" class="mt-1 block w-full" :value="old('isbn', $book->isbn)" placeholder="10 or 13 digits" />
+                        <x-input-label for="isbn" :value="__('ISBN')" />
+                        <x-text-input id="isbn" name="isbn" inputmode="numeric" class="mt-1 block w-full" :value="old('isbn', $book->isbn)" :placeholder="__('10 or 13 digits')" />
                         <x-input-error :messages="$errors->get('isbn')" class="mt-2" />
                     </div>
                 </div>
                 <div>
-                    <x-input-label for="description" value="About the book" />
-                    <textarea id="description" name="description" rows="4" maxlength="2000" class="bw-input mt-1 block w-full" placeholder="A sentence or two, no spoilers.">{{ old('description', $book->description) }}</textarea>
+                    <x-input-label for="description" :value="__('About the book')" />
+                    <textarea id="description" name="description" rows="4" maxlength="2000" class="bw-input mt-1 block w-full" placeholder="{{ __('A sentence or two, no spoilers.') }}">{{ old('description', $book->description) }}</textarea>
                     <x-input-error :messages="$errors->get('description')" class="mt-2" />
                 </div>
 

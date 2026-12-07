@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\User;
 use App\Support\Push;
+use Closure;
 use Illuminate\Notifications\Notification;
 
 /**
@@ -42,6 +43,7 @@ class BookwormNotification extends Notification
     /** Send unless the recipient is the one who did the thing. */
     /** Groups readers can switch off in Settings: group => [label, kinds]. Reports and account notices always go through. */
     public const GROUPS = [
+        // Labels are English keys: show them with __().
         'likes' => ['Likes on my posts', ['like']],
         'comments' => ['Replies and sticky notes', ['comment', 'note']],
         'follows' => ['New followers and follow requests', ['follow']],
@@ -62,19 +64,42 @@ class BookwormNotification extends Notification
     }
 
     /** Tell every admin (new reports, help requests). */
-    public static function toAdmins(string $message, string $url): void
+    public static function toAdmins(string|Closure $message, string $url): void
     {
         User::where('is_admin', true)->get()->each(fn (User $admin) => self::send($admin, 'report', $message, $url));
     }
 
-    public static function send(?User $to, string $kind, string $message, string $url, ?User $actor = null): void
+    /**
+     * The message is stored as text, so write it in the recipient's language: pass a closure
+     * (fn () => __('…', [...])) and it runs with the recipient's locale switched on.
+     */
+    public static function send(?User $to, string $kind, string|Closure $message, string $url, ?User $actor = null): void
     {
         if (! $to || ! $to->wantsNotification($kind) || ($actor && $to->is($actor)) || ($actor && $to->isBlockedWith($actor))) {
             return;
         }
 
+        $message = self::inLocaleOf($to, $message);
+
         $to->notify(new self($kind, $message, $url, $actor));
         // Push services can be slow: talk to them from the queue, not during the reader's request.
         dispatch(fn () => Push::toUser($to, 'Bookworm', $message, $url, $kind));
+    }
+
+    /** Run $message (if it is a closure) in the reader's own language and return the text. */
+    public static function inLocaleOf(?User $user, string|Closure $message): string
+    {
+        if (is_string($message)) {
+            return $message;
+        }
+
+        $previous = app()->getLocale();
+        app()->setLocale($user?->locale ?: config('app.locale'));
+
+        try {
+            return $message();
+        } finally {
+            app()->setLocale($previous);
+        }
     }
 }

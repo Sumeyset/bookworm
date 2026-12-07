@@ -25,7 +25,7 @@
                         @endif
                     </a>
                 @else
-                    <p class="dm-bubble dm-bubble--muted">This post was deleted.</p>
+                    <p class="dm-bubble dm-bubble--muted">{{ __('This post was deleted.') }}</p>
                 @endif
             @endif
             @php
@@ -45,7 +45,7 @@
             @endif
             @if ($audio)
                 <div class="dm-voice" data-dm-voice data-src="{{ $audio->url() }}" data-duration="{{ $audio->duration }}">
-                    <button type="button" class="dm-voice__play" data-dm-voice-play aria-label="Play voice message">
+                    <button type="button" class="dm-voice__play" data-dm-voice-play aria-label="{{ __('Play voice message') }}">
                         <svg class="dm-voice__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                         <svg class="dm-voice__icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
                     </button>
@@ -60,7 +60,7 @@
                     <span class="dm-file__icon" aria-hidden="true">{{ Str::upper(Str::limit(pathinfo($file->original_name, PATHINFO_EXTENSION) ?: 'FILE', 4, '')) }}</span>
                     <span class="min-w-0">
                         <span class="dm-file__name">{{ $file->original_name }}</span>
-                        <span class="dm-file__meta">{{ $file->sizeLabel() }} · Download</span>
+                        <span class="dm-file__meta">{{ __(':size_label · Download', ['size_label' => $file->sizeLabel()]) }}</span>
                     </span>
                 </a>
             @endforeach
@@ -68,9 +68,9 @@
                 <p class="dm-bubble" title="{{ $message->created_at->translatedFormat('j M Y, H:i') }}">{{ $message->body }}</p>
             @endif
             @if ($mine)
-                <form method="POST" action="{{ route('messages.unsend', $message) }}" class="dm-unsend" data-confirm="Unsend this message? It’s removed for everyone.">
+                <form method="POST" action="{{ route('messages.unsend', $message) }}" class="dm-unsend" data-confirm="{{ __('Unsend this message? It’s removed for everyone.') }}">
                     @csrf @method('DELETE')
-                    <button type="submit">Unsend</button>
+                    <button type="submit">{{ __('Unsend') }}</button>
                 </form>
             @endif
         </div>
