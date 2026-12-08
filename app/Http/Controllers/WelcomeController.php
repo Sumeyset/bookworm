@@ -26,7 +26,13 @@ class WelcomeController extends Controller
         // again (it used to block every page load for up to 8 seconds).
         $quote = Cache::get('zenquotes:today');
 
-        if ($quote === null && ! Cache::has('zenquotes:unavailable')) {
+        // ZenQuotes only speaks English; in other languages the quote comes from Bookworm's own translated shelf.
+        $english = app()->getLocale() === 'en';
+        if (! $english) {
+            $quote = null;
+        }
+
+        if ($english && $quote === null && ! Cache::has('zenquotes:unavailable')) {
             try {
                 $quotes = Http::timeout(2)->connectTimeout(2)
                     ->get('https://zenquotes.io/api/today')

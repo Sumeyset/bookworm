@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\ReadingQuotes;
+
 /** Every translation file covers the same strings and keeps their :placeholders. */
 function langFile(string $locale): array
 {
@@ -39,6 +41,39 @@ test('the Bookworm name is never translated', function () {
             if (stripos($key, 'bookworm') !== false) {
                 expect(str_contains($value, 'Bookworm'))->toBeTrue("{$locale}: {$key}");
             }
+        }
+    }
+});
+
+test('every string the pages ask for has a translation', function () {
+    $root = dirname(__DIR__, 2);
+    $az = langFile('az');
+    $missing = [];
+    foreach (['resources/views', 'app'] as $dir) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$dir}")) as $file) {
+            if (! str_ends_with($file, '.php')) {
+                continue;
+            }
+            preg_match_all('/(?:__|trans_choice|@lang)\(\s*(\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\$]|\\\\.)*")/s', file_get_contents($file), $m);
+            foreach ($m[1] as $literal) {
+                $key = $literal[0] === '"'
+                    ? stripcslashes(substr($literal, 1, -1))
+                    : str_replace(["\\'", '\\\\'], ["'", '\\'], substr($literal, 1, -1));
+                if (! preg_match('/^[a-z_]+\.[a-z_.]+$/', $key) && ! array_key_exists($key, $az)) {
+                    $missing[] = $key . '  (' . str_replace($root . '/', '', $file) . ')';
+                }
+            }
+        }
+    }
+
+    expect(array_unique($missing))->toBe([]);
+});
+
+test('every reading quote and its author is translated', function () {
+    foreach (['az', 'tr', 'ru'] as $locale) {
+        $strings = langFile($locale);
+        foreach (ReadingQuotes::QUOTES as [$text, $author]) {
+            expect(array_key_exists($text, $strings) && array_key_exists($author, $strings))->toBeTrue("{$locale}: {$text}");
         }
     }
 });

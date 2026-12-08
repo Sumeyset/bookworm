@@ -8,8 +8,9 @@
         <div class="relative grid grid-cols-2 gap-x-6 gap-y-9 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[1.3fr_1fr_1fr_1fr] lg:gap-8 lg:py-14">
             <div class="col-span-2 max-w-sm lg:col-span-1">
                 <x-logo variant="full" tone="light" size="lg" />
-                <p class="mt-6 font-serif text-xl italic leading-snug text-[#FFF8EF] sm:text-2xl">{{ __('“There is no Frigate like a Book / To take us Lands away.”') }}</p>
-                <p class="mt-2 font-hand text-xl text-[#F2C38B]">{{ __('— Emily Dickinson') }}</p>
+                @php $footerQuote = \App\Support\ReadingQuotes::random(); @endphp
+                <blockquote class="mt-6 font-serif text-xl italic leading-snug text-[#FFF8EF] sm:text-2xl">“{{ $footerQuote['text'] }}”</blockquote>
+                <p class="mt-2 font-hand text-xl text-[#F2C38B]">— {{ $footerQuote['author'] }}</p>
             </div>
 
             @auth
@@ -25,7 +26,7 @@
                         ],
                         __('Your shelf') => [
                             [__('My shelf'), route('users.show', auth()->user()->username)],
-                            [now()->year . ' in books', route('year.show', auth()->user()->username)],
+                            [__(':year in books', ['year' => now()->year]), route('year.show', auth()->user()->username)],
                             ['Import books', route('import.show')],
                             ['Settings', route('profile.edit')],
                         ],
@@ -53,7 +54,7 @@
                     <p class="text-xs font-semibold uppercase tracking-[0.22em] text-[#F2C38B]/80">{{ $heading }}</p>
                     <ul class="mt-4 space-y-2.5">
                         @foreach ($links as [$label, $url])
-                            <li><a href="{{ $url }}" class="focus-ring rounded text-sm text-[#F4E9E2]/80 transition hover:text-[#FFF8EF] hover:underline hover:decoration-gold/70 hover:underline-offset-4">{{ $label }}</a></li>
+                            <li><a href="{{ $url }}" class="focus-ring rounded text-sm text-[#F4E9E2]/80 transition hover:text-[#FFF8EF] hover:underline hover:decoration-gold/70 hover:underline-offset-4">{{ __($label) }}</a></li>
                         @endforeach
                     </ul>
                 </nav>
