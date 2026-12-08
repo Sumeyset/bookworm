@@ -655,6 +655,14 @@ html.no-snow .festive-snow { display: none; }
     font-size: 0.9rem;
 }
 .festive-banner__icon { font-size: 1.6rem; line-height: 1; }
+/* The words get a real width before the buttons; on a phone the buttons drop to their own row. */
+.festive-banner__inner > p { flex: 1 1 15rem; }
+@media (max-width: 639px) {
+    .festive-banner__inner { position: relative; padding-right: 2.75rem; }
+    .festive-banner__icon { display: none; }
+    .festive-banner__close { position: absolute; top: 0.6rem; right: 0.6rem; }
+    .festive-banner__inner > div { justify-content: flex-start; }
+}
 .festive-banner__text { display: block; opacity: 0.9; }
 .festive-banner__link {
     border-radius: 999px;

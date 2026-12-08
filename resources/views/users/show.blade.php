@@ -126,28 +126,27 @@
                     <x-empty-state :title="$isOwnProfile ? __('No books match') : __('No shared reviews yet')" :message="$isOwnProfile ? __('Try a different search or filter.') : __('Books this reader reviews will appear here.')" />
                 @endif
             @else
-                <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                {{-- A bookshop-style grid: the cover on top at full width, the words underneath, so nothing gets squeezed on a phone. --}}
+                <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                     @foreach ($bookshelf as $item)
                         @php($book = $item->book)
-                        <li class="bw-card group flex gap-3 p-3 transition hover:-translate-y-0.5">
-                            <a href="{{ route('books.show', $book) }}" class="shrink-0">
+                        <li class="group min-w-0">
+                            <a href="{{ route('books.show', $book) }}" class="focus-ring relative block rounded-lg transition group-hover:-translate-y-0.5">
                                 @if ($book->cover_url)
-                                    <img src="{{ $book->cover_src }}" data-cover-fallback="{{ Str::limit($book->title, 40) }}" alt="Cover of {{ $book->title }}" loading="lazy" decoding="async" width="64" height="96" class="aspect-[2/3] w-16 rounded-md object-cover shadow-md">
+                                    <img src="{{ $book->cover_src }}" data-cover-fallback="{{ Str::limit($book->title, 40) }}" alt="{{ __('Cover of :title', ['title' => $book->title]) }}" loading="lazy" decoding="async" width="200" height="300" class="aspect-[2/3] w-full rounded-lg object-cover shadow-[0_12px_24px_-14px_rgba(60,20,30,0.7)]">
                                 @else
-                                    <span class="flex aspect-[2/3] w-16 items-center justify-center rounded-md bg-gradient-to-br from-burgundy to-burgundy-deep p-1 text-center font-serif text-[10px] text-[#FFF8EF]">{{ Str::limit($book->title, 30) }}</span>
+                                    <span class="flex aspect-[2/3] w-full items-center justify-center rounded-lg bg-gradient-to-br from-burgundy to-burgundy-deep p-3 text-center font-serif text-sm leading-snug text-[#FFF8EF] shadow-[0_12px_24px_-14px_rgba(60,20,30,0.7)]">{{ Str::limit($book->title, 40) }}</span>
                                 @endif
+                                <span class="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-[#FFF8EF]/95 px-2 py-0.5 text-[11px] font-semibold text-walnut shadow-sm backdrop-blur dark:bg-[#2a1a1e]/90 dark:text-[#e3d3ca]">{{ $shelfStatuses[$item->status] ?? __('On shelf') }}</span>
                             </a>
-                            <div class="min-w-0">
-                                <a href="{{ route('books.show', $book) }}" class="focus-ring line-clamp-2 font-serif text-base font-semibold leading-5 text-ink hover:text-burgundy dark:text-[#f4e9e2]">{{ $book->title }}</a>
-                                <p class="mt-0.5 truncate text-xs text-tan">{{ $book->author_name ?? __('Unknown author') }}</p>
-                                <p class="mt-2 inline-flex rounded-full bg-parchment px-2 py-0.5 text-[11px] font-semibold text-walnut dark:bg-white/10 dark:text-[#e3d3ca]">{{ $shelfStatuses[$item->status] ?? __('On shelf') }}</p>
-                                @if ($item->rating)
-                                    <div class="mt-1.5"><x-star-display :rating="$item->rating" /></div>
-                                @endif
-                                @if ($item->review_body)
-                                    <p class="mt-1 line-clamp-2 font-serif text-xs italic text-walnut dark:text-[#d4c2b9]">{{ $item->review_body }}</p>
-                                @endif
-                            </div>
+                            <a href="{{ route('books.show', $book) }}" class="focus-ring mt-2.5 line-clamp-2 font-serif text-[15px] font-semibold leading-5 text-ink hover:text-burgundy dark:text-[#f4e9e2]">{{ $book->title }}</a>
+                            <p class="mt-0.5 truncate text-xs text-tan">{{ $book->author_name ?? __('Unknown author') }}</p>
+                            @if ($item->rating)
+                                <div class="mt-1 origin-left scale-90"><x-star-display :rating="$item->rating" /></div>
+                            @endif
+                            @if ($item->review_body)
+                                <p class="mt-1 line-clamp-2 font-serif text-xs italic text-walnut dark:text-[#d4c2b9]">{{ $item->review_body }}</p>
+                            @endif
                         </li>
                     @endforeach
                 </ul>
