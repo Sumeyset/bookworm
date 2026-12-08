@@ -7,6 +7,7 @@ use App\Models\Like;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Collection;
 
 /** Likes and comments, shared by posts and reviews. */
 trait HasReactions
@@ -40,7 +41,7 @@ trait HasReactions
     }
 
     /** The loaded replies in reading order (oldest first), whether or not they were limited to the newest few. */
-    public function inlineReplies(): \Illuminate\Support\Collection
+    public function inlineReplies(): Collection
     {
         return $this->comments->sortBy([['created_at', 'asc'], ['id', 'asc']])->values();
     }
