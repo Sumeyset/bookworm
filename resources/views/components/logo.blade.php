@@ -23,7 +23,7 @@
         <picture>
             <source srcset="{{ asset('images/brand/bookworm-logo.webp') }}" type="image/webp">
             <img translate="no" src="{{ asset('images/brand/bookworm-logo.png') }}" alt="{{ __('Bookworm — Living library') }}" width="560" height="560" decoding="async"
-                 class="absolute max-w-none" style="width: 117.65%; left: -8.82%; top: -8.82%;">
+                 class="notranslate absolute max-w-none" style="width: 117.65%; left: -8.82%; top: -8.82%;">
         </picture>
     </span>
 @else

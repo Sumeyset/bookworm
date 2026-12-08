@@ -63,7 +63,7 @@ class KeepBrandName
                 continue;
             }
             if ($raw === null && str_contains($part, 'Bookworm')) {
-                $parts[$i] = preg_replace('/\bBookworm\b/', '<span translate="no">Bookworm</span>', $part);
+                $parts[$i] = preg_replace('/\bBookworm\b/', '<span translate="no" class="notranslate">Bookworm</span>', $part);
             }
         }
 
