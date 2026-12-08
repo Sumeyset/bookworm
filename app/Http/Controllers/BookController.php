@@ -105,7 +105,7 @@ class BookController extends Controller
             'count' => (int) $stats->count,
             'myReview' => $book->reviews()->where('user_id', auth()->id())->first(),
             'myShelfItem' => $request->user()->shelfItems()->where('book_id', $book->id)->first(),
-            'shelfStatuses' => UserBookShelf::STATUSES,
+            'shelfStatuses' => UserBookShelf::statusLabels(),
             'myPdfs' => $request->user()->bookPdfs()->where('book_id', $book->id)->latest()->get(),
             'quotes' => QuoteCard::query()
                 ->whereHas('highlight.bookPdf', fn ($pdfs) => $pdfs->where('book_id', $book->id))

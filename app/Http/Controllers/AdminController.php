@@ -42,12 +42,12 @@ class AdminController extends Controller
 
         return view('admin.index', [
             'stats' => [
-                ['Readers', User::count(), '+' . User::where('created_at', '>=', now()->subWeek())->count() . ' this week'],
-                ['Active this week', ReadingSession::where('read_on', '>=', now()->subWeek()->toDateString())->distinct()->count('user_id'), 'logged reading'],
-                ['Books', Book::count(), Book::whereNull('spine_color')->count() . ' without spine colour'],
-                ['Posts', Post::count(), Post::where('created_at', '>=', now()->subWeek())->count() . ' this week'],
-                ['Open reports', Report::where('status', 'open')->count(), 'waiting for review'],
-                ['Pro readers', User::where('pro_until', '>', now())->count(), Pro::configured() ? ucfirst(Pro::provider()) . ' connected' : 'payments not set up'],
+                [__('Readers'), User::count(), __('+:count this week', ['count' => User::where('created_at', '>=', now()->subWeek())->count()])],
+                [__('Active this week'), ReadingSession::where('read_on', '>=', now()->subWeek()->toDateString())->distinct()->count('user_id'), __('logged reading')],
+                [__('Books'), Book::count(), __(':count without spine colour', ['count' => Book::whereNull('spine_color')->count()])],
+                [__('Posts'), Post::count(), __('+:count this week', ['count' => Post::where('created_at', '>=', now()->subWeek())->count()])],
+                [__('Open reports'), Report::where('status', 'open')->count(), __('waiting for review')],
+                [__('Pro readers'), User::where('pro_until', '>', now())->count(), Pro::configured() ? __(':provider connected', ['provider' => ucfirst(Pro::provider())]) : __('payments not set up')],
             ],
             'chart' => $chart,
             'chartMax' => max(1, $chart->max('signups'), $chart->max('readers')),

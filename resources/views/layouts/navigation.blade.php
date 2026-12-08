@@ -64,7 +64,7 @@
 
                     {{-- Now reading --}}
                     @if ($readingNow)
-                        <a href="{{ route('books.show', $readingNow->book) }}" class="focus-ring group/now hidden items-center gap-2.5 rounded-full bg-black/15 py-1 pl-1 pr-3.5 ring-1 ring-inset ring-white/10 transition hover:bg-black/25 2xl:inline-flex" title="Continue reading {{ $readingNow->book->title }}">
+                        <a href="{{ route('books.show', $readingNow->book) }}" class="focus-ring group/now hidden items-center gap-2.5 rounded-full bg-black/15 py-1 pl-1 pr-3.5 ring-1 ring-inset ring-white/10 transition hover:bg-black/25 2xl:inline-flex" title="{{ __('Continue reading :title', ['title' => $readingNow->book->title]) }}">
                             <span class="relative h-9 w-9 shrink-0">
                                 <svg class="absolute inset-0 h-9 w-9 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
                                     <circle cx="18" cy="18" r="16" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2.5"/>
@@ -89,7 +89,7 @@
                     </a>
 
                     {{-- Messages --}}
-                    <a href="{{ route('messages.index') }}" class="focus-ring relative flex h-10 w-10 items-center justify-center rounded-full text-[#fff8ef] transition hover:bg-white/10" aria-label="Messages{{ $unreadMessages ? ' (' . $unreadMessages . ' unread)' : '' }}" title="{{ __('Messages') }}">
+                    <a href="{{ route('messages.index') }}" class="focus-ring relative flex h-10 w-10 items-center justify-center rounded-full text-[#fff8ef] transition hover:bg-white/10" aria-label="{{ $unreadMessages ? __('Messages (:count unread)', ['count' => $unreadMessages]) : __('Messages') }}" title="{{ __('Messages') }}">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 3.5 10.6 13.4M21.5 3.5 14.6 21l-4-7.6-7.6-4 18.5-5.9Z"/></svg>
                         <span data-dm-badge @if (! $unreadMessages) hidden @endif class="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F2C38B] px-1 text-[10px] font-bold text-burgundy-deep ring-2 ring-burgundy-deep">{{ $unreadMessages > 9 ? '9+' : $unreadMessages }}</span>
                     </a>
@@ -139,8 +139,8 @@
                             </div>
                             @foreach ([
                                 [__('My shelf'), route('users.show', Auth::user()->username)],
-                                [now()->year . ' in books', route('year.show', Auth::user()->username)],
-                                ['🌰 ' . number_format(Auth::user()->acorns) . ' acorns · Tree shop', route('shop.index')],
+                                [__(':year in books', ['year' => now()->year]), route('year.show', Auth::user()->username)],
+                                ['🌰 ' . __(':count acorns · Tree shop', ['count' => number_format(Auth::user()->acorns)]), route('shop.index')],
                                 [__('🎯 Reading challenges'), route('challenges.index')],
                                 [__('📊 Reading insights'), route('insights.show')],
                                 [Auth::user()->isPro() ? __('✦ Your Pro') : __('✦ Bookworm Pro'), route('pro.show')],
@@ -151,9 +151,9 @@
                                 [__('Import books'), route('import.show')],
                                 [__('Reading preferences'), route('onboarding.show')],
                                 [__('Profile settings'), route('profile.edit')],
-                                ...(Auth::user()->is_private ? [['🔒 Follow requests', route('follow-requests.index')]] : []),
+                                ...(Auth::user()->is_private ? [[__('🔒 Follow requests'), route('follow-requests.index')]] : []),
                                 [__('💬 Help & feedback'), route('help.show')],
-                                ...(Auth::user()->is_admin ? [['🛡️ Admin dashboard', route('admin.index')], ['🛡️ Reports (admin)', route('admin.reports')]] : []),
+                                ...(Auth::user()->is_admin ? [[__('🛡️ Admin dashboard'), route('admin.index')], [__('🛡️ Reports (admin)'), route('admin.reports')]] : []),
                             ] as [$label, $url])
                                 <a href="{{ $url }}" class="focus-ring group/item mt-1 flex items-center justify-between rounded-xl px-3 py-2.5 text-sm text-walnut transition hover:bg-parchment hover:text-burgundy dark:text-[#e3d3ca] dark:hover:bg-[#382329] dark:hover:text-[#F4E9E2]"><span>{{ $label }}</span> <span aria-hidden="true" class="text-tan transition group-hover/item:translate-x-0.5">&rarr;</span></a>
                             @endforeach
@@ -197,7 +197,7 @@
                     ['My bookshelf', route('users.show', Auth::user()->username), '🌳', 'tree shelf bookshelf my library', 'green'],
                     ['Reading challenges', route('challenges.index'), '🎯', 'challenges badges monthly goals achievements', 'rose'],
                     ['Reading insights', route('insights.show'), '📊', 'insights stats statistics habits pace authors pro', 'gold'],
-                    [now()->year . ' in books', route('year.show', Auth::user()->username), '✨', 'year recap wrapped stats story', 'gold'],
+                    [__(':year in books', ['year' => now()->year]), route('year.show', Auth::user()->username), '✨', 'year recap wrapped stats story', 'gold'],
                     ['Tree shop', route('shop.index'), '🌰', 'shop acorns coins decorations tree store', 'gold'],
                     ['Search books', route('books.index'), '📚', 'books find add discover', 'blue'],
                 ],
@@ -250,8 +250,9 @@
             @foreach ($paletteGroups as $group => $links)
                 <li class="bw-palette__group" data-palette-heading>{{ $group }}</li>
                 @foreach ($links as [$label, $url, $emoji, $keywords, $tone])
-                    <li data-palette-entry data-keywords="{{ Str::lower($label . ' ' . $keywords) }}">
-                        <a href="{{ $url }}" class="bw-palette__item"><span class="bw-palette__icon bw-palette__icon--{{ $tone }}">{{ $emoji }}</span><span class="min-w-0 truncate">{{ $label }}</span><span class="bw-palette__go" aria-hidden="true">{{ __('Jump ↵') }}</span></a>
+                    {{-- Found by its name in the reader's language, and by the English keywords too. --}}
+                    <li data-palette-entry data-keywords="{{ Str::lower(__($label) . ' ' . $label . ' ' . $keywords) }}">
+                        <a href="{{ $url }}" class="bw-palette__item"><span class="bw-palette__icon bw-palette__icon--{{ $tone }}">{{ $emoji }}</span><span class="min-w-0 truncate">{{ __($label) }}</span><span class="bw-palette__go" aria-hidden="true">{{ __('Jump ↵') }}</span></a>
                     </li>
                 @endforeach
             @endforeach

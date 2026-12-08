@@ -26,7 +26,7 @@
                                     <span class="shrink-0 rounded-full bg-[#fff1d6] px-2.5 py-0.5 text-xs font-semibold text-[#8a5a12] dark:bg-white/10 dark:text-[#f2c38b]">🌰 {{ $c['acorns'] }}</span>
                                 </div>
                                 <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ __($c['description']) }}</p>
-                                <div class="challenge-card__bar mt-3" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $c['goal'] }}" aria-valuenow="{{ $c['progress'] }}" aria-label="{{ __($c['name']) }} progress">
+                                <div class="challenge-card__bar mt-3" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $c['goal'] }}" aria-valuenow="{{ $c['progress'] }}" aria-label="{{ __(':name progress', ['name' => __($c['name'])]) }}">
                                     <span style="width: {{ $pct }}%"></span>
                                 </div>
                                 <p class="mt-1.5 text-xs font-semibold text-tan">
@@ -41,17 +41,17 @@
                     </article>
                 @endforeach
             </div>
-            <p class="mt-4 text-sm text-tan">{{ __('Next month:') }} {{ $nextMonth->map(fn ($c) => $c[1] . ' ' . $c[0])->implode(' · ') }}</p>
+            <p class="mt-4 text-sm text-tan">{{ __('Next month:') }} {{ $nextMonth->map(fn ($c) => $c[1] . ' ' . __($c[0]))->implode(' · ') }}</p>
         </section>
 
         <section aria-labelledby="milestones">
             <h2 id="milestones" class="mb-4 font-display text-3xl font-bold text-ink dark:text-[#f4e9e2]">{{ __('Milestones') }}</h2>
             <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 @foreach ($milestones as $m)
-                    <li class="badge-tile {{ $m['earned'] ? '' : 'is-locked' }}" title="{{ $m['description'] }}">
+                    <li class="badge-tile {{ $m['earned'] ? '' : 'is-locked' }}" title="{{ __($m['description']) }}">
                         <span class="badge-tile__emoji" aria-hidden="true">{{ $m['emoji'] }}</span>
-                        <span class="badge-tile__name">{{ $m['name'] }}</span>
-                        <span class="badge-tile__desc">{{ $m['earned'] ? $m['description'] : __('Locked · ') . $m['description'] }}</span>
+                        <span class="badge-tile__name">{{ __($m['name']) }}</span>
+                        <span class="badge-tile__desc">{{ $m['earned'] ? __($m['description']) : __('Locked · ') . __($m['description']) }}</span>
                     </li>
                 @endforeach
             </ul>

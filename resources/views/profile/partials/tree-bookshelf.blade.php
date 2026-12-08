@@ -67,7 +67,7 @@
             <div class="shelf-hub__actions">
                 <button type="button" class="shelf-hub__action" data-open-shelf-styles>
                     <span class="shelf-hub__thumb" style="background-image: url('{{ \App\Support\StaticAsset::url($styleThumb) }}')" aria-hidden="true"></span>
-                    <span class="min-w-0"><span class="shelf-hub__label">{{ __('Shelf style') }}</span><span class="shelf-hub__sub">{{ $shelfStyle['name'] }}</span></span>
+                    <span class="min-w-0"><span class="shelf-hub__label">{{ __('Shelf style') }}</span><span class="shelf-hub__sub">{{ __($shelfStyle['name']) }}</span></span>
                 </button>
                 <a href="{{ route('shop.index') }}" class="shelf-hub__action">
                     <span class="shelf-hub__icon shelf-hub__icon--acorn" aria-hidden="true">🌰</span>

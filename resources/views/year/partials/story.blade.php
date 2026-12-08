@@ -8,7 +8,7 @@
     $novels = round($recap['pages'] / 320, 1);
     $slides = [];
 @endphp
-<div class="year-story" data-year-story hidden role="dialog" aria-modal="true" aria-label="{{ $firstName }}’s {{ $recap['year'] }} in books">
+<div class="year-story" data-year-story hidden role="dialog" aria-modal="true" aria-label="{{ __(':name’s :year in books', ['name' => $firstName, 'year' => $recap['year']]) }}">
     <div class="year-story__bars" aria-hidden="true"></div>
     <button type="button" class="year-story__close" data-story-close aria-label="{{ __('Close story') }}">✕</button>
 

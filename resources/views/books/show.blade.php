@@ -357,7 +357,7 @@
                                         {{ __('Read') }}<span class="sr-only"> {{ $pdf->original_name }}</span>
                                     </a>
                                     <div class="relative shrink-0">
-                                        <button type="button" @click="menu = !menu" @click.outside="menu = false" class="ig-icon !h-8 !w-8" :aria-expanded="menu" aria-label="More options for {{ $pdf->original_name }}">
+                                        <button type="button" @click="menu = !menu" @click.outside="menu = false" class="ig-icon !h-8 !w-8" :aria-expanded="menu" aria-label="{{ __('More options for :name', ['name' => $pdf->original_name]) }}">
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>
                                         </button>
                                         <div x-show="menu" x-cloak x-transition.origin.top.right class="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-2xl border border-warmborder bg-paper py-1 text-sm shadow-xl dark:border-[#4B3035] dark:bg-raised">

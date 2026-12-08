@@ -240,7 +240,7 @@ class UserController extends Controller
             'profile' => $user,
             'posts' => $posts,
             'bookshelf' => $bookshelf,
-            'shelfStatuses' => UserBookShelf::STATUSES,
+            'shelfStatuses' => UserBookShelf::statusLabels(),
             'shelfStatus' => $status,
             'shelfQuery' => $query,
             'shelfSort' => $sort,

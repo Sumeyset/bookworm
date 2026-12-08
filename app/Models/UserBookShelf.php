@@ -19,6 +19,12 @@ class UserBookShelf extends Model
         'read' => 'Read',
     ];
 
+    /** STATUSES in the reader's language, for pages. */
+    public static function statusLabels(): array
+    {
+        return array_map(fn ($label) => __($label), self::STATUSES);
+    }
+
     public const MAX_BOOKS_PER_SHELF = 3;
 
     /** The tree can grow up to this many branches (slots 0..MAX_SHELVES-1). */

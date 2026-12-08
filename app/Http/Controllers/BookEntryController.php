@@ -18,7 +18,7 @@ class BookEntryController extends Controller
     {
         return view('books.entry', [
             'book' => new Book(['title' => Str::limit(trim((string) $request->query('title')), 250, '')]),
-            'statuses' => UserBookShelf::STATUSES,
+            'statuses' => UserBookShelf::statusLabels(),
         ]);
     }
 
@@ -60,7 +60,7 @@ class BookEntryController extends Controller
     {
         abort_unless($book->canBeEditedBy($request->user()), 403);
 
-        return view('books.entry', ['book' => $book, 'statuses' => UserBookShelf::STATUSES]);
+        return view('books.entry', ['book' => $book, 'statuses' => UserBookShelf::statusLabels()]);
     }
 
     public function update(Request $request, Book $book): RedirectResponse

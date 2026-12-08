@@ -21,7 +21,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <span class="mr-1 text-xs font-semibold uppercase tracking-[0.18em] text-tan">{{ auth()->user()->preferred_genres ? __('Explore a favorite kind of story') : __('Try') }}</span>
                 @foreach ($genres as $genre)
-                    <a href="{{ route('books.index', ['q' => $genre]) }}" class="bw-chip">{{ $genre }}</a>
+                    <a href="{{ route('books.index', ['q' => $genre]) }}" class="bw-chip">{{ __($genre) }}</a>
                 @endforeach
             </div>
         </div>

@@ -55,7 +55,7 @@
         {{-- Stat tiles --}}
         <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             @foreach ([
-                ['Books finished', $recap['books'], $recap['goal'] ? $goalPercent . '% of a ' . $recap['goal'] . '-book goal' : null],
+                [__('Books finished'), $recap['books'], $recap['goal'] ? __(':percent% of a :goal-book goal', ['percent' => $goalPercent, 'goal' => $recap['goal']]) : null],
                 [__('Pages read'), number_format($recap['pages']), $recap['books'] ? __('about :pages per book', ['pages' => number_format(intdiv($recap['pages'], max(1, $recap['books'])))]) : null],
                 [__('Reading days'), $recap['reading_days'], $recap['longest_streak'] ? trans_choice('longest streak: :count day|longest streak: :count days', $recap['longest_streak']) : null],
                 [__('Average rating'), $recap['average_rating'] ?: '—', $recap['busiest_month'] ? __('busiest month: :month', ['month' => $recap['busiest_month']]) : null],

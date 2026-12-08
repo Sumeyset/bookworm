@@ -265,7 +265,7 @@
                         <p class="eyebrow">{{ __('Design') }}</p>
                         <div class="mt-2 flex flex-wrap gap-2.5" role="radiogroup" aria-label="{{ __('Card design') }}">
                             @foreach (\App\Models\Post::CARD_STYLES as $style)
-                                <button type="button" role="radio" class="qcard-swatch focus-ring" :aria-checked="design === '{{ $style }}'" @click="design = '{{ $style }}'" aria-label="{{ ucfirst($style) }}" title="{{ ucfirst($style) }}">
+                                <button type="button" role="radio" class="qcard-swatch focus-ring" :aria-checked="design === '{{ $style }}'" @click="design = '{{ $style }}'" aria-label="{{ __(ucfirst($style)) }}" title="{{ __(ucfirst($style)) }}">
                                     <span class="qcard qcard--{{ $style }}" aria-hidden="true"></span>
                                 </button>
                             @endforeach
