@@ -15,3 +15,12 @@ test('Bookworm in page text is marked so browsers never translate it', function 
 test('pages come out with the name protected', function () {
     $this->get('/login')->assertOk()->assertSee('<span translate="no" class="notranslate">Bookworm</span>', false);
 });
+
+test('the logo wordmark reads Bookworm in every language', function (string $locale) {
+    $this->withSession(['locale' => $locale])->get('/')
+        ->assertOk()
+        ->assertSee('translate="no">Book<span', false)
+        ->assertSee('">worm</span>', false)
+        ->assertDontSeeText('Kitabqurd')
+        ->assertDontSeeText('Kitapkurd');
+})->with(['az', 'tr', 'ru']);

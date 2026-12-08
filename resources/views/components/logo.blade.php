@@ -36,7 +36,7 @@
 
         @if ($variant === 'full')
             <span class="flex min-w-0 flex-col items-start text-left leading-none">
-                <span class="font-serif text-[1.55rem] font-bold leading-none tracking-tight {{ $isLight ? 'text-[#FFF8EF]' : 'text-ink dark:text-[#FFF8EF]' }}">{{ __('Book') }}<span class="{{ $isLight ? 'text-[#F4A9B8]' : 'text-burgundy dark:text-[#F0A8B4]' }}">{{ __('worm') }}</span></span>
+                <span class="font-serif text-[1.55rem] font-bold leading-none tracking-tight {{ $isLight ? 'text-[#FFF8EF]' : 'text-ink dark:text-[#FFF8EF]' }} notranslate" translate="no">Book<span class="{{ $isLight ? 'text-[#F4A9B8]' : 'text-burgundy dark:text-[#F0A8B4]' }}">worm</span></span>
                 <span class="mt-1.5 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.3em] {{ $isLight ? 'text-[#F1D9C4]/80' : 'text-tan dark:text-[#C7A491]' }}">
                     <span class="h-px w-3 bg-current opacity-60"></span>{{ __('Living library') }}<span class="h-px w-3 bg-current opacity-60"></span>
                 </span>
