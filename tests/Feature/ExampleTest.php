@@ -20,7 +20,7 @@ it('shows the welcome page to signed-out visitors without requesting a quote', f
         ->assertDontSee('Pride and Prejudice')
         ->assertDontSee('Hobbit')
         ->assertSee('Log in')
-        ->assertSee('Join Bookworm')
+        ->assertSeeText('Join Bookworm')
         ->assertSee('Start your shelf');
 
     Http::assertNothingSent();
@@ -50,7 +50,7 @@ it('shows the daily ZenQuotes quote and attribution to signed-in readers', funct
         ->assertSee('max-w-3xl')
         ->assertSee('Welcome, ' . $this->app['auth']->user()->name . '!')
         ->assertDontSee('Welcome, reader.')
-        ->assertDontSee('Join Bookworm');
+        ->assertDontSeeText('Join Bookworm');
 });
 
 it('shows a built-in reading quote when ZenQuotes is unavailable', function () {
@@ -87,5 +87,5 @@ it('shows the books and profile menu to signed-in readers', function () {
         ->assertSee('z-[100]')
         ->assertSee('A reader lives a thousand lives.')
         ->assertDontSee('Dashboard')
-        ->assertDontSee('Join Bookworm');
+        ->assertDontSeeText('Join Bookworm');
 });

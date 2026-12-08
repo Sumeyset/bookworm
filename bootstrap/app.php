@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureEmailVerifiedWhenRequired;
 use App\Http\Middleware\EnsureNotSuspended;
+use App\Http\Middleware\KeepBrandName;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Support\Alerts;
@@ -19,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Suspended accounts are signed out on their next page.
         $middleware->web(append: [EnsureNotSuspended::class, AuthenticateSession::class, EnsureEmailVerifiedWhenRequired::class, SetLocale::class]);
-        $middleware->append(SecurityHeaders::class);
+        $middleware->append([SecurityHeaders::class, KeepBrandName::class]);
         // Trusted proxies come from config/trustedproxy.php (TRUSTED_PROXIES in .env).
         // Stripe signs its webhooks instead of sending a CSRF token.
         $middleware->validateCsrfTokens(except: ['stripe/webhook', 'paddle/webhook']);

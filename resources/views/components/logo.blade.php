@@ -22,7 +22,7 @@
     <span {{ $attributes->class(['relative block aspect-square select-none overflow-hidden rounded-[6%] shadow-[0_24px_50px_-24px_rgba(26,15,18,0.7)]']) }}>
         <picture>
             <source srcset="{{ asset('images/brand/bookworm-logo.webp') }}" type="image/webp">
-            <img src="{{ asset('images/brand/bookworm-logo.png') }}" alt="{{ __('Bookworm — Living library') }}" width="560" height="560" decoding="async"
+            <img translate="no" src="{{ asset('images/brand/bookworm-logo.png') }}" alt="{{ __('Bookworm — Living library') }}" width="560" height="560" decoding="async"
                  class="absolute max-w-none" style="width: 117.65%; left: -8.82%; top: -8.82%;">
         </picture>
     </span>

@@ -7,7 +7,7 @@ test('login screen can be rendered', function () {
 
     $response->assertStatus(200)
         ->assertSee('Bookworm')
-        ->assertSee('Log in to Bookworm');
+        ->assertSeeText('Log in to Bookworm');
 });
 
 test('users can authenticate using the login screen', function () {
@@ -50,6 +50,6 @@ test('users can logout', function () {
         ->assertOk()
         ->assertSee('Bookworm')
         ->assertSee('beautifully shelved.')
-        ->assertSee('Join Bookworm')
+        ->assertSeeText('Join Bookworm')
         ->assertDontSee('A little thought for today');
 });
