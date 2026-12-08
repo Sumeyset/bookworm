@@ -9,7 +9,7 @@ test('the footer speaks the reader’s language and its quote changes', function
         ->assertSeeText('Rəfini qur') // Build your shelf
         ->assertDontSeeText('Build your shelf')
         ->getContent())
-        ->map(fn ($html) => preg_match('/<blockquote class="mt-6[^>]*>(.*?)<\/blockquote>/s', $html, $m) ? $m[1] : null);
+        ->map(fn ($html) => preg_match('/<blockquote class="[^"]*font-serif[^>]*>(.*?)<\/blockquote>/s', $html, $m) ? $m[1] : null);
 
     expect($quotes->filter()->count())->toBe(12)
         ->and($quotes->unique()->count())->toBeGreaterThan(1);
