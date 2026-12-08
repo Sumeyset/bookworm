@@ -119,7 +119,7 @@ ALERT_WEBHOOK_URL=
 # Email (password resets + the weekly email). Free tiers: Brevo, Resend, Mailgun…
 MAIL_MAILER=smtp
 MAIL_HOST=smtp-relay.brevo.com
-MAIL_PORT=587
+MAIL_PORT=2525                 # Netcup blocks outgoing 587 and 465; Brevo also listens on 2525
 MAIL_USERNAME=your-login
 MAIL_PASSWORD=your-smtp-key
 MAIL_FROM_ADDRESS="hello@your-domain.com"   # also shown on the Privacy and Terms pages
