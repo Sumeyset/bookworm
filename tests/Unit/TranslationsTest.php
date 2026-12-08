@@ -32,3 +32,13 @@ test('translations keep their placeholders', function () {
         }
     }
 });
+
+test('the Bookworm name is never translated', function () {
+    foreach (['az', 'tr', 'ru'] as $locale) {
+        foreach (langFile($locale) as $key => $value) {
+            if (stripos($key, 'bookworm') !== false) {
+                expect(str_contains($value, 'Bookworm'))->toBeTrue("{$locale}: {$key}");
+            }
+        }
+    }
+});
