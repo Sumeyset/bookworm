@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if (\App\Support\Season::isChristmas()) data-festive="christmas" @endif class="scroll-smooth">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,6 +35,7 @@
             <div class="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(60rem_22rem_at_15%_-10%,rgba(109,26,43,0.10),transparent_70%),radial-gradient(40rem_20rem_at_95%_0%,rgba(184,137,59,0.12),transparent_70%)] dark:bg-[radial-gradient(60rem_22rem_at_15%_-10%,rgba(163,50,74,0.18),transparent_70%)]" aria-hidden="true"></div>
 
             @include('layouts.navigation')
+            @include('layouts.partials.festive')
 
             @isset($header)
                 <header class="page-shell relative pt-10 sm:pt-14">

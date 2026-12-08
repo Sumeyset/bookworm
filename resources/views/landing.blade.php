@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if (\App\Support\Season::isChristmas()) data-festive="christmas" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,6 +18,7 @@
     <a href="#main" class="skip-link">{{ __('Skip to main content') }}</a>
     <div class="paper-grain min-h-screen overflow-x-hidden">
         @include('layouts.navigation')
+        @include('layouts.partials.festive')
 
         <main id="main" tabindex="-1" class="focus:outline-none">
             @php

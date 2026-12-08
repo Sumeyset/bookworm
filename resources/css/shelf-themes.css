@@ -1591,3 +1591,7 @@ svg.tree-lantern {
 .sticky-notes__swatch--mint { background: #cdf0d9; }
 .sticky-notes__swatch--blue { background: #d3e6ff; }
 
+
+/* A seasonal style out of season: shown, but packed away until it comes back. */
+.shelf-style-card.is-away { cursor: not-allowed; opacity: 0.6; filter: grayscale(0.5); }
+.shelf-style-card.is-away:hover { transform: none; border-color: inherit; }

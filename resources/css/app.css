@@ -581,3 +581,109 @@ body {
     position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
     font-size: .8rem; font-weight: 700; color: #FFF8EF; background: rgb(42 26 29 / .35); text-shadow: 0 1px 2px rgb(0 0 0 / .4);
 }
+
+/* ---------------------------------------------------------------- Christmas season (App\Support\Season) */
+/* Fairy lights along the top of the header. */
+html[data-festive] .bw-header::after {
+    content: "";
+    position: absolute;
+    inset: -5px 1.4rem auto;
+    height: 12px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle, #ffd76a 0 3px, transparent 3.5px) 0 0 / 54px 12px repeat-x,
+        radial-gradient(circle, #ff6b7a 0 3px, transparent 3.5px) 18px 0 / 54px 12px repeat-x,
+        radial-gradient(circle, #8be6a8 0 3px, transparent 3.5px) 36px 0 / 54px 12px repeat-x;
+    filter: drop-shadow(0 0 4px rgb(255 214 140 / 85%));
+    animation: festive-twinkle 1.8s ease-in-out infinite alternate;
+}
+@keyframes festive-twinkle {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+}
+
+/* Gentle snow over the page. Light enough to read through; readers can switch it off. */
+.festive-snow {
+    --flake: rgb(150 178 214 / 80%);
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+}
+.festive-snow::before,
+.festive-snow::after {
+    content: "";
+    position: absolute;
+    inset: -100% 0 0;
+    background-image:
+        radial-gradient(2.5px 2.5px at 20px 30px, var(--flake), transparent),
+        radial-gradient(2px 2px at 90px 120px, var(--flake), transparent),
+        radial-gradient(3px 3px at 160px 60px, var(--flake), transparent),
+        radial-gradient(2px 2px at 230px 170px, var(--flake), transparent);
+    background-size: 260px 220px;
+    animation: festive-snow 22s linear infinite;
+}
+.festive-snow::after {
+    background-size: 380px 320px;
+    opacity: 0.7;
+    animation-duration: 34s;
+}
+@keyframes festive-snow {
+    to { transform: translate3d(40px, 50%, 0); }
+}
+html.no-snow .festive-snow { display: none; }
+.dark .festive-snow { --flake: rgb(255 255 255 / 85%); }
+@media (prefers-reduced-motion: reduce) {
+    .festive-snow { display: none; }
+    html[data-festive] .bw-header::after { animation: none; }
+}
+
+.festive-banner { position: relative; z-index: 2; margin-top: 1rem; }
+.festive-banner[hidden] { display: none; }
+.festive-banner__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    border-radius: 1.25rem;
+    padding: 0.85rem 1rem;
+    color: #fff8ef;
+    background:
+        radial-gradient(90% 160% at 100% 0%, rgb(46 122 78 / 55%), transparent 60%),
+        linear-gradient(110deg, #1f4d36, #2e6a4a 55%, #7a1f33);
+    box-shadow: 0 18px 40px -24px rgb(20 40 30 / 80%), inset 0 1px 0 rgb(255 255 255 / 14%);
+    font-size: 0.9rem;
+}
+.festive-banner__icon { font-size: 1.6rem; line-height: 1; }
+.festive-banner__text { display: block; opacity: 0.9; }
+.festive-banner__link {
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: rgb(255 255 255 / 14%);
+    transition: background 0.2s;
+}
+.festive-banner__link:hover { background: rgb(255 255 255 / 24%); }
+.festive-banner__close { display: grid; place-items: center; height: 2rem; width: 2rem; border-radius: 999px; }
+.festive-banner__close:hover { background: rgb(255 255 255 / 14%); }
+.festive-banner__close svg { height: 1rem; width: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.festive-banner .season-tag { display: inline-flex; background: rgb(255 255 255 / 16%); color: #fff8ef; }
+
+/* "🎄 Christmas only · 12 d 05:43:10" */
+.season-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    padding: 0.15rem 0.55rem;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #1f5a3c;
+    background: #e3f3e8;
+}
+.season-tag time { font-variant-numeric: tabular-nums; }
+.season-tag.is-away { color: #8a5a12; background: #fff1d6; }
+.dark .season-tag { color: #a6e3bb; background: rgb(255 255 255 / 8%); }
+.dark .season-tag.is-away { color: #f2c38b; }

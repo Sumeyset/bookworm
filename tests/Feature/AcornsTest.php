@@ -88,6 +88,7 @@ test('the shop sells decorations, which show on the tree and can be switched off
 });
 
 test('seasonal decorations are only for sale in season', function () {
+    config(['bookworm.christmas.force' => null]);
     expect(Acorns::onSale('snow', Carbon::parse('2026-12-20')))->toBeTrue()
         ->and(Acorns::onSale('snow', Carbon::parse('2027-01-03')))->toBeTrue()
         ->and(Acorns::onSale('snow', Carbon::parse('2026-07-01')))->toBeFalse()

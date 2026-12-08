@@ -47,7 +47,7 @@ class Acorns
 
     /**
      * The Tree shop. key => [name, emoji, price, description, on sale (null = always,
-     * or [from MMDD, to MMDD], wrapping over New Year)].
+     * [from MMDD, to MMDD] wrapping over New Year, or 'christmas' = the Christmas season, see Season)].
      */
     public const ITEMS = [
         'lights' => ['Fairy lights', '💡', 150, 'Warm twinkling lights along every branch shelf.', null],
@@ -63,7 +63,7 @@ class Acorns
         'cat' => ['Sleeping cat', '🐈', 300, 'A ginger cat curled up asleep. Its tail twitches.', null],
         'evening' => ['Starry evening', '🌙', 300, 'Evening light, a moon in the window and fireflies.', null],
         'autumn' => ['Autumn colours', '🍂', 250, 'Golden leaves, drifting leaves and pumpkins.', ['0901', '1130']],
-        'snow' => ['Christmas set', '❄️', 400, 'Snow on the branches, baubles, a star, presents and falling snow.', ['1115', '0106']],
+        'snow' => ['Christmas set', '❄️', 400, 'Snow on the branches, baubles, a star, presents and falling snow.', 'christmas'],
     ];
 
     /* ---------------- earning ---------------- */
@@ -170,6 +170,9 @@ class Acorns
         if ($window === null) {
             return true;
         }
+        if ($window === 'christmas') {
+            return Season::isChristmas($date);
+        }
         $today = ($date ?? now())->format('md');
         [$from, $to] = $window;
 
@@ -242,11 +245,17 @@ class Acorns
         return $error;
     }
 
-    /** @return list<string> decoration keys switched on for this reader */
+    /** Christmas decorations are packed away outside the season: still owned, back next December. */
+    public static function packedAway(string $item): bool
+    {
+        return (self::ITEMS[$item][4] ?? null) === 'christmas' && ! Season::isChristmas();
+    }
+
+    /** @return list<string> decoration keys switched on (and in season) for this reader */
     public static function enabled(User $user): array
     {
         return $user->decorations()->where('enabled', true)->pluck('item')
-            ->filter(fn ($item) => array_key_exists($item, self::ITEMS))
+            ->filter(fn ($item) => array_key_exists($item, self::ITEMS) && ! self::packedAway($item))
             ->values()
             ->all();
     }

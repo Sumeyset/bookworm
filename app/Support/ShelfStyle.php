@@ -19,6 +19,9 @@ class ShelfStyle
         'window' => ['Window nook', 'Built-in shelves around a window seat. The view changes with the time of day and the season.'],
     ];
 
+    /** Styles that are only out in a season (see Season); the rest of the year readers see their tree. */
+    public const SEASONAL = ['christmas' => 'christmas'];
+
     /**
      * Styles that will need Bookworm Pro later. Empty for now: every style is free.
      */
@@ -29,10 +32,28 @@ class ShelfStyle
         return array_keys(self::STYLES);
     }
 
-    /** @return array{key: string, name: string, scene: string|null} */
+    /** Whether a style can be picked and shown right now (seasonal ones only in their season). */
+    public static function available(string $key): bool
+    {
+        return array_key_exists($key, self::STYLES)
+            && (! isset(self::SEASONAL[$key]) || Season::isChristmas());
+    }
+
+    /** The styles that can be picked right now. */
+    public static function availableKeys(): array
+    {
+        return array_values(array_filter(self::keys(), fn ($key) => self::available($key)));
+    }
+
+    /**
+     * The style a reader's shelf shows. A seasonal style they picked is kept, but out of season
+     * their shelf shows the living tree until it comes back.
+     *
+     * @return array{key: string, name: string, scene: string|null}
+     */
     public static function for(User $user): array
     {
-        $key = array_key_exists((string) $user->shelf_style, self::STYLES) ? $user->shelf_style : 'tree';
+        $key = self::available((string) $user->shelf_style) ? $user->shelf_style : 'tree';
 
         return ['key' => $key, 'name' => self::STYLES[$key][0], 'scene' => ShelfScene::has($key) ? $key : null];
     }

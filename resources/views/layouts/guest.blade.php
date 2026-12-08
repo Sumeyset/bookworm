@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if (\App\Support\Season::isChristmas()) data-festive="christmas" @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,6 +17,7 @@
         @include('layouts.partials.head-assets')
     </head>
     <body class="min-h-screen bg-ivory font-sans text-ink antialiased dark:bg-wineblack dark:text-[#F4E9E2]">
+        @include('layouts.partials.festive', ['snowOnly' => true])
         <main class="paper-grain flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
             <section class="relative grid w-full max-w-5xl overflow-hidden rounded-xl border border-warmborder bg-paper shadow-bookplate dark:border-[#4B3035] dark:bg-raised lg:min-h-[38rem] lg:grid-cols-[0.86fr_1.14fr]">
                 <aside class="relative flex min-h-44 flex-col justify-between overflow-hidden bg-wine-header px-7 py-7 text-[#FFF8EF] sm:px-10 lg:min-h-[38rem] lg:px-12 lg:py-11">

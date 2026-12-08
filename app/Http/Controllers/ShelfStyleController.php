@@ -13,6 +13,9 @@ class ShelfStyleController extends Controller
     public function __invoke(Request $request): RedirectResponse
     {
         $validated = $request->validate(['style' => ['required', 'string', Rule::in(ShelfStyle::keys())]]);
+        if (! ShelfStyle::available($validated['style'])) {
+            return back()->with('status', __('The Christmas tree shelf is packed away until December.'));
+        }
         $request->user()->forceFill(['shelf_style' => $validated['style']])->save();
 
         return redirect()->to(route('users.show', $request->user()->username) . '#bookshelf')

@@ -24,13 +24,16 @@
                         <div class="shop-item__art" aria-hidden="true">@include('decor.scene', ['item' => $key])</div>
                         <div class="flex items-start justify-between gap-2">
                             <h2 class="font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ __($name) }}</h2>
-                            @if ($window)
+                            @if ($window && $window !== 'christmas')
                                 <span class="shrink-0 rounded-full bg-[#fff1d6] px-2 py-0.5 text-[11px] font-semibold text-[#8a5a12] dark:bg-white/10 dark:text-[#f2c38b]">{{ $sale ? __('Seasonal') : __('Out of season') }}</span>
                             @endif
                         </div>
+                        @if ($window === 'christmas')<x-season-countdown class="mt-1 self-start" />@endif
                         <p class="mt-1 flex-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ __($description) }}</p>
 
-                        @if ($has)
+                        @if ($has && \App\Support\Acorns::packedAway($key))
+                            <p class="mt-4 text-sm font-semibold text-tan">{{ __('Yours · packed away until Christmas') }}</p>
+                        @elseif ($has)
                             <form method="POST" action="{{ route('shop.toggle', $key) }}" class="mt-4">
                                 @csrf
                                 <button class="shop-toggle" role="switch" aria-checked="{{ $on ? 'true' : 'false' }}">

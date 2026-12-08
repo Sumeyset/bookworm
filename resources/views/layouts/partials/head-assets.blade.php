@@ -5,6 +5,8 @@
             const saved = localStorage.getItem('bookworm-theme');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
             document.documentElement.classList.toggle('dark', saved ? saved === 'dark' : prefersDark);
+            // Christmas snow switched off by this reader (resources/js/festive.js), before anything is drawn.
+            document.documentElement.classList.toggle('no-snow', localStorage.getItem('bookworm-snow') === 'off');
         } catch (e) {}
     })();
 </script>
