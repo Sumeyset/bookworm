@@ -635,21 +635,25 @@ function buildSendSheet() {
     sheet.setAttribute('aria-labelledby', 'send-sheet-title');
     sheet.innerHTML = `
         <header class="flex items-center gap-2 border-b border-warmborder px-3 py-2.5 dark:border-[#4B3035]">
-            <button type="button" class="ig-icon !h-9 !w-9" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-            <h2 id="send-sheet-title" class="flex-1 text-center font-semibold">Share</h2>
+            <button type="button" class="ig-icon !h-9 !w-9" data-close aria-label="${t('Close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <h2 id="send-sheet-title" class="flex-1 text-center font-semibold">${t('Share')}</h2>
             <span class="w-9" aria-hidden="true"></span>
         </header>
         <div class="border-b border-warmborder px-4 py-2 dark:border-[#4B3035]">
-            <label class="sr-only" for="send-sheet-search">Search readers</label>
-            <input id="send-sheet-search" type="search" placeholder="Search…" autocomplete="off" class="w-full border-0 bg-transparent px-0 text-sm focus:ring-0" data-search>
+            <label class="sr-only" for="send-sheet-search">${t('Search readers')}</label>
+            <input id="send-sheet-search" type="search" placeholder="${t('Search…')}" autocomplete="off" class="w-full border-0 bg-transparent px-0 text-sm focus:ring-0" data-search>
         </div>
         <div class="max-h-72 min-h-40 overflow-y-auto p-2" data-results></div>
         <div class="space-y-2 border-t border-warmborder p-3 dark:border-[#4B3035]">
-            <label class="sr-only" for="send-sheet-note">Write a message</label>
-            <input id="send-sheet-note" type="text" maxlength="2000" placeholder="Write a message…" class="bw-input w-full text-sm" data-note hidden>
+            <label class="sr-only" for="send-sheet-note">${t('Write a message')}</label>
+            <input id="send-sheet-note" type="text" maxlength="2000" placeholder="${t('Write a message…')}" class="bw-input w-full text-sm" data-note hidden>
+            <button type="button" class="story-share-btn" data-story hidden>
+                <span class="story-share-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></span>
+                <span data-story-label>${t('Share to Instagram story')}</span>
+            </button>
             <div class="flex gap-2">
-                <button type="button" class="btn-ghost min-h-0 flex-1 py-2" data-copy>Copy link</button>
-                <button type="button" class="btn-primary min-h-0 flex-1 py-2" data-send disabled>Send</button>
+                <button type="button" class="btn-ghost min-h-0 flex-1 py-2" data-copy>${t('Copy link')}</button>
+                <button type="button" class="btn-primary min-h-0 flex-1 py-2" data-send disabled>${t('Send')}</button>
             </div>
         </div>`;
     document.body.append(sheet);
@@ -669,6 +673,15 @@ function initSendSheet() {
         const sendButton = sheet.querySelector('[data-send]');
         current = { sendUrl: button.dataset.sendPost, shareUrl: new URL(button.dataset.shareUrl, window.location.origin).toString() };
         chosen = new Map();
+
+        // Make the story picture as soon as the sheet opens, so the tap can hand it straight to the share sheet.
+        const storyButton = sheet.querySelector('[data-story]');
+        storyButton.hidden = !button.dataset.storyUser;
+        storyButton.disabled = true;
+        current.story = button.dataset.storyUser
+            ? import('./story-share.js').then(({ buildStory, storyData }) => buildStory(storyData(button)))
+            : null;
+        current.story?.then(() => { storyButton.disabled = false; }, () => { storyButton.hidden = true; });
 
         const refresh = () => {
             sendButton.disabled = chosen.size === 0;
@@ -705,6 +718,12 @@ function initSendSheet() {
                 } catch {
                     window.prompt(t('Copy this link'), current.shareUrl);
                 }
+                sheet.close();
+            });
+            sheet.querySelector('[data-story]').addEventListener('click', async () => {
+                if (!current.story) return;
+                const [{ shareStory }, file] = await Promise.all([import('./story-share.js'), current.story]);
+                await shareStory(file, current.shareUrl);
                 sheet.close();
             });
             sendButton.addEventListener('click', async () => {

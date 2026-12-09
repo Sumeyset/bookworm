@@ -1940,3 +1940,24 @@ html.dark .bw-mention { color: #f4a9b8; }
 /* The @tag suggestions float next to whichever text field is being typed in. */
 .mention-suggest { position: fixed; top: 0; right: auto; left: 0; z-index: 300; }
 .mention-suggest .reader-suggest__item { width: 100%; text-align: left; }
+
+/* "Share to Instagram story" in the post's Share sheet */
+.story-share-btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    border-radius: 999px;
+    padding: .65rem 1rem;
+    font-size: .9rem;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(90deg, #f58529, #dd2a7b 45%, #8134af 75%, #515bd4);
+    box-shadow: 0 10px 24px -14px rgb(129 52 175 / 80%);
+    transition: transform .15s ease, opacity .15s ease;
+}
+.story-share-btn:hover { transform: translateY(-1px); }
+.story-share-btn:disabled { opacity: .6; cursor: progress; }
+.story-share-btn[hidden] { display: none; }
+.story-share-btn__icon svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; }

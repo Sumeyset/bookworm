@@ -121,7 +121,15 @@
         <button type="button" class="ig-icon" @click="all = true; $nextTick(() => $refs.reply.focus())" aria-label="{{ __('Reply') }}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6Z"/></svg>
         </button>
-        <button type="button" class="ig-icon" data-share-url="{{ $permalink }}" data-share-title="{{ $item->book?->title ?? 'Bookworm' }}" @unless ($isReview) data-send-post="{{ route('posts.send', $item) }}" @endunless aria-label="{{ __('Send') }}">
+        <button type="button" class="ig-icon" data-share-url="{{ $permalink }}" data-share-title="{{ $item->book?->title ?? 'Bookworm' }}" @unless ($isReview) data-send-post="{{ route('posts.send', $item) }}"
+                {{-- A story takes the post outside Bookworm: only your own posts, or posts from public accounts. --}}
+                @if (! $item->user->is_private || $item->user_id === auth()->id()) data-story-user="{{ $item->user->username }}" @endif
+                @if ($hasPhotos) data-story-photo="{{ $photos->first()->url() }}" @endif
+                @if ($hasCard) data-story-text="{{ $isQuote ? $item->quote_text : $item->body }}" data-story-design="{{ $item->cardStyle() }}" data-story-font="{{ $item->cardFont() }}" @endif
+                @if ($isQuote) data-story-quote="1" @endif
+                @if (! $veiled && $caption) data-story-caption="{{ Str::limit($caption, 300) }}" @endif
+                @if ($item->book) data-story-book="{{ $item->book->title }}{{ $item->book->author_name ? ' — ' . $item->book->author_name : '' }}" @endif
+            @endunless aria-label="{{ __('Send') }}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5 10.6 13.4M21.5 3.5 14.6 21l-4-7.6-7.6-4 18.5-5.9Z"/></svg>
         </button>
         @if ($item->book)

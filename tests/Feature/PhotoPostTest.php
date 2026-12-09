@@ -119,3 +119,18 @@ test('a very tall photo is kept whole but its frame stops at 1:2', function () {
 
     $this->get(route('feed.index'))->assertSee('aspect-ratio: 0.5 / 1', false);
 });
+
+test('posts offer a story picture, except other readers’ private posts', function () {
+    $me = User::factory()->create(['username' => 'me']);
+    $public = User::factory()->create(['username' => 'openbook']);
+    $private = User::factory()->create(['username' => 'hidden', 'is_private' => true]);
+    $me->following()->attach([$public->id, $private->id]);
+    foreach ([$me, $public, $private] as $author) {
+        Post::create(['user_id' => $author->id, 'type' => 'post', 'body' => 'Hello from ' . $author->username]);
+    }
+
+    $this->actingAs($me)->get(route('feed.index'))
+        ->assertSee('data-story-user="me"', false)
+        ->assertSee('data-story-user="openbook"', false)
+        ->assertDontSee('data-story-user="hidden"', false);
+});
