@@ -101,6 +101,8 @@
     ":name joined your buddy read of “:title”.": ":name “:title” ortak okumana katıldı.",
     ":name left a sticky note on “:title”: “:note”": ":name “:title” kitabına yapışkan not bıraktı: “:note”",
     ":name liked your :thing.": ":name :thing beğendi.",
+    ":name mentioned you in a post: “:text”": ":name seni bir gönderide etiketledi: “:text”",
+    ":name mentioned you in a reply: “:reply”": ":name seni bir yanıtta etiketledi: “:reply”",
     ":name opened a reading room for :minutes minutes — come read together!": ":name :minutes dakikalık bir okuma odası açtı — gel birlikte okuyalım!",
     ":name progress": ":name: ilerleme",
     ":name rated “:title” :stars★.": ":name “:title” kitabına :stars★ verdi.",

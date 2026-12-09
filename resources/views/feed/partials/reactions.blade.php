@@ -41,7 +41,7 @@
                         @endif
                     </p>
                     <x-spoiler :on="$comment->is_spoiler" :mine="$comment->user_id === auth()->id()" class="mt-0.5">
-                        <p class="whitespace-pre-line break-words text-sm text-ink dark:text-[#F4E9E2]">{{ $comment->body }}</p>
+                        <p class="whitespace-pre-line break-words text-sm text-ink dark:text-[#F4E9E2]">{{ \App\Support\Mentions::render($comment->body) }}</p>
                     </x-spoiler>
                 </div>
             </div>
@@ -49,7 +49,7 @@
         <form method="POST" action="{{ route('reactions.comment', [$type, $item->id]) }}" id="reply-form-{{ $type }}-{{ $item->id }}" class="flex items-end gap-2">
             @csrf
             <label class="sr-only" for="reply-{{ $type }}-{{ $item->id }}">{{ __('Write a reply') }}</label>
-            <textarea x-ref="reply" id="reply-{{ $type }}-{{ $item->id }}" name="body" rows="1" maxlength="1000" required placeholder="{{ __('Write a reply…') }}" class="bw-input min-h-10 flex-1 resize-none py-2 text-sm" @keydown.enter.prevent.exact="$el.form.requestSubmit()"></textarea>
+            <textarea x-ref="reply" id="reply-{{ $type }}-{{ $item->id }}" data-mention name="body" rows="1" maxlength="1000" required placeholder="{{ __('Write a reply…') }}" class="bw-input min-h-10 flex-1 resize-none py-2 text-sm" @keydown.enter.prevent.exact="$el.form.requestSubmit()"></textarea>
             <button type="submit" class="btn-primary min-h-10 px-4 py-2">{{ __('Reply') }}</button>
         </form>
         <label class="spoiler-check -mt-1" for="reply-spoiler-{{ $type }}-{{ $item->id }}">

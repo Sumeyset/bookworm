@@ -138,9 +138,9 @@
         @if ($veiled && ! $veilMedia && ($caption || (! $isReview && ! $hasCard && ! $hasPhotos)))<button type="button" class="bw-spoiler__veil" x-show="veiled" @click.stop="veiled = false"><span aria-hidden="true">🙈</span> <b>{{ __('Spoiler') }}</b> <span>· {{ __('tap to show') }}</span></button>@endif
         @if (! $isReview && ! $hasCard && ! $hasPhotos)
             {{-- A plain thought: the words are the post. --}}
-            <p class="mt-1 whitespace-pre-line break-words text-[17px] leading-7">{{ $item->body }}</p>
+            <p class="mt-1 whitespace-pre-line break-words text-[17px] leading-7">{{ \App\Support\Mentions::render($item->body) }}</p>
         @elseif ($caption)
-            <p class="ig-caption" :class="more ? '' : 'is-clamped'"><a href="{{ route('users.show', $item->user->username) }}" class="font-semibold hover:underline">{{ $item->user->username ?? $item->user->name }}</a>@if ($isReview) <span class="font-semibold">{{ $item->book->title }} ·</span>@endif {{ $caption }}</p>
+            <p class="ig-caption" :class="more ? '' : 'is-clamped'"><a href="{{ route('users.show', $item->user->username) }}" class="font-semibold hover:underline">{{ $item->user->username ?? $item->user->name }}</a>@if ($isReview) <span class="font-semibold">{{ $item->book->title }} ·</span>@endif {{ \App\Support\Mentions::render($caption) }}</p>
             @if (mb_strlen($caption) > 160)
                 <button type="button" x-show="!more" @click="more = true" class="text-sm text-tan hover:underline">{{ __('more') }}</button>
             @endif
@@ -194,7 +194,7 @@
                                 @endif
                             </div>
                             <x-spoiler :on="$comment->is_spoiler" :mine="$comment->user_id === auth()->id()" class="mt-0.5">
-                                <p class="whitespace-pre-line break-words text-sm leading-6 text-ink dark:text-[#F4E9E2]">{{ $comment->body }}</p>
+                                <p class="whitespace-pre-line break-words text-sm leading-6 text-ink dark:text-[#F4E9E2]">{{ \App\Support\Mentions::render($comment->body) }}</p>
                             </x-spoiler>
                         </div>
                     </li>
@@ -206,7 +206,7 @@
             @csrf
             <x-avatar :src="auth()->user()->profile_photo_url" :name="auth()->user()->name" size="sm" />
             <label class="sr-only" for="reply-{{ $key }}">{{ __('Add a reply') }}</label>
-            <input x-ref="reply" id="reply-{{ $key }}" name="body" maxlength="1000" required autocomplete="off" placeholder="{{ __('Add a reply…') }}" class="min-w-0 flex-1 border-0 bg-transparent px-0 py-1.5 text-sm placeholder:text-tan/70 focus:ring-0">
+            <input x-ref="reply" id="reply-{{ $key }}" data-mention name="body" maxlength="1000" required autocomplete="off" placeholder="{{ __('Add a reply…') }}" class="min-w-0 flex-1 border-0 bg-transparent px-0 py-1.5 text-sm placeholder:text-tan/70 focus:ring-0">
             <label class="shrink-0 cursor-pointer" title="{{ __('Contains spoilers') }}">
                 <input type="checkbox" name="spoiler" value="1" class="peer sr-only">
                 <span class="inline-flex h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-tan opacity-70 transition hover:opacity-100 peer-checked:bg-[#F6E3E6] peer-checked:text-burgundy peer-checked:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-burgundy/40 dark:peer-checked:bg-white/10 dark:peer-checked:text-[#E9A2AE]"><span aria-hidden="true">🙈</span><span class="sr-only">{{ __('Contains spoilers') }}</span></span>

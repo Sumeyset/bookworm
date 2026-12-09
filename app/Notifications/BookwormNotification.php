@@ -45,7 +45,7 @@ class BookwormNotification extends Notification
     public const GROUPS = [
         // Labels are English keys: show them with __().
         'likes' => ['Likes on my posts', ['like']],
-        'comments' => ['Replies and sticky notes', ['comment', 'note']],
+        'comments' => ['Replies and sticky notes', ['comment', 'note', 'mention']],
         'follows' => ['New followers and follow requests', ['follow']],
         'friends' => ['Friends starting, finishing or reviewing books', ['started', 'finished', 'reviewed']],
         'together' => ['Book clubs and buddy reads', ['club', 'buddy']],

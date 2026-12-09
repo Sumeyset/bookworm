@@ -101,6 +101,8 @@
     ":name joined your buddy read of “:title”.": ":name присоединился(-ась) к вашему совместному чтению «:title».",
     ":name left a sticky note on “:title”: “:note”": ":name оставил(а) стикер на «:title»: «:note»",
     ":name liked your :thing.": ":name понравилось ваше: :thing.",
+    ":name mentioned you in a post: “:text”": ":name упомянул(а) вас в посте: «:text»",
+    ":name mentioned you in a reply: “:reply”": ":name упомянул(а) вас в ответе: «:reply»",
     ":name opened a reading room for :minutes minutes — come read together!": ":name открыл(а) комнату чтения на :minutes мин — читайте вместе!",
     ":name progress": ":name: прогресс",
     ":name rated “:title” :stars★.": ":name оценил(а) «:title» на :stars★.",

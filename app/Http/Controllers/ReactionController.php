@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\Review;
+use App\Models\User;
 use App\Notifications\BookwormNotification;
+use App\Support\Mentions;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
@@ -47,6 +49,9 @@ class ReactionController extends Controller
 
         $comment = $item->comments()->create(['user_id' => $user->id, 'body' => trim($validated['body']), 'is_spoiler' => $request->boolean('spoiler')]);
         BookwormNotification::send($item->user, 'comment', fn () => __(':name replied to your :thing: “:reply”', ['name' => $user->name, 'thing' => __($this->noun($item)), 'reply' => str($comment->body)->limit(60)]), $this->url($item), $user);
+        if ($item->user) {
+            Mentions::notify($comment->body, $user, $item->user, fn (User $author) => __(':name mentioned you in a reply: “:reply”', ['name' => $author->name, 'reply' => str($comment->body)->limit(60)]), $this->url($item), [$item->user->id]);
+        }
 
         return redirect()->to(url()->previous() . '#' . $type . '-' . $id)->with('status', __('Reply posted.'));
     }

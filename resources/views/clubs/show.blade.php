@@ -125,7 +125,7 @@
                                                             @endunless
                                                         </p>
                                                         <div class="rounded-2xl px-4 py-2.5 shadow-sm {{ $mine ? 'rounded-tr-sm bg-burgundy text-[#FFF8EF] dark:bg-burgundy-dark' : 'rounded-tl-sm bg-paper text-ink dark:bg-raised dark:text-[#F4E9E2]' }}">
-                                                            <p class="whitespace-pre-line break-words text-[15px] leading-6">{{ $post->body }}</p>
+                                                            <p class="whitespace-pre-line break-words text-[15px] leading-6">{{ \App\Support\Mentions::render($post->body) }}</p>
                                                         </div>
                                                     </div>
                                                 </article>

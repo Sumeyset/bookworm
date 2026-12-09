@@ -83,7 +83,7 @@
                                         @if ($comment->page)<span class="ml-1 rounded-full bg-paper px-2 py-0.5 font-semibold text-walnut shadow-sm dark:bg-white/10 dark:text-[#e3d3ca]">p. {{ $comment->page }}</span>@endif
                                     </p>
                                     <div class="relative overflow-hidden rounded-2xl px-4 py-2.5 shadow-sm {{ $mine ? 'rounded-tr-sm bg-burgundy text-[#FFF8EF] dark:bg-burgundy-dark' : 'rounded-tl-sm bg-paper text-ink dark:bg-raised dark:text-[#F4E9E2]' }}">
-                                        <p class="whitespace-pre-line break-words text-[15px] leading-6 transition" :class="hidden && @js(__('select-none blur-sm'))">{{ $comment->body }}</p>
+                                        <p class="whitespace-pre-line break-words text-[15px] leading-6 transition" :class="hidden && @js(__('select-none blur-sm'))">{{ \App\Support\Mentions::render($comment->body) }}</p>
                                         <button type="button" x-show="hidden" @click="hidden = false" class="absolute inset-0 flex items-center justify-center bg-paper/40 text-sm font-semibold text-burgundy dark:bg-black/30 dark:text-[#E9A2AE]">{{ __('🙈 Page :page spoiler · tap to read', ['page' => $comment->page]) }}</button>
                                     </div>
                                 </div>

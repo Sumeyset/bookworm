@@ -174,7 +174,7 @@
                     </div>
                     <div class="min-w-0 flex-1">
                         <label for="composer-photo-caption" class="sr-only">{{ __('Caption') }}</label>
-                        <textarea id="composer-photo-caption" x-model="caption" x-ref="photoCaption" rows="6" maxlength="2000" placeholder="{{ __('Write a caption…') }}" class="bw-input w-full text-[15px] leading-7"></textarea>
+                        <textarea id="composer-photo-caption" data-mention x-model="caption" x-ref="photoCaption" rows="6" maxlength="2000" placeholder="{{ __('Write a caption…') }}" class="bw-input w-full text-[15px] leading-7"></textarea>
                         <label class="spoiler-check mt-2"><input type="checkbox" x-model="spoiler"> 🙈 {{ __('Contains spoilers') }}</label>
                         <p class="mt-1 text-right text-xs text-tan"><span x-text="caption.length"></span>/2000</p>
                     </div>
@@ -225,7 +225,7 @@
                 <template x-if="kind === 'thought'">
                     <div>
                         <label for="composer-thought" class="sr-only">{{ __('Your thought') }}</label>
-                        <textarea id="composer-thought" x-model="thought" x-ref="thought" rows="7" maxlength="2000" placeholder="{{ __('What are you reading, thinking, or loving lately?') }}" class="bw-input w-full text-lg leading-8"></textarea>
+                        <textarea id="composer-thought" data-mention x-model="thought" x-ref="thought" rows="7" maxlength="2000" placeholder="{{ __('What are you reading, thinking, or loving lately?') }}" class="bw-input w-full text-lg leading-8"></textarea>
                         <label class="spoiler-check mt-2"><input type="checkbox" x-model="spoiler"> 🙈 {{ __('Contains spoilers') }}</label>
                         <p class="mt-1 text-right text-xs text-tan"><span x-text="thought.length"></span>/2000</p>
                     </div>
@@ -283,7 +283,7 @@
 
                     <div x-show="kind === 'quote'">
                         <label for="composer-caption" class="eyebrow">{{ __('Caption') }}</label>
-                        <textarea id="composer-caption" x-model="caption" rows="4" maxlength="2000" placeholder="{{ __('Why did this line stay with you? (optional)') }}" class="bw-input mt-2 w-full text-sm leading-6"></textarea>
+                        <textarea id="composer-caption" data-mention x-model="caption" rows="4" maxlength="2000" placeholder="{{ __('Why did this line stay with you? (optional)') }}" class="bw-input mt-2 w-full text-sm leading-6"></textarea>
                         <label class="spoiler-check mt-2"><input type="checkbox" x-model="spoiler"> 🙈 {{ __('Contains spoilers') }}</label>
                     </div>
 
