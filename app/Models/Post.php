@@ -20,7 +20,8 @@ class Post extends Model
     public const CARD_FONTS = ['serif', 'classic', 'hand', 'sans', 'mono'];
 
     /** Photo frame shapes and colour filters. Keep in sync with resources/css/posts.css. */
-    public const PHOTO_RATIOS = ['square', 'portrait', 'landscape'];
+    /** 'original' keeps each photo whole (nothing cropped); the others are fixed frames the author positions the photo in. */
+    public const PHOTO_RATIOS = ['original', 'square', 'portrait', 'tall', 'landscape', 'wide'];
 
     public const PHOTO_FILTERS = ['normal', 'warm', 'cool', 'vintage', 'fade', 'golden', 'rose', 'vivid', 'mono', 'noir'];
 
@@ -68,6 +69,17 @@ class Post extends Model
     public function photoRatio(): string
     {
         return in_array($this->photo_ratio, self::PHOTO_RATIOS, true) ? $this->photo_ratio : 'square';
+    }
+
+    /** For 'original': the first photo's own shape, kept between 1:2 (tall) and 2:1 (wide) so one photo can't fill a whole screen. */
+    public function originalAspect(): ?string
+    {
+        $first = $this->photos->first();
+        if (! $first?->width || ! $first?->height) {
+            return null;
+        }
+
+        return round(max(0.5, min(2, $first->width / $first->height)), 4) . ' / 1';
     }
 
     public function quoteCard(): BelongsTo

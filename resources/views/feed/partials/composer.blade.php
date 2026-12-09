@@ -118,18 +118,18 @@
             </div>
 
             {{-- Photo: frame & filter --}}
-            <div x-show="stage === 'edit'" class="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_19rem] md:overflow-hidden">
-                <div class="flex flex-col items-center justify-center gap-3 bg-parchment/50 p-4 dark:bg-black/20 md:overflow-y-auto">
+            <div x-show="stage === 'edit'" class="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_19rem] md:overflow-hidden">
+                <div class="flex min-w-0 flex-col items-center justify-center gap-3 bg-parchment/50 p-4 dark:bg-black/20 md:overflow-y-auto">
                     <template x-if="current()">
-                        <div class="ph-frame max-w-md" :class="[`ig-ratio--${ratio}`, dragging && 'is-dragging']"
+                        <div class="ph-frame max-w-md" :class="[`ig-ratio--${ratio}`, dragging && 'is-dragging']" :style="ratio === 'original' ? `aspect-ratio: ${originalAspect()}` : ''"
                              @pointerdown="startDrag($event)" @pointermove="drag($event)" @pointerup="endDrag($event)" @pointercancel="endDrag($event)" x-ref="frame">
                             <img :src="current().url" :class="`pf-${current().filter}`" :style="`object-position: ${current().focusX}% ${current().focusY}%`" alt="{{ __('Photo preview') }}">
                             <span class="ph-frame__grid" aria-hidden="true"></span>
                         </div>
                     </template>
-                    <p class="text-xs text-tan">{{ __('Drag the photo to choose what’s in the frame.') }}</p>
-                    <div class="flex items-center gap-2" role="radiogroup" aria-label="{{ __('Frame shape') }}">
-                        @foreach (['square' => [__('Square'), '1:1'], 'portrait' => [__('Portrait'), '4:5'], 'landscape' => [__('Landscape'), '1.91:1']] as $value => [$label, $shape])
+                    <p class="text-xs text-tan" x-text="ratio === 'original' ? @js(__('The whole photo is shown, nothing is cut off.')) : @js(__('Drag the photo to choose what’s in the frame.'))"></p>
+                    <div class="flex flex-wrap items-center justify-center gap-2" role="radiogroup" aria-label="{{ __('Frame shape') }}">
+                        @foreach (['original' => [__('Original'), ''], 'square' => [__('Square'), '1:1'], 'portrait' => [__('Portrait'), '4:5'], 'tall' => [__('Tall'), '3:4'], 'landscape' => [__('Landscape'), '1.91:1'], 'wide' => [__('Wide'), '16:9']] as $value => [$label, $shape])
                             <button type="button" role="radio" class="bw-chip !px-3 !py-1.5 text-xs" :class="ratio === '{{ $value }}' && '!border-burgundy !bg-burgundy !text-[#FFF8EF]'" :aria-checked="ratio === '{{ $value }}'" @click="ratio = '{{ $value }}'">{{ $label }} <span class="opacity-70">{{ $shape }}</span></button>
                         @endforeach
                     </div>
@@ -169,8 +169,8 @@
             {{-- Photo: caption --}}
             <div x-show="stage === 'caption'" class="flex-1 overflow-y-auto p-5">
                 <div class="flex gap-3">
-                    <div class="w-24 shrink-0 overflow-hidden rounded-xl" :class="`ig-ratio--${ratio}`">
-                        <img x-show="photos[0]" :src="photos[0]?.url" :class="`pf-${photos[0]?.filter}`" :style="`object-position: ${photos[0]?.focusX}% ${photos[0]?.focusY}%`" class="h-full w-full object-cover" alt="">
+                    <div class="w-24 shrink-0 overflow-hidden rounded-xl bg-[#120b0d]" :class="`ig-ratio--${ratio}`" :style="ratio === 'original' ? `aspect-ratio: ${originalAspect()}` : ''">
+                        <img x-show="photos[0]" :src="photos[0]?.url" :class="[`pf-${photos[0]?.filter}`, ratio === 'original' && '!object-contain']" :style="`object-position: ${photos[0]?.focusX}% ${photos[0]?.focusY}%`" class="h-full w-full object-cover" alt="">
                     </div>
                     <div class="min-w-0 flex-1">
                         <label for="composer-photo-caption" class="sr-only">{{ __('Caption') }}</label>

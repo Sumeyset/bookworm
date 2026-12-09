@@ -426,6 +426,13 @@
 .ig-ratio--square { aspect-ratio: 1 / 1; }
 .ig-ratio--portrait { aspect-ratio: 4 / 5; }
 .ig-ratio--landscape { aspect-ratio: 1.91 / 1; }
+.ig-ratio--tall { aspect-ratio: 3 / 4; }
+.ig-ratio--wide { aspect-ratio: 16 / 9; }
+/* Original: the frame takes the first photo's shape and every photo is shown whole, never cropped. */
+.ig-ratio--original { aspect-ratio: 1 / 1; }
+.ig-ratio--original .ig-carousel__slide img,
+.ph-frame.ig-ratio--original img { object-fit: contain; }
+.ph-frame.ig-ratio--original { cursor: default; }
 
 /* Colour filters (applied when shown; the uploaded file stays untouched) */
 .pf-normal { filter: none; }

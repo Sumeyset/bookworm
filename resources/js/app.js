@@ -552,12 +552,8 @@ Alpine.data('composer', ({ cards = [], books = [], old = null, maxPhotos = 10 } 
             this.processing = false;
         }
         if (this.photos.length) {
-            // A single tall photo suits the portrait frame, a wide one the landscape frame.
-            if (this.photos.length === files.length) {
-                const first = this.photos[0];
-                const shape = first.width / first.height;
-                this.ratio = shape < 0.9 ? 'portrait' : shape > 1.5 ? 'landscape' : 'square';
-            }
+            // New photos start whole and uncropped; the author can still pick a frame.
+            if (this.photos.length === files.length) this.ratio = 'original';
             this.active = Math.min(this.active, this.photos.length - 1);
             if (this.stage === 'select') this.stage = 'edit';
         }
@@ -565,6 +561,13 @@ Alpine.data('composer', ({ cards = [], books = [], old = null, maxPhotos = 10 } 
 
     current() {
         return this.photos[this.active] || null;
+    },
+
+    // Same rule as Post::originalAspect(): the first photo's shape, between 1:2 and 2:1.
+    originalAspect() {
+        const first = this.photos[0];
+        if (!first?.width || !first?.height) return '1 / 1';
+        return `${Math.max(0.5, Math.min(2, first.width / first.height)).toFixed(4)} / 1`;
     },
 
     removePhoto(index) {
@@ -584,7 +587,7 @@ Alpine.data('composer', ({ cards = [], books = [], old = null, maxPhotos = 10 } 
     },
 
     startDrag(event) {
-        if (!this.current()) return;
+        if (!this.current() || this.ratio === 'original') return;
         event.currentTarget.setPointerCapture?.(event.pointerId);
         this.dragging = { x: event.clientX, y: event.clientY, focusX: this.current().focusX, focusY: this.current().focusY };
     },

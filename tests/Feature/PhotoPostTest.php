@@ -88,3 +88,34 @@ test('deleting an account removes its post photos', function () {
 
     Storage::disk('public')->assertMissing($path);
 });
+
+test('the original frame keeps the whole photo in its own shape', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('posts.store'), [
+        'type' => 'post',
+        'body' => 'A wide view of the library.',
+        'photo_ratio' => 'original',
+        'photos' => [UploadedFile::fake()->image('library.jpg', 1600, 900)],
+    ])->assertSessionHasNoErrors();
+
+    expect(Post::firstOrFail()->photo_ratio)->toBe('original');
+    $this->get(route('feed.index'))
+        ->assertSee('ig-ratio--original', false)
+        ->assertSee('aspect-ratio: 1.7778 / 1', false);
+});
+
+test('a very tall photo is kept whole but its frame stops at 1:2', function () {
+    Storage::fake('public');
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('posts.store'), [
+        'type' => 'post',
+        'body' => 'A long screenshot.',
+        'photo_ratio' => 'original',
+        'photos' => [UploadedFile::fake()->image('long.png', 600, 2000)],
+    ])->assertSessionHasNoErrors();
+
+    $this->get(route('feed.index'))->assertSee('aspect-ratio: 0.5 / 1', false);
+});

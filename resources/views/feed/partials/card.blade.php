@@ -66,7 +66,7 @@
     @if ($veilMedia)<button type="button" class="bw-spoiler__veil" x-show="veiled" @click.stop="veiled = false"><span aria-hidden="true">🙈</span> <b>{{ __('Spoiler') }}</b> <span>· {{ __('tap to show') }}</span></button>@endif
     @if ($hasPhotos)
         <div class="ig-post__media" data-double-like>
-            <div class="ig-carousel ig-ratio--{{ $item->photoRatio() }}" data-carousel>
+            <div class="ig-carousel ig-ratio--{{ $item->photoRatio() }}" @if ($item->photoRatio() === 'original' && $item->originalAspect()) style="aspect-ratio: {{ $item->originalAspect() }}" @endif data-carousel>
                 <div class="ig-carousel__track" data-carousel-track tabindex="0" aria-label="{{ __('Photos — use the arrow keys to scroll') }}">
                     @foreach ($photos as $photo)
                         <div class="ig-carousel__slide">
