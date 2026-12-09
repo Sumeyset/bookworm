@@ -42,7 +42,7 @@
                     <a href="{{ $permalink }}" class="block px-4 py-2.5 hover:bg-parchment dark:hover:bg-white/5">{{ __('Go to post') }}</a>
                 @endunless
                 <button type="button" data-share-url="{{ $permalink }}" data-share-title="{{ $item->book?->title ?? 'Bookworm' }}" @click="menu = false" class="block w-full px-4 py-2.5 text-left hover:bg-parchment dark:hover:bg-white/5">{{ __('Copy link') }}</button>
-                @if ($item->user_id !== auth()->id())
+                @if (auth()->check() && $item->user_id !== auth()->id())
                     <button type="button" data-report="{{ $isReview ? 'review' : 'post' }}:{{ $item->id }}" @click="menu = false" class="block w-full px-4 py-2.5 text-left hover:bg-parchment dark:hover:bg-white/5">{{ __('Report…') }}</button>
                 @endif
                 @if ($item->user_id === auth()->id())
@@ -115,13 +115,23 @@
                 @foreach ($photos as $photo)<span @class(['is-active' => $loop->first])></span>@endforeach
             </div>
         @endif
+        @auth
         <button type="button" class="ig-icon" data-like-url="{{ route('reactions.like', [$type, $item->id]) }}" data-like-key="{{ $key }}" aria-pressed="{{ $item->liked_by_viewer ? 'true' : 'false' }}" aria-label="{{ __('Like') }}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z"/></svg>
         </button>
         <button type="button" class="ig-icon" @click="all = true; $nextTick(() => $refs.reply.focus())" aria-label="{{ __('Reply') }}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6Z"/></svg>
         </button>
-        <button type="button" class="ig-icon" data-share-url="{{ $permalink }}" data-share-title="{{ $item->book?->title ?? 'Bookworm' }}" @unless ($isReview) data-send-post="{{ route('posts.send', $item) }}"
+        @endauth
+        @guest
+            <a href="{{ route('register') }}" class="ig-icon" aria-label="{{ __('Join Bookworm to like this') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z"/></svg>
+            </a>
+            <a href="{{ route('register') }}" class="ig-icon" aria-label="{{ __('Join Bookworm to reply') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.5L3.5 20.5l1.4-4.6A8.4 8.4 0 1 1 20.5 11.6Z"/></svg>
+            </a>
+        @endguest
+        <button type="button" class="ig-icon" data-share-url="{{ $permalink }}" data-share-title="{{ $item->book?->title ?? 'Bookworm' }}" @if (! $isReview && auth()->check()) data-send-post="{{ route('posts.send', $item) }}" @endif @unless ($isReview)
                 {{-- A story takes the post outside Bookworm: only your own posts, or posts from public accounts. --}}
                 @if (! $item->user->is_private || $item->user_id === auth()->id()) data-story-user="{{ $item->user->username }}" @endif
                 @if ($hasPhotos) data-story-photo="{{ $photos->first()->url() }}" @endif
@@ -210,6 +220,7 @@
             </ul>
         @endif
 
+        @auth
         <form method="POST" action="{{ route('reactions.comment', [$type, $item->id]) }}" class="ig-replies__form">
             @csrf
             <x-avatar :src="auth()->user()->profile_photo_url" :name="auth()->user()->name" size="sm" />
@@ -221,5 +232,11 @@
             </label>
             <button type="submit" class="tap-pad text-sm font-semibold text-burgundy hover:text-burgundy-hover dark:text-[#E9A2AE]">{{ __('Post') }}</button>
         </form>
+        @else
+            <a href="{{ route('register') }}" class="ig-replies__form text-sm text-tan hover:text-burgundy">
+                <span class="flex-1">{{ __('Join Bookworm to reply…') }}</span>
+                <span class="font-semibold text-burgundy dark:text-[#E9A2AE]">{{ __('Sign up') }}</span>
+            </a>
+        @endauth
     </section>
 </article>

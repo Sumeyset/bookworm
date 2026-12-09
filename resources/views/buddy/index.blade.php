@@ -65,9 +65,9 @@
                     </div>
                 </div>
             @else
-                <div class="mt-4 grid gap-4 md:grid-cols-2">
+                <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                     @foreach ($active as $read)
-                        <a href="{{ route('buddy.show', $read) }}" class="bw-card group flex flex-col gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-lg">
+                        <a href="{{ route('buddy.show', $read) }}" class="bw-card group flex min-w-0 flex-col gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-lg">
                             <div class="flex gap-4">
                                 <x-book-cover :book="$read->book" class="w-16 shrink-0" />
                                 <div class="min-w-0 flex-1">
@@ -92,7 +92,7 @@
                                         <span class="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-paper bg-gold dark:border-raised" style="left: {{ max(2, min(98, $entry['percent'])) }}%" title="{{ $entry['member']->name }} · {{ $entry['percent'] }}%"></span>
                                     @endforeach
                                 </div>
-                                <p class="mt-1.5 flex justify-between text-xs text-tan">
+                                <p class="mt-1.5 flex justify-between gap-3 text-xs text-tan">
                                     <span>{{ __('You: :state', ['state' => $read->my_percent === 100 ? __('finished 🎉') : ($read->my_page ? __('page :page', ['page' => $read->my_page]) . ' · ' . $read->my_percent . '%' : __('not started'))]) }}</span>
                                     @if ($leader = $read->member_progress->first())
                                         <span>{{ __('Furthest: :name', ['name' => Str::before($leader['member']->name, ' ')]) }} · {{ $leader['percent'] }}%</span>

@@ -59,6 +59,7 @@ test('series: readers mark the series, the page lists it, finishing suggests the
 });
 
 test('a book page sends readers to bookshops for their country, counting clicks', function () {
+    config(['bookworm.bookshop_links' => true]);
     $user = User::factory()->create(['timezone' => 'Asia/Baku']);
     $book = Book::create(['ol_id' => 'OL123W', 'title' => 'Linked Book', 'author_name' => 'Ann', 'isbn' => '9780000000001']);
     $local = Bookshop::create(['name' => 'Baku Books', 'emoji' => '🏪', 'kind' => 'buy', 'url' => 'https://bakubooks.example/search?q={query}', 'countries' => ['AZ'], 'is_partner' => true, 'active' => true]);
@@ -86,4 +87,13 @@ test('only admins manage bookshops', function () {
     $this->actingAs($admin)->post(route('admin.bookshops.store'), ['name' => 'Ali & Nino', 'kind' => 'buy', 'url' => 'https://alinino.az/search?q={query}', 'countries' => 'az', 'is_partner' => '1', 'active' => '1'])->assertSessionHasNoErrors();
     expect(Bookshop::where('name', 'Ali & Nino')->first()->countries)->toBe(['AZ']);
     $this->actingAs($admin)->post(route('admin.bookshops.store'), ['name' => 'Bad', 'kind' => 'buy', 'url' => 'javascript:alert(1)'])->assertSessionHasErrors('url');
+});
+
+test('shop links stay hidden while they are switched off', function () {
+    $user = User::factory()->create();
+    $book = Book::create(['ol_id' => 'OL-NOSHOP-1', 'title' => 'No Shops Here']);
+    $shop = Bookshop::where('name', 'like', 'Amazon%')->firstOrFail();
+
+    $this->actingAs($user)->get(route('books.show', $book))->assertOk()->assertDontSee(route('bookshops.go', [$shop, $book]), false);
+    $this->get(route('bookshops.go', [$shop, $book]))->assertNotFound();
 });

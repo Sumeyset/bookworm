@@ -106,7 +106,9 @@
                         <input id="admin-q" name="q" value="{{ $search }}" placeholder="{{ __('Name, username or email') }}" class="bw-input min-h-0 py-2 text-sm">
                     </form>
                     <a href="{{ route('admin.reports') }}" class="btn-ghost min-h-0 py-2">{{ __('Reports →') }}</a>
+                    @if (config('bookworm.bookshop_links'))
                     <a href="{{ route('admin.bookshops') }}" class="btn-ghost min-h-0 py-2">{{ __('Bookshops →') }}</a>
+                    @endif
                     <a href="{{ route('admin.help') }}" class="btn-ghost min-h-0 py-2">{{ __('Help inbox') }}{{ ($openHelp = \App\Models\SupportTicket::where('status', 'open')->count()) ? ' · ' . $openHelp : '' }} →</a>
                 </div>
             </div>

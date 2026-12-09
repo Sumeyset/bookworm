@@ -13,4 +13,16 @@ return [
         'force' => env('BOOKWORM_CHRISTMAS'),
     ],
 
+    /*
+    | "Find a copy" shop links on book pages (Amazon, Libraff…) and their click tracking.
+    | Off until the shop agreements are sorted out; BOOKSHOP_LINKS=true turns them back on.
+    */
+    'bookshop_links' => (bool) env('BOOKSHOP_LINKS', false),
+
+    /*
+    | The English daily quote from the ZenQuotes API. Off until its licence is checked;
+    | Bookworm's own quote shelf is used instead.
+    */
+    'zenquotes' => (bool) env('BOOKWORM_ZENQUOTES', false),
+
 ];

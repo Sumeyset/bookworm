@@ -27,7 +27,8 @@ class WelcomeController extends Controller
         $quote = Cache::get('zenquotes:today');
 
         // ZenQuotes only speaks English; in other languages the quote comes from Bookworm's own translated shelf.
-        $english = app()->getLocale() === 'en';
+        // Off by default (licence to be checked): BOOKWORM_ZENQUOTES=true turns it back on.
+        $english = app()->getLocale() === 'en' && config('bookworm.zenquotes');
         if (! $english) {
             $quote = null;
         }

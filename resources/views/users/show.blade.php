@@ -127,7 +127,7 @@
                 @endif
             @else
                 {{-- A bookshop-style grid: the cover on top at full width, the words underneath, so nothing gets squeezed on a phone. --}}
-                <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                <ul class="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5">
                     @foreach ($bookshelf as $item)
                         @php($book = $item->book)
                         <li class="group min-w-0">
@@ -137,10 +137,10 @@
                                 @else
                                     <span class="flex aspect-[2/3] w-full items-center justify-center rounded-lg bg-gradient-to-br from-burgundy to-burgundy-deep p-3 text-center font-serif text-sm leading-snug text-[#FFF8EF] shadow-[0_12px_24px_-14px_rgba(60,20,30,0.7)]">{{ Str::limit($book->title, 40) }}</span>
                                 @endif
-                                <span class="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-[#FFF8EF]/95 px-2 py-0.5 text-[11px] font-semibold text-walnut shadow-sm backdrop-blur dark:bg-[#2a1a1e]/90 dark:text-[#e3d3ca]">{{ $shelfStatuses[$item->status] ?? __('On shelf') }}</span>
+                                <span class="absolute bottom-1.5 left-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-full bg-[#FFF8EF]/95 px-1.5 py-0.5 text-[10px] sm:bottom-2 sm:left-2 sm:px-2 sm:text-[11px] font-semibold text-walnut shadow-sm backdrop-blur dark:bg-[#2a1a1e]/90 dark:text-[#e3d3ca]">{{ $shelfStatuses[$item->status] ?? __('On shelf') }}</span>
                             </a>
-                            <a href="{{ route('books.show', $book) }}" class="focus-ring mt-2.5 line-clamp-2 font-serif text-[15px] font-semibold leading-5 text-ink hover:text-burgundy dark:text-[#f4e9e2]">{{ $book->title }}</a>
-                            <p class="mt-0.5 truncate text-xs text-tan">{{ $book->author_name ?? __('Unknown author') }}</p>
+                            <a href="{{ route('books.show', $book) }}" class="focus-ring mt-2 line-clamp-2 font-serif text-[13px] font-semibold leading-[1.15rem] sm:mt-2.5 sm:text-[15px] sm:leading-5 text-ink hover:text-burgundy dark:text-[#f4e9e2]">{{ $book->title }}</a>
+                            <p class="mt-0.5 truncate text-[11px] text-tan sm:text-xs">{{ $book->author_name ?? __('Unknown author') }}</p>
                             @if ($item->rating)
                                 <div class="mt-1 origin-left scale-90"><x-star-display :rating="$item->rating" /></div>
                             @endif

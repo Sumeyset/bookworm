@@ -18,9 +18,14 @@ use RuntimeException;
 
 class PostController extends Controller
 {
-    public function show(Request $request, Post $post): View
+    /** Open to everyone, so a link shared on WhatsApp or Instagram shows the post (unless the author is private). */
+    public function show(Request $request, Post $post): View|RedirectResponse
     {
-        abort_unless($post->user?->visibleTo($request->user()) ?? false, 404);
+        if (! ($post->user?->visibleTo($request->user()) ?? false)) {
+            abort_if($request->user() || ! $post->user, 404);
+
+            return redirect()->guest(route('login'));
+        }
         $post = Post::query()->whereKey($post->id)->with(['user', 'book', 'photos'])->withReactions($request->user())->firstOrFail();
 
         return view('feed.show', ['item' => $post]);

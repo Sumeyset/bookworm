@@ -3,6 +3,7 @@
     <x-slot name="header">
         <x-page-header :eyebrow="__('Spend what you’ve read')" :title="__('Tree shop')" :subtitle="__('Every book you read earns acorns. Spend them on decorations for your shelves — they show on every shelf style, and you can switch them on or off any time.')">
             <x-slot name="actions">
+                <span class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#fff1d6] px-4 text-sm font-bold text-[#7a4a10] ring-1 ring-inset ring-[#e8c98f] dark:bg-white/10 dark:text-[#f2c38b] dark:ring-white/10 lg:hidden"><span aria-hidden="true">🌰</span> {{ __(':acorns acorns to spend', ['acorns' => number_format($balance)]) }}</span>
                 <a href="{{ route('users.show', auth()->user()->username) }}#bookshelf" class="btn-ghost">{{ __('See my shelf') }} &rarr;</a>
             </x-slot>
         </x-page-header>

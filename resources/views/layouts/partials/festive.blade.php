@@ -1,6 +1,6 @@
 {{--
     The Christmas season dress-up (App\Support\Season): falling snow behind everything and a small
-    banner with the countdown (on a phone only on the signed-in home page, so it doesn't eat every page's first screen). Readers can close the banner and switch the snow off (resources/js/festive.js).
+    banner with the countdown (only on the signed-in home page, so it doesn't sit atop every page). Readers can close the banner and switch the snow off (resources/js/festive.js).
     The lights along the header come from html[data-festive] in resources/css/app.css.
 --}}
 @if (\App\Support\Season::isChristmas())

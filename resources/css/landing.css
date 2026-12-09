@@ -264,3 +264,16 @@
 .lang-switch select { appearance: none; border: 1px solid rgba(160, 122, 92, .35); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 600; padding: .3rem 1.6rem .3rem .75rem; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - .85rem) 55%, calc(100% - .6rem) 55%; background-size: .25rem .25rem; background-repeat: no-repeat; cursor: pointer; }
 .lang-switch--light select { border-color: rgba(255, 255, 255, .25); }
 .lang-switch--light select option { color: #2a1a1d; }
+/* Phones: the ring already counts finished steps, so only list what's left. */
+@media (max-width: 639px) {
+    .getting-started__list { margin-top: 1rem; gap: .55rem; }
+    .getting-started__list li:has(.is-done) { display: none; }
+}
+/* Phones: the comparison fits the screen instead of scrolling sideways. */
+@media (max-width: 639px) {
+    .pro-compare { min-width: 0; font-size: .82rem; }
+    .pro-compare th, .pro-compare td { padding: .6rem .4rem; }
+    .pro-compare tbody th { padding-left: .6rem; }
+    .pro-compare td { width: 4.6rem; font-size: .78rem; }
+    .pro-compare thead th { font-size: .66rem; letter-spacing: .08em; }
+}

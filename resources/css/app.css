@@ -667,7 +667,6 @@ html.no-snow .festive-snow { display: none; }
     .festive-banner__inner { gap: 0.5rem; padding: 0.65rem 2.75rem 0.65rem 0.9rem; font-size: 0.85rem; }
     .festive-banner__inner > p { flex-basis: 100%; }
     .festive-banner__text { display: none !important; }
-    .festive-banner--not-here { display: none !important; }
     .festive-banner__inner .season-tag { margin-top: 0.25rem; }
     .festive-banner__link { padding: 0.3rem 0.75rem; font-size: 0.75rem; }
     .festive-banner__close { top: 0.4rem; right: 0.4rem; }
@@ -737,3 +736,6 @@ html.no-snow .festive-snow { display: none; }
     font-size: .9rem; font-weight: 600; color: #8b2a3d;
 }
 .dark .bw-palette__close { color: #f0a8b4; }
+
+/* The Christmas banner lives on the signed-in home page only, so it doesn't sit atop every page. */
+.festive-banner--not-here { display: none !important; }

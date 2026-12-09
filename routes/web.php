@@ -71,6 +71,7 @@ Route::match(['get', 'post'], '/email/unsubscribe/{user}', function (User $user)
 })->middleware('signed')->name('email.unsubscribe');
 Route::post('/stripe/webhook', [ProController::class, 'webhook'])->middleware('throttle:120,1')->name('stripe.webhook');
 Route::post('/paddle/webhook', [ProController::class, 'paddleWebhook'])->middleware('throttle:120,1')->name('paddle.webhook');
+Route::get('/posts/{post}', [PostController::class, 'show'])->whereNumber('post')->middleware('throttle:120,1')->name('posts.show');
 Route::get('/quotes/{quote:share_token}', [QuoteController::class, 'showPublic'])->name('quotes.public');
 Route::get('/covers/{book}', [CoverController::class, 'show'])->name('covers.show');
 // Public share pages (only for readers who turned sharing on)
@@ -175,7 +176,6 @@ Route::middleware('auth')->group(function () {
 
     // Posts, likes and replies
     Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:posting')->name('posts.store');
-    Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
     Route::post('/react/{type}/{id}/like', [ReactionController::class, 'like'])->whereIn('type', ['post', 'review'])->whereNumber('id')->middleware('throttle:reactions')->name('reactions.like');
     Route::post('/react/{type}/{id}/comments', [ReactionController::class, 'comment'])->whereIn('type', ['post', 'review'])->whereNumber('id')->middleware('throttle:posting')->name('reactions.comment');

@@ -16,7 +16,7 @@ class BookshopController extends Controller
     /** /go/{shop}/{book}: count the click (no reader stored), then send the reader to the shop. */
     public function go(Request $request, Bookshop $bookshop, Book $book): RedirectResponse
     {
-        abort_unless($bookshop->active, 404);
+        abort_unless(config('bookworm.bookshop_links') && $bookshop->active, 404);
         BookshopClick::create(['bookshop_id' => $bookshop->id, 'book_id' => $book->id, 'country' => Bookshop::countryOf($request->user())]);
 
         return redirect()->away($bookshop->linkFor($book));

@@ -28,6 +28,7 @@ it('shows the welcome page to signed-out visitors without requesting a quote', f
 
 it('shows the daily ZenQuotes quote and attribution to signed-in readers', function () {
     Cache::flush();
+    config(['bookworm.zenquotes' => true]);
     Http::fake([
         'https://zenquotes.io/api/today' => Http::response([
             ['q' => 'A room without books is like a body without a soul.', 'a' => 'Cicero'],
@@ -69,6 +70,7 @@ it('shows a built-in reading quote when ZenQuotes is unavailable', function () {
 
 it('shows the books and profile menu to signed-in readers', function () {
     Cache::flush();
+    config(['bookworm.zenquotes' => true]);
     Http::fake([
         'https://zenquotes.io/api/today' => Http::response([
             ['q' => 'A reader lives a thousand lives.', 'a' => 'George R. R. Martin'],
@@ -88,4 +90,12 @@ it('shows the books and profile menu to signed-in readers', function () {
         ->assertSee('A reader lives a thousand lives.')
         ->assertDontSee('Dashboard')
         ->assertDontSeeText('Join Bookworm');
+});
+
+it('does not call ZenQuotes while it is switched off', function () {
+    Cache::flush();
+    Http::fake();
+
+    $this->actingAs(User::factory()->create())->get('/')->assertOk()->assertDontSee('ZenQuotes API');
+    Http::assertNothingSent();
 });

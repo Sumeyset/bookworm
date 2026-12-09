@@ -114,6 +114,7 @@
                         </button>
                         <a href="{{ route('feed.index') }}#composer" class="bw-chip">{{ __('❝ Share a quote') }}</a>
                     </div>
+                    @if (config('bookworm.bookshop_links'))
                     <div class="find-copy mt-4" aria-label="{{ __('Find a copy') }}">
                         <span class="find-copy__label">{{ __('Find a copy:') }}</span>
                         @php($shops = \App\Models\Bookshop::forReader(auth()->user()))
@@ -123,6 +124,7 @@
                     </div>
                     @if ($shops->contains(fn ($s) => filled($s->affiliate_code) || $s->is_partner))
                         <p class="mt-1 text-[11px] text-tan dark:text-[#c7a491]">{{ __('Some of these links earn Bookworm a small commission, at no extra cost to you. It helps keep Bookworm free and ad-free.') }}</p>
+                    @endif
                     @endif
                 </div>
             </section>
