@@ -6,6 +6,16 @@ import { fetchReaders, markMatch, readerAvatar, readerMeta } from './reader-sear
 const TAG = /(?:^|[\s(])@([A-Za-z0-9_-]{0,30})$/;
 
 let box;
+let following;
+
+// A bare "@": the readers you follow (fetched once per page).
+async function fetchFollowing(signal) {
+    if (following) return following;
+    const response = await fetch('/users/suggest?following=1', { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal });
+    if (!response.ok) throw new Error('suggest failed');
+    following = await response.json();
+    return following;
+}
 let field;
 let start = 0;
 let active = -1;
@@ -79,7 +89,7 @@ function render(readers, query) {
         const text = document.createElement('span');
         text.className = 'reader-suggest__text';
         const username = document.createElement('b');
-        username.append('@', markMatch(reader.username, query));
+        username.append('@', query ? markMatch(reader.username, query) : reader.username);
         const meta = document.createElement('small');
         meta.textContent = readerMeta(reader);
         text.append(username, meta);
@@ -97,7 +107,7 @@ function render(readers, query) {
 function check(input) {
     const caret = input.selectionStart ?? input.value.length;
     const match = input.value.slice(0, caret).match(TAG);
-    if (!match || !match[1]) {
+    if (!match) {
         close();
         return;
     }
@@ -109,7 +119,7 @@ function check(input) {
     timer = setTimeout(() => {
         controller?.abort();
         controller = new AbortController();
-        fetchReaders(query, controller.signal)
+        (query ? fetchReaders(query, controller.signal) : fetchFollowing(controller.signal))
             .then((readers) => {
                 if (field === input && document.activeElement === input) render(readers.slice(0, 5), query);
             })

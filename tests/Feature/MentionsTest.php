@@ -55,3 +55,18 @@ test('tags are escaped like the rest of the text', function () {
     expect((string) Mentions::render('<b>hi</b> @ada'))
         ->toBe('&lt;b&gt;hi&lt;/b&gt; <a href="' . route('users.show', 'ada') . '" class="bw-mention">@ada</a>');
 });
+
+test('a bare @ suggests the readers you follow', function () {
+    $me = User::factory()->create();
+    $friend = User::factory()->create(['username' => 'friend']);
+    User::factory()->create(['username' => 'stranger']);
+    $me->following()->attach($friend);
+
+    $this->actingAs($me)->getJson(route('users.suggest', ['following' => 1]))
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.username', 'friend')
+        ->assertJsonPath('0.following', true);
+
+    $this->actingAs($me)->getJson(route('users.suggest'))->assertExactJson([]);
+});

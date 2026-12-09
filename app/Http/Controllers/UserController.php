@@ -42,14 +42,27 @@ class UserController extends Controller
     public function suggest(Request $request): JsonResponse
     {
         $query = trim((string) $request->query('q', ''));
-        if ($query === '' || mb_strlen($query) > 60) {
+        if (mb_strlen($query) > 60) {
             return response()->json([]);
         }
 
-        $readers = User::query()
-            ->searchReaders($query, $request->user())
-            ->take(5)
-            ->get(['id', 'name', 'username', 'profile_photo_path']);
+        if ($query === '') {
+            // A bare "@" in a post or reply: offer the readers you follow, most recently followed first.
+            if (! $request->boolean('following')) {
+                return response()->json([]);
+            }
+            $readers = $request->user()->following()
+                ->withCount('followers')
+                ->latest('user_follows.created_at')
+                ->take(5)
+                ->get(['users.id', 'name', 'username', 'profile_photo_path'])
+                ->each(fn (User $reader) => $reader->followed_by_viewer = true);
+        } else {
+            $readers = User::query()
+                ->searchReaders($query, $request->user())
+                ->take(5)
+                ->get(['id', 'name', 'username', 'profile_photo_path']);
+        }
 
         return response()->json($readers->map(fn (User $reader) => [
             'name' => $reader->name,
