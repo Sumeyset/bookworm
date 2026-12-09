@@ -20,9 +20,9 @@
         @include('layouts.partials.festive', ['snowOnly' => true])
         <main class="paper-grain flex min-h-screen items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
             <section class="relative grid w-full max-w-5xl overflow-hidden rounded-xl border border-warmborder bg-paper shadow-bookplate dark:border-[#4B3035] dark:bg-raised lg:min-h-[38rem] lg:grid-cols-[0.86fr_1.14fr]">
-                <aside class="relative flex min-h-44 flex-col justify-between overflow-hidden bg-wine-header px-7 py-7 text-[#FFF8EF] sm:px-10 lg:min-h-[38rem] lg:px-12 lg:py-11">
+                <aside class="relative flex flex-col justify-between overflow-hidden bg-wine-header px-6 py-4 text-[#FFF8EF] sm:min-h-44 sm:px-10 sm:py-7 lg:min-h-[38rem] lg:px-12 lg:py-11">
                     <div class="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(rgba(255,239,216,0.9)_0.7px,transparent_0.7px)] [background-size:13px_13px]"></div>
-                    <button type="button" data-theme-toggle aria-pressed="false" aria-label="{{ __('Switch to dark theme') }}" class="focus-ring absolute right-5 top-5 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-[#FFF8EF] transition hover:bg-white/10">
+                    <button type="button" data-theme-toggle aria-pressed="false" aria-label="{{ __('Switch to dark theme') }}" class="focus-ring absolute right-4 top-1/2 z-20 inline-flex h-10 w-10 -translate-y-1/2 sm:right-5 sm:top-5 sm:translate-y-0 lg:right-5 items-center justify-center rounded-full border border-white/25 text-[#FFF8EF] transition hover:bg-white/10">
                         <svg class="h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
                         <svg class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.5 8.5 0 1 0 20.4 15.2Z"/></svg>
                     </button>

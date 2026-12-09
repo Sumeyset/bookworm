@@ -20,7 +20,7 @@
                         </div>
                         <div class="flex items-center gap-3">
                             <span class="getting-started__ring" style="--done: {{ round($gettingStartedDone / count($gettingStarted) * 100) }}%" aria-hidden="true"><span>{{ $gettingStartedDone }}/{{ count($gettingStarted) }}</span></span>
-                            <button type="button" class="text-xs font-semibold text-tan underline underline-offset-4 hover:text-burgundy" @click="hide()">{{ __('Hide') }}</button>
+                            <button type="button" class="tap-pad text-xs font-semibold text-tan underline underline-offset-4 hover:text-burgundy" @click="hide()">{{ __('Hide') }}</button>
                         </div>
                     </div>
                     <ol class="getting-started__list">

@@ -134,9 +134,9 @@
                             </div>
                             <input type="range" min="0" :max="total || 500" x-model.number="page" class="w-full accent-burgundy" aria-label="{{ __('Bookmark') }}">
                             <div class="flex flex-wrap gap-1.5">
-                                <button type="button" class="bw-chip !px-3 !py-1 text-xs" @click="page = Math.min(total || page + 10, page + 10)">+10</button>
-                                <button type="button" class="bw-chip !px-3 !py-1 text-xs" @click="page = Math.min(total || page + 25, page + 25)">+25</button>
-                                <button type="button" class="bw-chip !px-3 !py-1 text-xs" x-show="total" @click="page = total">{{ __('Finished') }}</button>
+                                <button type="button" class="bw-chip !px-3.5 !py-1.5 text-xs" @click="page = Math.min(total || page + 10, page + 10)">+10</button>
+                                <button type="button" class="bw-chip !px-3.5 !py-1.5 text-xs" @click="page = Math.min(total || page + 25, page + 25)">+25</button>
+                                <button type="button" class="bw-chip !px-3.5 !py-1.5 text-xs" x-show="total" @click="page = total">{{ __('Finished') }}</button>
                             </div>
                             <button class="btn-primary w-full">{{ __('Save bookmark') }}</button>
                         </form>
@@ -182,7 +182,7 @@
                             @endif
                             <form method="POST" action="{{ route('buddy.leave', $read) }}" class="mt-3 text-center" data-confirm="{{ __('Leave this buddy read?') }}">
                                 @csrf @method('DELETE')
-                                <button class="text-sm font-semibold text-tan hover:text-burgundy hover:underline">{{ __('Leave buddy read') }}</button>
+                                <button class="tap-pad text-sm font-semibold text-tan hover:text-burgundy hover:underline">{{ __('Leave buddy read') }}</button>
                             </form>
                         </div>
                     @endif

@@ -38,9 +38,9 @@
             @include('layouts.partials.festive')
 
             @isset($header)
-                <header class="page-shell relative pt-10 sm:pt-14">
+                <header class="page-shell relative pt-6 sm:pt-14">
                     {{ $header }}
-                    <div class="mt-8 h-px bg-gradient-to-r from-gold/50 via-warmborder to-transparent dark:from-gold/40 dark:via-[#4B3035]" aria-hidden="true"></div>
+                    <div class="mt-5 h-px bg-gradient-to-r from-gold/50 via-warmborder to-transparent sm:mt-8 dark:from-gold/40 dark:via-[#4B3035]" aria-hidden="true"></div>
                 </header>
             @endisset
 

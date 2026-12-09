@@ -39,7 +39,7 @@
     }
 
     .page-section {
-        @apply page-shell py-8 sm:py-10;
+        @apply page-shell py-5 sm:py-10;
     }
 
     .bw-search {
@@ -667,6 +667,7 @@ html.no-snow .festive-snow { display: none; }
     .festive-banner__inner { gap: 0.5rem; padding: 0.65rem 2.75rem 0.65rem 0.9rem; font-size: 0.85rem; }
     .festive-banner__inner > p { flex-basis: 100%; }
     .festive-banner__text { display: none !important; }
+    .festive-banner--not-here { display: none !important; }
     .festive-banner__inner .season-tag { margin-top: 0.25rem; }
     .festive-banner__link { padding: 0.3rem 0.75rem; font-size: 0.75rem; }
     .festive-banner__close { top: 0.4rem; right: 0.4rem; }
@@ -708,3 +709,31 @@ html.no-snow .festive-snow { display: none; }
 #site-header { transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
 #site-header.is-hidden { transform: translateY(-115%); }
 @media (prefers-reduced-motion: reduce) { #site-header { transition: none; } }
+
+/* Phones: iPhone Safari zooms the whole page into any text field under 16px when you tap it.
+   Keep every field at 16px on small screens so typing never jumps the page. */
+@media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="submit"]):not([type="button"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Small text buttons (reply actions, "View all", "Post"…) get an invisible, finger-sized hit area. */
+.tap-pad { position: relative; }
+.tap-pad::after { content: ""; position: absolute; inset: -10px -6px; }
+
+/* Keyboard hints mean nothing on touch screens. */
+@media (hover: none) and (pointer: coarse) {
+    .bw-kbd-only { display: none !important; }
+}
+.bw-touch-only { display: none; }
+@media (hover: none) and (pointer: coarse) {
+    .bw-touch-only { display: inline-flex; }
+}
+.bw-palette__close {
+    flex-shrink: 0; align-items: center; min-height: 2.5rem; padding: 0 .25rem 0 .5rem;
+    font-size: .9rem; font-weight: 600; color: #8b2a3d;
+}
+.dark .bw-palette__close { color: #f0a8b4; }

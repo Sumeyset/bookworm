@@ -24,7 +24,7 @@
 
     <div x-show="open" x-cloak class="space-y-3 bg-parchment/40 px-4 pb-4 pt-3 dark:bg-white/[0.03] sm:px-5">
         @if ($item->comments_count > $item->comments->count() && $item instanceof \App\Models\Post)
-            <a href="{{ route('posts.show', $item) }}#replies-post-{{ $item->id }}" class="block text-sm font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]">{{ __('View all :count', ['count' => $item->comments_count]) }}</a>
+            <a href="{{ route('posts.show', $item) }}#replies-post-{{ $item->id }}" class="tap-pad block text-sm font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]">{{ __('View all :count', ['count' => $item->comments_count]) }}</a>
         @endif
         @foreach ($item->inlineReplies() as $comment)
             <div class="flex gap-2.5">
@@ -34,10 +34,10 @@
                         <a href="{{ route('users.show', $comment->user->username) }}" class="font-semibold text-burgundy hover:underline dark:text-[#E9A2AE]">{{ $comment->user->name }}</a>
                         · {{ $comment->created_at->diffForHumans() }}
                         @if ($comment->user_id === auth()->id())
-                            <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="inline">@csrf @method('DELETE')<button class="ml-1 underline hover:text-burgundy">{{ __('Delete') }}</button></form>
+                            <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="inline">@csrf @method('DELETE')<button class="tap-pad ml-2 underline hover:text-burgundy">{{ __('Delete') }}</button></form>
                         @endif
                         @if ($comment->user_id === auth()->id() || $item->user_id === auth()->id())
-                            <form method="POST" action="{{ route('spoiler.toggle', ['comment', $comment->id]) }}" class="inline">@csrf @method('PATCH')<button class="ml-1 underline hover:text-burgundy">{{ $comment->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button></form>
+                            <form method="POST" action="{{ route('spoiler.toggle', ['comment', $comment->id]) }}" class="inline">@csrf @method('PATCH')<button class="tap-pad ml-2 underline hover:text-burgundy">{{ $comment->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button></form>
                         @endif
                     </p>
                     <x-spoiler :on="$comment->is_spoiler" :mine="$comment->user_id === auth()->id()" class="mt-0.5">

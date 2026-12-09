@@ -27,7 +27,7 @@
                 <span class="ms-2 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('Remember me') }}</span>
             </label>
             @if (Route::has('password.request'))
-                <a class="focus-ring rounded-sm text-sm font-medium text-burgundy underline decoration-gold underline-offset-4 transition hover:text-burgundy-hover dark:text-burgundy-dark" href="{{ route('password.request') }}">
+                <a class="tap-pad focus-ring rounded-sm text-sm font-medium text-burgundy underline decoration-gold underline-offset-4 transition hover:text-burgundy-hover dark:text-burgundy-dark" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif

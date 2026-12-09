@@ -111,7 +111,7 @@
                         </div>
                     </figure>
 
-                    <p class="landing-now sky-note"><span data-landing-now></span> {{ __('— the view outside follows the real sky where you are.') }} <button type="button" data-sky-locate>{{ __('Not your sky? Use my location') }}</button></p>
+                    <p class="landing-now sky-note"><span data-landing-now></span> {{ __('— the view outside follows the real sky where you are.') }} <button type="button" class="tap-pad" data-sky-locate>{{ __('Not your sky? Use my location') }}</button></p>
                 </div>
             </section>
 

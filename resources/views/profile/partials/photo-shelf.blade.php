@@ -152,7 +152,7 @@
         @if ($fixedTime || $fixedSeason)
             {{ __('🌙 A decoration from the Tree shop is setting the view outside. Switch it off in the') }} <a href="{{ route('shop.index') }}">{{ __('Tree shop') }}</a> {{ __('to see the real sky.') }}
         @else
-            {{ __('🌤 The view outside follows the real sky where you are.') }} <button type="button" data-sky-locate>{{ __('Not your sky? Use my location') }}</button>
+            {{ __('🌤 The view outside follows the real sky where you are.') }} <button type="button" class="tap-pad" data-sky-locate>{{ __('Not your sky? Use my location') }}</button>
         @endif
     </p>
 @endif

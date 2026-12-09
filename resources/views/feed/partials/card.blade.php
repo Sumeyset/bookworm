@@ -166,9 +166,9 @@
                 @if ($replyCount)<span class="ig-replies__count">{{ $replyCount }}</span>@endif
             </h3>
             @if ($replyCount > $comments->count() && ! $isReview)
-                <a href="{{ $permalink }}#replies-{{ $key }}" class="text-xs font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]">{{ __('View all :count', ['count' => $replyCount]) }}</a>
+                <a href="{{ $permalink }}#replies-{{ $key }}" class="tap-pad text-xs font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]">{{ __('View all :count', ['count' => $replyCount]) }}</a>
             @elseif ($comments->count() > 2)
-                <button type="button" @click="all = !all" class="text-xs font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]" x-text="all ? @js(__('Show fewer')) : @js(__('View all :count', ['count' => $comments->count()]))">{{ __('View all :count', ['count' => $comments->count()]) }}</button>
+                <button type="button" @click="all = !all" class="tap-pad text-xs font-semibold text-tan hover:text-burgundy hover:underline dark:hover:text-[#E9A2AE]" x-text="all ? @js(__('Show fewer')) : @js(__('View all :count', ['count' => $comments->count()]))">{{ __('View all :count', ['count' => $comments->count()]) }}</button>
             @endif
         </div>
 
@@ -186,19 +186,19 @@
                                 <a href="{{ route('users.show', $comment->user->username) }}" class="font-semibold text-ink hover:underline dark:text-[#F4E9E2]">{{ $comment->user->username ?? $comment->user->name }}</a>
                                 <span class="text-tan">· {{ $comment->created_at->diffForHumans(short: true) }}</span>
                                 @if ($comment->user_id === auth()->id())
-                                    <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="inline opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                                    <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="inline opacity-0 transition group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                                         @csrf @method('DELETE')
-                                        <button class="ml-1 text-tan hover:text-burgundy" aria-label="{{ __('Delete reply') }}">{{ __('Delete') }}</button>
+                                        <button class="tap-pad ml-2 text-tan hover:text-burgundy" aria-label="{{ __('Delete reply') }}">{{ __('Delete') }}</button>
                                     </form>
                                 @endif
                                 @if ($comment->user_id === auth()->id() || $item->user_id === auth()->id())
-                                    <form method="POST" action="{{ route('spoiler.toggle', ['comment', $comment->id]) }}" class="inline opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                                    <form method="POST" action="{{ route('spoiler.toggle', ['comment', $comment->id]) }}" class="inline opacity-0 transition group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                                         @csrf @method('PATCH')
-                                        <button class="ml-1 text-tan hover:text-burgundy">{{ $comment->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button>
+                                        <button class="tap-pad ml-2 text-tan hover:text-burgundy">{{ $comment->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button>
                                     </form>
                                 @endif
                                 @if ($comment->user_id !== auth()->id())
-                                    <button type="button" data-report="comment:{{ $comment->id }}" class="ml-1 text-tan opacity-0 transition hover:text-burgundy group-hover:opacity-100 focus:opacity-100" aria-label="{{ __('Report reply') }}">{{ __('Report') }}</button>
+                                    <button type="button" data-report="comment:{{ $comment->id }}" class="tap-pad ml-2 text-tan opacity-0 transition hover:text-burgundy group-hover:opacity-100 focus:opacity-100 [@media(hover:none)]:opacity-100" aria-label="{{ __('Report reply') }}">{{ __('Report') }}</button>
                                 @endif
                             </div>
                             <x-spoiler :on="$comment->is_spoiler" :mine="$comment->user_id === auth()->id()" class="mt-0.5">
@@ -219,7 +219,7 @@
                 <input type="checkbox" name="spoiler" value="1" class="peer sr-only">
                 <span class="inline-flex h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-tan opacity-70 transition hover:opacity-100 peer-checked:bg-[#F6E3E6] peer-checked:text-burgundy peer-checked:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-burgundy/40 dark:peer-checked:bg-white/10 dark:peer-checked:text-[#E9A2AE]"><span aria-hidden="true">🙈</span><span class="sr-only">{{ __('Contains spoilers') }}</span></span>
             </label>
-            <button type="submit" class="text-sm font-semibold text-burgundy hover:text-burgundy-hover dark:text-[#E9A2AE]">{{ __('Post') }}</button>
+            <button type="submit" class="tap-pad text-sm font-semibold text-burgundy hover:text-burgundy-hover dark:text-[#E9A2AE]">{{ __('Post') }}</button>
         </form>
     </section>
 </article>

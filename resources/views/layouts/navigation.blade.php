@@ -103,7 +103,7 @@
                                 <span class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#F2C38B] px-1 text-[10px] font-bold text-burgundy-deep ring-2 ring-burgundy-deep">{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>
                             @endif
                         </summary>
-                        <div class="absolute right-0 z-[100] mt-3 w-[22rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-3xl border border-warmborder bg-paper p-2 text-ink shadow-[0_24px_60px_-20px_rgba(26,15,18,0.55)] dark:border-[#4B3035] dark:bg-raised dark:text-[#F4E9E2]">
+                        <div class="absolute right-0 z-[100] mt-3 w-[22rem] max-w-[calc(100vw-1.5rem)] max-sm:fixed max-sm:inset-x-3 max-sm:top-[4.75rem] max-sm:mt-0 max-sm:w-auto max-sm:max-w-none max-sm:max-h-[70vh] max-sm:overflow-y-auto overflow-hidden rounded-3xl border border-warmborder bg-paper p-2 text-ink shadow-[0_24px_60px_-20px_rgba(26,15,18,0.55)] dark:border-[#4B3035] dark:bg-raised dark:text-[#F4E9E2]">
                             <div class="flex items-center justify-between px-3 py-2">
                                 <p class="font-display text-2xl font-bold">{{ __('Notifications') }}</p>
                                 @if ($unreadCount)
@@ -190,7 +190,8 @@
             <x-barnaby-avatar class="bw-palette__worm" />
             <label for="palette-input" class="sr-only">{{ __('Search readers and books, or jump to a page') }}</label>
             <input id="palette-input" name="q" type="search" autocomplete="off" placeholder="{{ __('Find a book, a reader or a page…') }}" class="bw-palette__input" data-palette-input>
-            <kbd class="bw-palette__key">{{ __('Esc') }}</kbd>
+            <kbd class="bw-palette__key bw-kbd-only">{{ __('Esc') }}</kbd>
+            <button type="button" class="bw-palette__close bw-touch-only" data-palette-close>{{ __('Cancel') }}</button>
         </form>
         @php
             $paletteGroups = [
@@ -258,7 +259,7 @@
                 @endforeach
             @endforeach
         </ul>
-        <p class="bw-palette__foot">
+        <p class="bw-palette__foot bw-kbd-only">
             <span><kbd>↑</kbd><kbd>↓</kbd> {{ __('move') }}</span>
             <span><kbd>↵</kbd> {{ __('open') }}</span>
             <span><kbd>{{ __('Esc') }}</kbd> {{ __('close') }}</span>

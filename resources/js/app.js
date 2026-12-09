@@ -184,6 +184,7 @@ if (palette) {
     });
     palette.querySelector('[data-palette-submit]').addEventListener('click', () => form.requestSubmit());
     palette.addEventListener('click', (event) => { if (event.target === palette) palette.close(); });
+    palette.querySelector('[data-palette-close]')?.addEventListener('click', () => palette.close());
 }
 
 // Quote cards: copy share links and download a quote as an image card.
