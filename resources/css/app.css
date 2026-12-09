@@ -662,6 +662,14 @@ html.no-snow .festive-snow { display: none; }
     .festive-banner__icon { display: none; }
     .festive-banner__close { position: absolute; top: 0.6rem; right: 0.6rem; }
     .festive-banner__inner > div { justify-content: flex-start; }
+    /* On a phone the banner is a slim strip: title, countdown and the buttons. */
+    .festive-banner { margin-top: 0.75rem; }
+    .festive-banner__inner { gap: 0.5rem; padding: 0.65rem 2.75rem 0.65rem 0.9rem; font-size: 0.85rem; }
+    .festive-banner__inner > p { flex-basis: 100%; }
+    .festive-banner__text { display: none !important; }
+    .festive-banner__inner .season-tag { margin-top: 0.25rem; }
+    .festive-banner__link { padding: 0.3rem 0.75rem; font-size: 0.75rem; }
+    .festive-banner__close { top: 0.4rem; right: 0.4rem; }
 }
 .festive-banner__text { display: block; opacity: 0.9; }
 .festive-banner__link {
@@ -695,3 +703,8 @@ html.no-snow .festive-snow { display: none; }
 .season-tag.is-away { color: #8a5a12; background: #fff1d6; }
 .dark .season-tag { color: #a6e3bb; background: rgb(255 255 255 / 8%); }
 .dark .season-tag.is-away { color: #f2c38b; }
+
+/* Phones: the header slides out of the way while scrolling down (layouts/navigation.blade.php). */
+#site-header { transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
+#site-header.is-hidden { transform: translateY(-115%); }
+@media (prefers-reduced-motion: reduce) { #site-header { transition: none; } }

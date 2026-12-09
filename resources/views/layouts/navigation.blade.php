@@ -4,6 +4,7 @@
     - search palette (Ctrl/⌘+K or "/"), see resources/js/app.js
     - "Now reading" chip with a progress ring
     - a gold line along the bottom that fills as you scroll the page
+    - on a phone it slides away while you scroll down and comes back when you scroll up
 --}}
 @php
     $readingNow = auth()->check()
@@ -15,8 +16,8 @@
     $recentNotifications = auth()->check() ? auth()->user()->notifications()->take(6)->get() : collect();
 @endphp
 
-<header id="site-header" class="sticky top-0 z-50 px-3 pt-3 sm:px-5"
-        x-data="{ scrolled: false, progress: 0, update() { const max = document.documentElement.scrollHeight - innerHeight; this.scrolled = scrollY > 8; this.progress = max > 0 ? Math.min(100, scrollY / max * 100) : 0; } }"
+<header id="site-header" class="sticky top-0 z-50 px-3 pt-3 sm:px-5" :class="hidden && 'is-hidden'"
+        x-data="{ scrolled: false, progress: 0, hidden: false, lastY: 0, update() { const max = document.documentElement.scrollHeight - innerHeight; const y = scrollY; this.scrolled = y > 8; this.progress = max > 0 ? Math.min(100, y / max * 100) : 0; if (innerWidth < 768 && y > 160 && y > this.lastY + 6 && ! this.$el.contains(document.activeElement)) { this.hidden = true; } else if (y < this.lastY - 6 || y <= 160 || innerWidth >= 768) { this.hidden = false; } if (Math.abs(y - this.lastY) > 6) { this.lastY = y; } } }"
         x-init="update()" @scroll.window.passive="update()" @resize.window.passive="update()">
     <div class="bw-header relative mx-auto max-w-7xl rounded-[1.4rem] text-[#FFF8EF] transition-all duration-500"
          :class="scrolled ? 'bw-header--scrolled' : ''">

@@ -81,8 +81,16 @@
                         ['label' => __('Readers'), 'url' => route('users.index'), 'active' => request()->routeIs('users.index'), 'icon' => '<circle cx="9" cy="8" r="3.2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19a5.5 5.5 0 0 1 11 0m2-8.5a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 4.5"/>'],
                     ];
                 @endphp
-                <nav class="fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 rounded-2xl border border-warmborder/80 bg-paper/90 p-1.5 shadow-[0_18px_40px_-18px_rgba(26,15,18,0.6)] backdrop-blur-md dark:border-[#4B3035] dark:bg-raised/90 md:hidden" aria-label="{{ __('Mobile navigation') }}">
+                @php $barnabyTab = ! request()->routeIs('messages.*'); @endphp
+                <nav class="fixed inset-x-3 bottom-3 z-40 grid {{ $barnabyTab ? 'grid-cols-5' : 'grid-cols-4' }} rounded-2xl border border-warmborder/80 bg-paper/90 p-1.5 shadow-[0_18px_40px_-18px_rgba(26,15,18,0.6)] backdrop-blur-md dark:border-[#4B3035] dark:bg-raised/90 md:hidden" aria-label="{{ __('Mobile navigation') }}">
                     @foreach ($mobileNav as $item)
+                        @if ($barnabyTab && $loop->index === 2)
+                            {{-- Barnaby sits in the middle of the bar on phones instead of floating over the page. --}}
+                            <button type="button" data-barnaby-tab class="bw-tab-barnaby focus-ring flex flex-col items-center gap-0.5 rounded-xl pb-1.5 text-[11px] font-semibold text-burgundy dark:text-[#f0a8b4]" aria-label="{{ __('Ask Barnaby, your reading worm') }}">
+                                <span class="bw-tab-barnaby__ring"><x-barnaby-avatar class="h-9 w-9" /></span>
+                                Barnaby
+                            </button>
+                        @endif
                         <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="page" @endif class="{{ $item['active'] ? 'bg-burgundy text-[#FFF8EF] dark:bg-burgundy-dark' : 'text-tan dark:text-[#c7a491]' }} focus-ring flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">{!! $item['icon'] !!}</svg>
                             {{ $item['label'] }}

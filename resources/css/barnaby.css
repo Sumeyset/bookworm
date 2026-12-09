@@ -414,6 +414,16 @@
         display: none;
     }
 
+    .barnaby-fab__avatar {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    /* With the bottom bar's Barnaby tab, the floating bubble isn't needed. */
+    body:has([data-barnaby-tab]) .barnaby-fab {
+        display: none;
+    }
+
     .barnaby-panel {
         right: .5rem;
         bottom: .5rem;
@@ -446,3 +456,18 @@ body:has(.reader) .barnaby-fab__label {
     border-radius: 999px;
     box-shadow: 0 0 0 2px rgb(255 248 239 / 75%);
 }
+
+/* Barnaby's tab in the middle of the phone bottom bar (layouts/app.blade.php). */
+.bw-tab-barnaby__ring {
+    display: grid;
+    place-items: center;
+    width: 3.1rem;
+    height: 3.1rem;
+    margin-top: -1.35rem;
+    border-radius: 999px;
+    background: #fffdf9;
+    box-shadow: 0 10px 22px -10px rgb(74 18 32 / 65%), 0 0 0 1px rgb(109 26 43 / 14%);
+    transition: transform .2s ease;
+}
+.dark .bw-tab-barnaby__ring { background: #271519; }
+.bw-tab-barnaby:active .bw-tab-barnaby__ring { transform: scale(.94); }

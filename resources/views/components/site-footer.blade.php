@@ -1,6 +1,6 @@
 {{-- Site footer: wine-dark panel with brand, quote, links and a back-to-top button.
      On a phone the links become tappable chips and the panel stays short. --}}
-<footer {{ $attributes->class(['relative mt-20 px-3 pb-3 sm:px-5 sm:pb-5']) }}>
+<footer {{ $attributes->class(['relative mt-10 px-3 pb-3 sm:mt-20 sm:px-5 sm:pb-5']) }}>
     <div class="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#2a0d15_0%,#4A1220_45%,#6D1A2B_100%)] text-[#F4E9E2] shadow-[0_30px_80px_-40px_rgba(26,15,18,0.9)]">
         <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#B8893B]/20 blur-3xl" aria-hidden="true"></div>
         <div class="pointer-events-none absolute -bottom-28 left-10 h-64 w-64 rounded-full bg-[#7FA35B]/10 blur-3xl" aria-hidden="true"></div>

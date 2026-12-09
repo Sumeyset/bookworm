@@ -829,6 +829,9 @@ whenIdle(() => {
     import('./barnaby.js').then(({ initBarnaby }) => initBarnaby());
 });
 
+// On phones Barnaby lives in the bottom bar; the tab opens the same chat as the floating bubble.
+document.querySelector('[data-barnaby-tab]')?.addEventListener('click', () => document.querySelector('[data-barnaby-open]')?.click());
+
 // Stay in place after actions. Replying, deleting, following and other buttons
 // send a form and the page reloads; bring the reader back to where they were
 // instead of the top. Forms marked data-scroll-top (e.g. a new post) skip this.

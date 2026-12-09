@@ -12,7 +12,7 @@
     <div class="page-section grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0 space-y-6">
 
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="shop-grid grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
                 @foreach (\App\Support\Acorns::ITEMS as $key => [$name, $emoji, $price, $description, $window])
                     @php
                         $has = $owned->has($key);
