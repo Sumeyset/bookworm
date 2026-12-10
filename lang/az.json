@@ -2218,5 +2218,10 @@
     "A post on Bookworm, a cosy home for readers.": "Oxucuların rahat evi Bookworm-da bir paylaşım.",
     ":name shared this on Bookworm": ":name bunu Bookworm-da paylaşdı",
     "A cosy home for readers: track your books, share quotes and read with friends.": "Oxucular üçün rahat bir ev: kitablarını izlə, sitatlar paylaş və dostlarınla oxu.",
-    "Join Bookworm — it’s free": "Bookworm-a qoşul — pulsuzdur"
+    "Join Bookworm — it’s free": "Bookworm-a qoşul — pulsuzdur",
+    "Likes": "Bəyənmələr",
+    "No likes yet.": "Hələ bəyənən yoxdur.",
+    "Loading…": "Yüklənir…",
+    "You follow": "İzləyirsiniz",
+    "Couldn’t load the likes. Please try again.": "Bəyənmələri yükləmək alınmadı. Yenidən cəhd edin."
 }

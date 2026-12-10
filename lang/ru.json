@@ -2218,5 +2218,10 @@
     "A post on Bookworm, a cosy home for readers.": "Пост в Bookworm — уютном доме для читателей.",
     ":name shared this on Bookworm": ":name поделился(-ась) этим в Bookworm",
     "A cosy home for readers: track your books, share quotes and read with friends.": "Уютный дом для читателей: отмечайте книги, делитесь цитатами и читайте с друзьями.",
-    "Join Bookworm — it’s free": "Присоединяйтесь к Bookworm — это бесплатно"
+    "Join Bookworm — it’s free": "Присоединяйтесь к Bookworm — это бесплатно",
+    "Likes": "Отметки «нравится»",
+    "No likes yet.": "Пока никому не понравилось.",
+    "Loading…": "Загрузка…",
+    "You follow": "Вы подписаны",
+    "Couldn’t load the likes. Please try again.": "Не удалось загрузить отметки. Попробуйте ещё раз."
 }

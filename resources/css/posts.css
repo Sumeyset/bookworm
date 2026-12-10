@@ -1961,3 +1961,42 @@ html.dark .bw-mention { color: #f4a9b8; }
 .story-share-btn:disabled { opacity: .6; cursor: progress; }
 .story-share-btn[hidden] { display: none; }
 .story-share-btn__icon svg { width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* "N likes" opens the list of who liked it */
+.ig-likes__open { font: inherit; color: inherit; cursor: pointer; border-radius: .3rem; }
+.ig-likes__open:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ig-likes__open:focus-visible { outline: 2px solid rgb(139 42 61 / 45%); outline-offset: 2px; }
+
+.likers {
+    width: min(26rem, calc(100vw - 1.5rem));
+    max-height: min(32rem, 80vh);
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #e6d9d0;
+    border-radius: 1.4rem;
+    background: #fffdf9;
+    color: #2a1a1d;
+    box-shadow: 0 30px 80px -30px rgb(26 15 18 / 60%);
+}
+.likers[open] { display: flex; flex-direction: column; }
+.likers::backdrop { background: rgb(26 15 18 / 45%); backdrop-filter: blur(2px); }
+.dark .likers { border-color: #4b3035; background: #24161a; color: #f4e9e2; }
+.likers__head { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1rem .7rem 1.25rem; border-bottom: 1px solid #efe4da; }
+.dark .likers__head { border-color: #4b3035; }
+.likers__title { font-family: Lora, Georgia, serif; font-size: 1.15rem; font-weight: 600; }
+.likers__close { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; font-size: 1.5rem; line-height: 1; color: #8a6a55; }
+.likers__close:hover { background: rgb(139 42 61 / 8%); color: #8b2a3d; }
+.likers__body { overflow-y: auto; padding: .4rem .5rem .7rem; }
+.likers__list { display: grid; gap: .1rem; }
+.likers__person { display: flex; align-items: center; gap: .75rem; min-height: 3.25rem; padding: .45rem .75rem; border-radius: .9rem; }
+.likers__person:hover { background: rgb(139 42 61 / 6%); }
+.dark .likers__person:hover { background: rgb(255 255 255 / 5%); }
+.likers__person .reader-suggest__avatar { flex: none; width: 2.5rem; height: 2.5rem; }
+.likers__words { display: grid; min-width: 0; flex: 1; line-height: 1.25; }
+.likers__words b { overflow: hidden; font-size: .92rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.likers__words small { overflow: hidden; font-size: .78rem; color: #8a6a55; text-overflow: ellipsis; white-space: nowrap; }
+.dark .likers__words small { color: #c7a491; }
+.likers__tag { flex: none; padding: .2rem .55rem; border-radius: 999px; background: #f6e3e6; font-size: .7rem; font-weight: 700; color: #8b2a3d; }
+.dark .likers__tag { background: rgb(255 255 255 / 8%); color: #f0a8b4; }
+.likers__note { padding: 1.5rem 1rem; text-align: center; font-size: .9rem; color: #8a6a55; }

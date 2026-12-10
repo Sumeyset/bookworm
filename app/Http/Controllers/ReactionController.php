@@ -40,6 +40,34 @@ class ReactionController extends Controller
         return back();
     }
 
+    /** Who liked a post or review, newest first (what you see when you tap "N likes"). */
+    public function likers(Request $request, string $type, int $id): JsonResponse
+    {
+        $item = $this->resolve($type, $id);
+        $viewer = $request->user();
+        abort_unless($item->user?->visibleTo($viewer) ?? true, 404);
+
+        $people = User::query()
+            ->join('likes', 'likes.user_id', '=', 'users.id')
+            ->where('likes.likeable_type', $item->getMorphClass())
+            ->where('likes.likeable_id', $item->id)
+            ->whereNull('users.suspended_at')
+            ->whereNotIn('users.id', $viewer->blockedWithIds())
+            ->orderByDesc('likes.created_at')->orderByDesc('likes.id')
+            ->limit(200)
+            ->get(['users.*']);
+        $following = $viewer->following()->whereIn('users.id', $people->pluck('id'))->pluck('users.id')->flip();
+
+        return response()->json(['people' => $people->map(fn (User $person) => [
+            'name' => $person->name,
+            'username' => $person->username,
+            'photo' => $person->profile_photo_url,
+            'url' => route('users.show', $person->username),
+            'following' => $following->has($person->id),
+            'me' => $person->is($viewer),
+        ])->values()]);
+    }
+
     public function comment(Request $request, string $type, int $id): RedirectResponse
     {
         $item = $this->resolve($type, $id);

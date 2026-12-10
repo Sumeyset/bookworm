@@ -150,7 +150,11 @@
     </div>
 
     <div class="ig-body text-ink dark:text-[#F4E9E2]">
-        <p class="ig-likes"><span data-like-total="{{ $key }}" data-count="{{ $item->likes_count }}">{{ trans_choice(':count like|:count likes', $item->likes_count) }}</span></p>
+        @auth
+            <p class="ig-likes"><button type="button" class="ig-likes__open" data-likers-url="{{ route('reactions.likers', [$type, $item->id]) }}" aria-haspopup="dialog"><span data-like-total="{{ $key }}" data-count="{{ $item->likes_count }}">{{ trans_choice(':count like|:count likes', $item->likes_count) }}</span></button></p>
+        @else
+            <p class="ig-likes"><span data-like-total="{{ $key }}" data-count="{{ $item->likes_count }}">{{ trans_choice(':count like|:count likes', $item->likes_count) }}</span></p>
+        @endauth
 
         <div class="ig-veil" :class="veiled && 'is-veiled'">
         @if ($veiled && ! $veilMedia && ($caption || (! $isReview && ! $hasCard && ! $hasPhotos)))<button type="button" class="bw-spoiler__veil" x-show="veiled" @click.stop="veiled = false"><span aria-hidden="true">🙈</span> <b>{{ __('Spoiler') }}</b> <span>· {{ __('tap to show') }}</span></button>@endif

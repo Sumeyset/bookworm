@@ -178,6 +178,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/posts', [PostController::class, 'store'])->middleware('throttle:posting')->name('posts.store');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
     Route::post('/react/{type}/{id}/like', [ReactionController::class, 'like'])->whereIn('type', ['post', 'review'])->whereNumber('id')->middleware('throttle:reactions')->name('reactions.like');
+    Route::get('/react/{type}/{id}/likes', [ReactionController::class, 'likers'])->whereIn('type', ['post', 'review'])->whereNumber('id')->middleware('throttle:60,1')->name('reactions.likers');
     Route::post('/react/{type}/{id}/comments', [ReactionController::class, 'comment'])->whereIn('type', ['post', 'review'])->whereNumber('id')->middleware('throttle:posting')->name('reactions.comment');
     Route::delete('/comments/{comment}', [ReactionController::class, 'destroyComment'])->name('comments.destroy');
     Route::patch('/spoiler/{type}/{id}', SpoilerController::class)->whereIn('type', ['comment', 'review', 'post'])->whereNumber('id')->middleware('throttle:reactions')->name('spoiler.toggle');
