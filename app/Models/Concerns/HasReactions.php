@@ -17,6 +17,12 @@ trait HasReactions
         return $this->morphMany(Like::class, 'likeable');
     }
 
+    /** Newest likes first; the feed loads a few of these for "Liked by …". */
+    public function recentLikes(): MorphMany
+    {
+        return $this->likes()->latest('id');
+    }
+
     public function comments(): MorphMany
     {
         return $this->morphMany(Comment::class, 'commentable')->oldest();
@@ -36,6 +42,7 @@ trait HasReactions
         return $query
             ->withCount(['likes', 'comments' => fn ($comments) => $comments->whereNotIn('user_id', $hidden)])
             ->withExists(['likes as liked_by_viewer' => fn ($likes) => $likes->where('user_id', $viewer?->id ?? 0)])
+            ->with(['recentLikes' => fn ($likes) => $likes->whereNotIn('user_id', $hidden)->limit(3)->with('user')])
             ->with(['comments' => fn ($comments) => $comments->whereNotIn('user_id', $hidden)->with('user')
                 ->when($replyLimit, fn ($newest) => $newest->reorder()->latest()->latest('id')->limit($replyLimit))]);
     }

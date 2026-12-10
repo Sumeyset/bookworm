@@ -151,7 +151,23 @@
 
     <div class="ig-body text-ink dark:text-[#F4E9E2]">
         @auth
-            <p class="ig-likes"><button type="button" class="ig-likes__open" data-likers-url="{{ route('reactions.likers', [$type, $item->id]) }}" aria-haspopup="dialog"><span data-like-total="{{ $key }}" data-count="{{ $item->likes_count }}">{{ trans_choice(':count like|:count likes', $item->likes_count) }}</span></button></p>
+            @php
+                $likers = $item->relationLoaded('recentLikes') ? $item->recentLikes->pluck('user')->filter() : collect();
+                $firstLiker = $likers->first();
+            @endphp
+            <p class="ig-likes">
+                <button type="button" class="ig-likes__open" data-likers-url="{{ route('reactions.likers', [$type, $item->id]) }}" aria-haspopup="dialog">
+                    @if ($firstLiker)
+                        <span class="ig-likes__faces" aria-hidden="true">
+                            @foreach ($likers as $liker)
+                                <x-avatar :src="$liker->profile_photo_url" :name="$liker->name" size="sm" class="!h-5 !w-5 !text-[9px] !ring-2 !ring-paper !ring-offset-0 dark:!ring-raised" />
+                            @endforeach
+                        </span>
+                        <span class="ig-likes__by">{{ __('Liked by') }} <b>{{ $firstLiker->id === auth()->id() ? __('you') : ($firstLiker->username ?? $firstLiker->name) }}</b> ·</span>
+                    @endif
+                    <span data-like-total="{{ $key }}" data-count="{{ $item->likes_count }}">{{ trans_choice(':count like|:count likes', $item->likes_count) }}</span>
+                </button>
+            </p>
         @else
             <p class="ig-likes"><span data-like-total="{{ $key }}" data-count="{{ $item->likes_count }}">{{ trans_choice(':count like|:count likes', $item->likes_count) }}</span></p>
         @endauth

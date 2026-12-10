@@ -12,7 +12,9 @@ test('anyone who can see a post can see who liked it, newest first', function ()
     $post->likes()->create(['user_id' => $bo->id]);
     $author->following()->attach($ada->id);
 
-    $this->actingAs($author)->get(route('feed.index'))->assertSee(route('reactions.likers', ['post', $post->id]), false);
+    $this->actingAs($author)->get(route('feed.index'))
+        ->assertSee(route('reactions.likers', ['post', $post->id]), false)
+        ->assertSeeInOrder(['Liked by', 'bo', '2 likes']);
 
     $people = $this->actingAs($author)->getJson(route('reactions.likers', ['post', $post->id]))->assertOk()->json('people');
     expect(collect($people)->pluck('username')->all())->toBe(['bo', 'ada'])

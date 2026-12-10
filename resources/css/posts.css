@@ -2000,3 +2000,8 @@ html.dark .bw-mention { color: #f4a9b8; }
 .likers__tag { flex: none; padding: .2rem .55rem; border-radius: 999px; background: #f6e3e6; font-size: .7rem; font-weight: 700; color: #8b2a3d; }
 .dark .likers__tag { background: rgb(255 255 255 / 8%); color: #f0a8b4; }
 .likers__note { padding: 1.5rem 1rem; text-align: center; font-size: .9rem; color: #8a6a55; }
+.ig-likes__open { display: inline-flex; align-items: center; gap: .4rem; max-width: 100%; text-align: left; }
+.ig-likes__faces { display: inline-flex; flex: none; }
+.ig-likes__faces > * + * { margin-left: -.4rem; }
+.ig-likes__by { min-width: 0; overflow: hidden; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.ig-likes__by b { font-weight: 700; }
