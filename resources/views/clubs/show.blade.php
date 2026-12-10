@@ -13,11 +13,11 @@
 
         {{-- Club header --}}
         <section class="club-hero">
-            <div class="flex flex-wrap items-start gap-5">
+            <div class="flex flex-wrap items-start gap-4 sm:gap-5">
                 <span class="club-emoji club-emoji--big" aria-hidden="true">{{ $club->emoji }}</span>
-                <div class="min-w-0 flex-1">
+                <div class="min-w-0 basis-full sm:flex-1 sm:basis-0">
                     <p class="text-xs font-semibold uppercase tracking-[0.25em] text-[#F2C38B]">{{ __('Book club') }} · {{ $club->is_private ? __('invite only') : __('open to everyone') }}</p>
-                    <h1 class="mt-1 font-display text-5xl font-bold leading-none sm:text-6xl">{{ $club->name }}</h1>
+                    <h1 class="mt-1 break-words font-display text-[2.4rem] font-bold leading-none sm:text-6xl">{{ $club->name }}</h1>
                     @if ($club->description)<p class="mt-3 max-w-2xl text-[#F1D9C4]">{{ $club->description }}</p>@endif
                     <p class="mt-3 text-sm text-[#F1D9C4]/80">{{ __('Run by :who', ['who' => $club->owner->id === $me->id ? __('you') : $club->owner->name]) }} · {{ trans_choice(':count member|:count members', $members->where('joined', true)->count()) }}</p>
                 </div>

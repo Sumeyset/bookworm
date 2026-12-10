@@ -30,16 +30,16 @@
             <div class="flex gap-2.5">
                 <x-avatar :src="$comment->user->profile_photo_url" :name="$comment->user->name" size="sm" />
                 <div class="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-paper px-3.5 py-2 shadow-sm dark:bg-raised">
-                    <p class="text-xs text-tan">
+                    <div class="text-xs text-tan">
                         <a href="{{ route('users.show', $comment->user->username) }}" class="font-semibold text-burgundy hover:underline dark:text-[#E9A2AE]">{{ $comment->user->name }}</a>
                         · {{ $comment->created_at->diffForHumans() }}
                         @if ($comment->user_id === auth()->id())
-                            <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="inline">@csrf @method('DELETE')<button class="tap-pad ml-2 underline hover:text-burgundy">{{ __('Delete') }}</button></form>
+                            <form method="POST" action="{{ route('comments.destroy', $comment) }}" class="inline">@csrf @method('DELETE')<button class="tap-pad ml-2 hover:text-burgundy hover:underline">{{ __('Delete') }}</button></form>
                         @endif
                         @if ($comment->user_id === auth()->id() || $item->user_id === auth()->id())
-                            <form method="POST" action="{{ route('spoiler.toggle', ['comment', $comment->id]) }}" class="inline">@csrf @method('PATCH')<button class="tap-pad ml-2 underline hover:text-burgundy">{{ $comment->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button></form>
+                            <form method="POST" action="{{ route('spoiler.toggle', ['comment', $comment->id]) }}" class="inline">@csrf @method('PATCH')<button class="tap-pad ml-2 hover:text-burgundy hover:underline">{{ $comment->is_spoiler ? __('Not a spoiler') : __('Mark as spoiler') }}</button></form>
                         @endif
-                    </p>
+                    </div>
                     <x-spoiler :on="$comment->is_spoiler" :mine="$comment->user_id === auth()->id()" class="mt-0.5">
                         <p class="whitespace-pre-line break-words text-sm text-ink dark:text-[#F4E9E2]">{{ \App\Support\Mentions::render($comment->body) }}</p>
                     </x-spoiler>

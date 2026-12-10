@@ -332,6 +332,7 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 }
 .dark .club-emoji { background: rgb(255 255 255 / 8%); }
 .club-emoji--big { width: 5rem; height: 5rem; border-radius: 1.5rem; background: rgb(255 255 255 / 12%); font-size: 2.8rem; }
+@media (max-width: 639px) { .club-emoji--big { width: 3.75rem; height: 3.75rem; border-radius: 1.15rem; font-size: 2.1rem; } }
 
 .club-emoji-pick {
     display: flex;

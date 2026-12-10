@@ -9,19 +9,19 @@
     </x-slot>
 
     <div class="page-section space-y-8">
-            <section class="bw-card relative isolate flex flex-col gap-8 overflow-hidden p-6 sm:flex-row sm:p-10">
+            <section class="bw-card relative isolate flex flex-col gap-5 overflow-hidden p-5 sm:flex-row sm:gap-8 sm:p-10">
                 @if ($book->cover_url)<img src="{{ $book->cover_src }}" alt="" aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-125 object-cover opacity-[0.12] blur-3xl">@endif
                 @if ($book->cover_url)
-                    <img src="{{ $book->cover_src }}" data-cover-fallback="{{ Str::limit($book->title, 40) }}" alt="Cover of {{ $book->title }}" class="mx-auto w-44 shrink-0 self-start rounded-lg object-cover shadow-[0_30px_50px_-20px_rgba(42,26,29,0.7)] ring-1 ring-black/10 sm:mx-0 sm:w-52 sm:-rotate-2">
+                    <img src="{{ $book->cover_src }}" data-cover-fallback="{{ Str::limit($book->title, 40) }}" alt="Cover of {{ $book->title }}" class="mx-auto w-32 shrink-0 self-start rounded-lg object-cover shadow-[0_30px_50px_-20px_rgba(42,26,29,0.7)] ring-1 ring-black/10 sm:mx-0 sm:w-52 sm:-rotate-2">
                 @else
-                    <div class="mx-auto flex aspect-[2/3] w-44 shrink-0 items-center justify-center self-start rounded-lg bg-gradient-to-br from-burgundy via-[#8B2A3D] to-burgundy-deep p-5 text-center font-serif text-xl font-semibold text-[#FFF8EF] shadow-[0_30px_50px_-20px_rgba(42,26,29,0.7)] sm:mx-0 sm:w-52 sm:-rotate-2">
+                    <div class="mx-auto flex aspect-[2/3] w-32 shrink-0 items-center justify-center self-start rounded-lg bg-gradient-to-br from-burgundy via-[#8B2A3D] to-burgundy-deep p-4 text-center font-serif text-lg sm:p-5 sm:text-xl font-semibold text-[#FFF8EF] shadow-[0_30px_50px_-20px_rgba(42,26,29,0.7)] sm:mx-0 sm:w-52 sm:-rotate-2">
                         {{ $book->title }}
                     </div>
                 @endif
 
                 <div class="flex-1 self-center text-center sm:text-left">
                     <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Book details') }}</p>
-                    <h1 class="font-display mt-2 text-4xl leading-none sm:text-6xl text-ink dark:text-[#f4e9e2] font-bold">{{ $book->title }}</h1>
+                    <h1 class="font-display mt-2 text-[2.15rem] leading-none sm:text-6xl text-ink dark:text-[#f4e9e2] font-bold">{{ $book->title }}</h1>
                     <p class="mt-3 text-lg text-walnut dark:text-[#d4c2b9]">
                         @if ($book->author_name)<a href="{{ route('authors.show', rawurlencode($book->author_name)) }}" class="hover:text-burgundy hover:underline dark:hover:text-[#F0A8B4]">{{ $book->author_name }}</a>@else {{ __('Unknown author') }} @endif
                         @if ($book->first_publish_year)
