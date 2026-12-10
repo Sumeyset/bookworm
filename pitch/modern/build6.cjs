@@ -26,7 +26,7 @@ const NOTES = {
   '10-barnaby': 'Chapter three. INTERACTIVE: click a question on the right and Barnaby “types” and answers in the phone. Start with “Catch me up — no spoilers, please”. The answers are a sample written for the demo. Press → to move on.',
   '11-loop': '“This is the retention engine. Reading earns acorns, acorns decorate your room, a nicer room brings you back. Every December, readers share their Year in books — free marketing.”',
   '12-together': 'Chapter four. Calm by design: an “about books only” filter, muted words, unsend anything, and fair moderation — a written reason and an appeal for every suspension.',
-  '13-trust': 'Chapter five arrives with a hard cut, no page turn. Say nothing for two seconds. Then: “Zero. On free, on Pro, forever.” Then the five promises.',
+  '13-trust': 'Chapter five arrives with a hard cut, no page turn. Say nothing for two seconds. Then: “Zero irrelevant ads. On free, on Pro, forever. If we ever show an ad, it will be about books — a new release or a bookshop near you — never random products.” Then the five promises.',
   '14-import': 'Click three times. “Switching costs readers nothing: bring your whole library from another app or a spreadsheet in a minute, see a preview first, and download everything any time you want to leave.” Readers trust an app that doesn’t lock them in.',
   '15-languages': 'Click four times and read each greeting out loud: Xoş gəldiniz. Hoş geldin. Dobro pozhalovat. Welcome. “Bookworm speaks Azerbaijani — every page, button and email.”',
   '16-insights': 'Part of Pro. “Pages per month, your habits, the authors you return to — and this year next to the last. Readers love seeing themselves in numbers.”',

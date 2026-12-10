@@ -34,7 +34,7 @@ const SLIDES = {
     <div style="position:absolute;left:110px;top:420px;width:900px">
       <div style="font:400 200px/.86 Serif;letter-spacing:-.035em;color:#fff">Bookworm</div>
       <div style="font:400 60px/1.15 Serif;font-style:italic;color:#FFD0DB;margin-top:30px">Your reading life,<br>beautifully shelved.</div>
-      <div style="display:flex;gap:12px;margin-top:56px;flex-wrap:wrap">${glassChip('● Live at bookworm.shamz.dev')}${glassChip('4 languages')}${glassChip('No ads, ever')}</div>
+      <div style="display:flex;gap:12px;margin-top:56px;flex-wrap:wrap">${glassChip('● Live at bookworm.shamz.dev')}${glassChip('4 languages')}${glassChip('No irrelevant ads')}</div>
     </div>
     <div style="position:absolute;left:1230px;top:130px;width:600px;height:450px;border-radius:28px;overflow:hidden;transform:rotate(3deg);box-shadow:0 0 0 8px rgba(255,255,255,.95),0 60px 100px -30px rgba(40,5,15,.7)"><img src="${SC}shelf_window_desk.jpg" style="width:100%;height:100%;object-fit:cover;display:block"></div>
     ${phone('room_phone', 290, 'left:1120px;top:430px;transform:rotate(-7deg);z-index:2')}
@@ -71,7 +71,7 @@ const SLIDES = {
       <h1 style="margin-top:28px;font-size:120px">Reading is personal.<br><i>Reading apps aren’t.</i></h1>
     </div>
     <div style="position:absolute;left:110px;right:110px;top:560px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
-      ${[['i.', 'Cold', 'Trackers feel like spreadsheets.'], ['ii.', 'Noisy', 'Feeds drift into ads and drama.'], ['iii.', 'Scattered', 'Books, PDFs, quotes and friends live in five different places.']].map(([n, h, t], i) => `<div data-l="${i + 1}" class="card" style="padding:40px 44px 44px;height:290px"><div style="font:400 40px Serif;font-style:italic;color:var(--acc)">${n}</div><div style="font:400 64px Serif;letter-spacing:-.01em;margin:10px 0 12px">${h}</div><div class="lede" style="font-size:25px">${t}</div></div>`).join('')}
+      ${[['i.', 'Cold', 'Trackers feel like spreadsheets.'], ['ii.', 'Noisy', 'Feeds drift into random ads and drama.'], ['iii.', 'Scattered', 'Books, PDFs, quotes and friends live in five different places.']].map(([n, h, t], i) => `<div data-l="${i + 1}" class="card" style="padding:40px 44px 44px;height:290px"><div style="font:400 40px Serif;font-style:italic;color:var(--acc)">${n}</div><div style="font:400 64px Serif;letter-spacing:-.01em;margin:10px 0 12px">${h}</div><div class="lede" style="font-size:25px">${t}</div></div>`).join('')}
     </div>
     <div data-l="4" class="lede" style="position:absolute;left:110px;bottom:100px;font-size:26px">And readers don’t trust them — <span style="color:var(--ink);font-weight:500">locked accounts, silent support, charges after cancelling.</span></div>
   `, { run: 'Chapter one · The last great book', pg: '4' }),
@@ -180,7 +180,7 @@ const SLIDES = {
 
   '13-trust': base(`
     <div style="position:absolute;left:40px;top:-120px;font:400 1180px/1 Serif;letter-spacing:-.04em;color:#FFF6F4">0</div>
-    <div style="position:absolute;left:140px;top:950px;font-size:22px" class="eye">ads. ever. on any plan.</div>
+    <div style="position:absolute;left:140px;top:950px;font-size:22px" class="eye">irrelevant ads. on any plan.</div>
     <div style="position:absolute;left:1110px;top:130px;width:720px">
       <div class="eye">Chapter five ❦ Built on trust</div><h2 style="margin-top:22px;font-size:84px">Promises,<br><i>not policies.</i></h2>
       <div style="margin-top:40px;display:flex;flex-direction:column">
@@ -217,7 +217,7 @@ const SLIDES = {
   '17-pricing': base(`
     ${bw(110, 820, 90)}
     <div style="position:absolute;left:110px;top:120px"><div class="eye">Business model</div><h1 style="margin-top:26px">Free is complete.<br><i>Pro is more.</i></h1></div>
-    <div style="position:absolute;left:240px;top:850px;width:520px" class="lede"><span style="color:var(--ink);font-weight:500">No ads on any plan.</span> 7-day free trial, cancel in one click.</div>
+    <div style="position:absolute;left:240px;top:850px;width:520px" class="lede"><span style="color:var(--ink);font-weight:500">No irrelevant ads on any plan.</span> 7-day free trial, cancel in one click.</div>
     <div style="position:absolute;right:110px;top:150px;display:flex;gap:28px;align-items:flex-start">
       <div data-l="1" class="card" style="width:440px;padding:48px"><div class="tag">Free</div><div style="font:400 120px/1 Serif;margin:18px 0 6px">$0</div><div style="font-size:22px;color:#8a7b7e">forever</div>
         <div style="margin-top:40px;display:flex;flex-direction:column;gap:18px;font:400 23px Inter;color:#4a3a3e">${['Shelves, rooms & tracking', 'The full reader', 'Clubs, buddy reads, messages', 'Import & export everything', 'Barnaby — 40 questions a day'].map(t => `<div>— ${t}</div>`).join('')}</div></div>
@@ -231,7 +231,7 @@ const SLIDES = {
     <div style="position:absolute;left:110px;top:120px"><div class="eye">Bookworm today</div><h1 style="margin-top:26px">Small app. <i>Big shelf.</i></h1></div>
     <div class="lede" style="position:absolute;right:110px;top:180px;width:540px;font-size:26px">Live at bookworm.shamz.dev. Installs on any phone from the browser and works offline.</div>
     <div style="position:absolute;left:110px;right:110px;bottom:140px;display:grid;grid-template-columns:repeat(4,1fr)">
-      ${[['4', 'languages'], ['8', 'quote-card designs'], ['4', 'shelf styles'], ['0', 'ads, ever']].map(([n, l], i) => `<div data-l="${i + 1}" style="padding:0 40px;border-left:1px solid ${i ? 'var(--line)' : 'transparent'};${i ? '' : 'padding-left:0'}"><div style="font:400 330px/.85 Serif;letter-spacing:-.03em;${i === 3 ? 'color:#C8324F' : ''}">${n}</div><div class="tag" style="margin-top:26px;font-size:17px">${l}</div></div>`).join('')}
+      ${[['4', 'languages'], ['8', 'quote-card designs'], ['4', 'shelf styles'], ['0', 'irrelevant ads']].map(([n, l], i) => `<div data-l="${i + 1}" style="padding:0 40px;border-left:1px solid ${i ? 'var(--line)' : 'transparent'};${i ? '' : 'padding-left:0'}"><div style="font:400 330px/.85 Serif;letter-spacing:-.03em;${i === 3 ? 'color:#C8324F' : ''}">${n}</div><div class="tag" style="margin-top:26px;font-size:17px">${l}</div></div>`).join('')}
     </div>
   `, { run: 'Chapter five · Built on trust', pg: '18' }),
 
