@@ -51,6 +51,7 @@ return [
             'driver' => 'file',
             'path' => storage_path('framework/cache/data'),
             'lock_path' => storage_path('framework/cache/data'),
+            'permission' => 0664, // writable by the whole www-data group (site, scheduler and deploy user)
         ],
 
         'memcached' => [

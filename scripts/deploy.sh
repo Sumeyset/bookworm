@@ -3,6 +3,7 @@
 # Run it on the server from the app folder:   bash scripts/deploy.sh [branch]
 # The GitHub "Deploy" workflow runs exactly this over SSH.
 set -euo pipefail
+umask 002 # new files stay writable for the www-data group (the site and the scheduler run as www-data)
 
 BRANCH="${1:-main}"
 cd "$(dirname "$0")/.."
