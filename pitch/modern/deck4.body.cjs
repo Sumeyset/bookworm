@@ -1,0 +1,288 @@
+
+// ---------- v3 "the book": data-l = reveal on click (in order), data-s = static named layer (Morph target) ----------
+const BL = 'file://' + __dirname + '/barnaby-logo.png';
+const QR = 'file://' + __dirname + '/qr.png';
+const APPB = '/home/user/bookworm/public/build/assets/';
+const fx = (c) => c.replace(/url\(\/build\//g, 'url(file:///home/user/bookworm/public/build/');
+const pick = (re) => fs.readFileSync(APPB + fs.readdirSync(APPB).find(f => re.test(f)), 'utf8');
+const QCSS = '<style>' + fx((pick(/^app-.*\.css$/).match(/@font-face\{[^}]*\}/g) || []).join('')) + fx(pick(/^posts-.*\.css$/)) + '</style>';
+const qlen = (t) => t.length <= 80 ? 's' : t.length <= 180 ? 'm' : 'l';
+const qc = (t, d, f, title, meta, style, l = '') => `<div ${l ? `data-l="${l}"` : ''} style="position:absolute;${style}"><figure class="qcard qcard--${d} qcard--f-${f} qcard--len-${qlen(t)}" style="border-radius:22px;box-shadow:0 40px 70px -28px rgba(60,10,25,.6),0 0 0 1px rgba(255,255,255,.08)"><div class="qcard__inner"><span class="qcard__mark" aria-hidden="true">“</span><blockquote class="qcard__text">${t}</blockquote><figcaption class="qcard__credit"><span class="qcard__title">${title}</span><span class="qcard__meta">${meta}</span></figcaption></div><span class="qcard__brand">Bookworm</span></figure></div>`;
+const glassChip = (t) => `<span style="display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:99px;font:500 21px Inter;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(8px)">${t}</span>`;
+const bw = (x, y, w) => `<img data-s="barnaby" src="${BL}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;border-radius:50%;box-shadow:0 22px 46px -14px rgba(90,20,40,.55),0 0 0 4px rgba(255,255,255,.85);z-index:5">`;
+const shelfTile = (img, label, sub, x, y, w, h, l) => `<div data-l="${l}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 6px #fff,0 40px 70px -30px rgba(90,20,40,.55)"><img src="${SC + img}.jpg" style="width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block"><div style="position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to top,rgba(30,10,15,.8),transparent)"></div><div style="position:absolute;left:24px;bottom:20px;color:#fff"><div style="font:400 36px Serif;letter-spacing:-.01em">${label}</div>${sub ? `<div class="tag" style="color:#FFD0DB;margin-top:4px;font-size:13px">${sub}</div>` : ''}</div></div>`;
+const opener = (num, title) => `<div style="position:absolute;left:110px;top:96px;display:flex;align-items:center;gap:22px"><span class="eye">Chapter ${num}</span><span style="font:400 30px Serif;color:var(--acc)">❦</span><span class="eye" style="opacity:.7">${title}</span></div>`;
+
+const SLIDES = {
+  '01-cover': base(`
+    <div style="position:absolute;left:110px;top:96px;display:flex;align-items:center;gap:18px"><span class="eye" style="color:#FFD0DB">A pitch in six chapters</span></div>
+    ${bw(110, 250, 130)}
+    <div style="position:absolute;left:110px;top:420px;width:900px">
+      <div style="font:400 200px/.86 Serif;letter-spacing:-.035em;color:#fff">Bookworm</div>
+      <div style="font:400 60px/1.15 Serif;font-style:italic;color:#FFD0DB;margin-top:30px">Your reading life,<br>beautifully shelved.</div>
+      <div style="display:flex;gap:12px;margin-top:56px;flex-wrap:wrap">${glassChip('● Live at bookworm.shamz.dev')}${glassChip('4 languages')}${glassChip('No ads, ever')}</div>
+    </div>
+    <div style="position:absolute;left:1230px;top:130px;width:600px;height:450px;border-radius:28px;overflow:hidden;transform:rotate(3deg);box-shadow:0 0 0 8px rgba(255,255,255,.95),0 60px 100px -30px rgba(40,5,15,.7)"><img src="${SC}shelf_window_desk.jpg" style="width:100%;height:100%;object-fit:cover;display:block"></div>
+    ${phone('room_phone', 290, 'left:1120px;top:430px;transform:rotate(-7deg);z-index:2')}
+    ${qc('I am no bird; and no net ensnares me.', 'paper', 'classic', 'Jane Eyre', 'Charlotte Brontë', 'left:1510px;top:590px;width:300px;transform:rotate(6deg);z-index:3')}
+    <div style="position:absolute;left:1390px;top:500px;z-index:4;display:inline-flex;align-items:center;gap:12px;padding:12px 20px 12px 12px;border-radius:99px;background:#fff;color:#2A1419;font:500 20px Inter;box-shadow:0 20px 40px -16px rgba(40,5,15,.6)"><img src="${BL}" style="width:40px;height:40px;border-radius:50%">Catch me up — no spoilers?</div>
+  `, { bg: 'cover' }),
+
+  '02-contents': base(`
+    ${bw(110, 820, 110)}
+    <div style="position:absolute;left:110px;top:150px"><div class="eye">Before we begin</div><div style="font:400 190px/.9 Serif;letter-spacing:-.03em;margin-top:30px">Contents</div>
+      <div class="lede" style="margin-top:40px;width:560px">A short book about a reading app — and the readers it was made for. <i style="font-size:32px">Ten minutes to read.</i></div></div>
+    <div style="position:absolute;left:900px;right:130px;top:190px">
+      ${[['One', 'It’s 11 pm', 3], ['Two', 'A room of your own', 5], ['Three', 'Meet Barnaby', 10], ['Four', 'Better together', 12], ['Five', 'Built on trust', 13], ['Six', 'The next chapters', 19]].map(([n, t, p], i) => `<div data-l="${i + 1}" style="display:flex;align-items:baseline;gap:22px;padding:22px 0;border-bottom:1px solid var(--line)"><span class="eye" style="width:110px;flex:none">${n}</span><span style="font:400 50px Serif;letter-spacing:-.01em;white-space:nowrap">${t}</span><span style="flex:1;border-bottom:3px dotted rgba(42,20,25,.22);transform:translateY(-10px)"></span><span style="font:400 44px Serif;font-style:italic;color:var(--acc)">${p}</span></div>`).join('')}
+    </div>
+  `, { pg: '2' }),
+
+  '03-hook': base(`
+    ${opener('one', 'The moment')}
+    ${bw(1690, 80, 110)}
+    <div style="position:absolute;left:110px;right:110px;top:250px">
+      <div data-l="1" style="font:400 260px/.9 Serif;letter-spacing:-.035em">It’s 11 pm.</div>
+      <div data-l="2" class="lede" style="font-size:46px;margin-top:56px;color:var(--ink)">You just finished a book that changed something in you.</div>
+      <div data-l="3" style="font:400 130px/1.1 Serif;font-style:italic;color:var(--acc);margin-top:30px">Where does it go?</div>
+    </div>
+  `, { bg: 'blush', pg: '3' }),
+
+  '04-problem': base(`
+    ${bw(1700, 110, 100)}
+    <div style="position:absolute;left:110px;top:130px;width:1500px">
+      <div class="eye">The problem</div>
+      <h1 style="margin-top:28px;font-size:120px">Reading is personal.<br><i>Reading apps aren’t.</i></h1>
+    </div>
+    <div style="position:absolute;left:110px;right:110px;top:560px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px">
+      ${[['i.', 'Cold', 'Trackers feel like spreadsheets.'], ['ii.', 'Noisy', 'Feeds drift into ads and drama.'], ['iii.', 'Scattered', 'Books, PDFs, quotes and friends live in five different places.']].map(([n, h, t], i) => `<div data-l="${i + 1}" class="card" style="padding:40px 44px 44px;height:290px"><div style="font:400 40px Serif;font-style:italic;color:var(--acc)">${n}</div><div style="font:400 64px Serif;letter-spacing:-.01em;margin:10px 0 12px">${h}</div><div class="lede" style="font-size:25px">${t}</div></div>`).join('')}
+    </div>
+    <div data-l="4" class="lede" style="position:absolute;left:110px;bottom:100px;font-size:26px">And readers don’t trust them — <span style="color:var(--ink);font-weight:500">locked accounts, silent support, charges after cancelling.</span></div>
+  `, { run: 'Chapter one · The moment', pg: '4' }),
+
+  '05-solution': base(`
+    ${opener('two', 'A room of your own')}
+    <div style="position:absolute;left:110px;top:170px;width:1700px;display:flex;justify-content:space-between;align-items:flex-end">
+      <h1 style="font-size:118px">A room that grows<br><i>with every book.</i></h1>
+      <div class="lede" style="width:520px;font-size:26px;margin-bottom:14px">Your shelf, a real reader, your friends and an AI reading companion — in one place that feels like yours.</div>
+    </div>
+    ${win('room_desk_crop', 1240, 'left:200px;top:500px')}
+    ${phone('room_phone', 290, 'right:230px;top:450px;transform:rotate(4deg)')}
+    ${bw(1600, 390, 100)}
+  `, { bg: 'blush' }),
+
+  '06-shelves': base(`
+    ${bw(110, 850, 96)}
+    <div style="position:absolute;left:110px;top:140px;width:570px">
+      <div class="eye">Make it yours</div>
+      <h1 style="margin-top:26px;font-size:100px">Your shelf,<br><i>your way.</i></h1>
+      <div class="lede" style="margin-top:30px;font-size:25px">A living tree you decorate, a library bookcase, a window nook — and a Christmas tree shelf that only comes out in December.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:34px;align-items:flex-start">
+        <span class="chip" style="font-size:19px;padding:11px 20px">🌰 Earn acorns by reading</span>
+        <span class="chip" style="font-size:19px;padding:11px 20px">🎁 Gift decorations to friends</span>
+        <span class="chip" style="font-size:19px;padding:11px 20px">📝 Leave notes in a friend’s room</span>
+      </div>
+    </div>
+    ${shelfTile('shelf_tree_desk', 'Living tree', 'Decorate with acorns', 750, 120, 515, 400, 1)}
+    ${shelfTile('shelf_wall_desk', 'Library bookcase', '', 1295, 120, 515, 400, 2)}
+    ${shelfTile('shelf_window_desk', 'Window nook', 'View changes with the season', 750, 552, 515, 400, 3)}
+    ${shelfTile('shelf_christmas_desk', 'Christmas tree shelf', 'December only', 1295, 552, 515, 400, 4)}
+  `, { run: 'Chapter two · A room of your own', pg: '6' }),
+
+  '07-bento': base(`
+    ${bw(1720, 96, 90)}
+    <div style="position:absolute;left:110px;top:110px"><div class="eye">What’s inside</div><h2 style="margin-top:20px">Everything a reader needs. <i>Nothing they don’t.</i></h2></div>
+    <div style="position:absolute;left:110px;right:110px;top:320px;bottom:110px;display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:24px">
+      <div class="card" style="grid-row:span 2;overflow:hidden;position:relative;padding:40px;background:#F8D9E1"><div class="tag" style="color:#9B1C3A">Reader</div><div style="font:400 48px/1.05 Serif;margin-top:14px">Your PDFs and EPUBs,<br><i>as a real book.</i></div><div style="position:absolute;left:40px;right:-60px;bottom:-30px;height:400px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 6px #fff,0 40px 80px -30px rgba(90,20,40,.6)"><img src="${SC}reader_medieval_desk.jpg" style="width:100%;margin-top:-40px"></div></div>
+      ${[['Barnaby', 'An AI that’s read<br><i>everything.</i>', 'barnaby_phone', '0'], ['Clubs', 'Book clubs &<br><i>buddy reads.</i>', 'club_phone', '-60px'], ['Reading rooms', 'Read together,<br><i>live.</i>', 'rooms_phone', '-70px'], ['Year in books', 'A story to<br><i>share.</i>', 'year_phone', '-110px']].map(([t, h, img, off]) => `<div class="card" style="overflow:hidden;position:relative;padding:32px"><div class="tag">${t}</div><div style="font:400 40px/1.02 Serif;margin-top:10px;position:relative;z-index:2">${h}</div><div style="position:absolute;right:-30px;top:120px;width:250px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 6px #2a2224,0 30px 50px -16px rgba(90,20,40,.55);transform:rotate(-6deg)"><img src="${SC + img}.jpg" style="width:100%;display:block;margin-top:${off}"></div></div>`).join('')}
+    </div>
+  `, { run: 'Chapter two · A room of your own', pg: '7' }),
+
+  '08-highlights': base(`
+    <div style="position:absolute;left:110px;top:120px"><div class="eye">Highlight · keep · share</div><h1 style="margin-top:26px">The lines that<br><span class="hl"><i>stay with you.</i></span></h1></div>
+    <div style="position:absolute;left:1130px;top:130px;display:flex;flex-direction:column;gap:14px;align-items:flex-start">
+      ${['<span class="mark">1</span>&nbsp; Highlight a line as you read', '<span class="mark">2</span>&nbsp; Keep it as a quote', '<span class="mark">3</span>&nbsp; Share it on your quote wall'].map((t, i) => `<span data-l="${i + 1}" class="chip" style="margin-left:${i * 40}px">${t}</span>`).join('')}
+    </div>
+    ${win('reader_hl_desk', 1150, 'left:110px;top:420px')}
+    ${phone('quotes_phone', 320, 'left:1370px;top:400px;transform:rotate(5deg)')}
+    ${bw(1610, 340, 90)}
+  `, { run: 'Chapter two · A room of your own' }),
+
+  '09-quotes': base(`
+    <div style="position:absolute;left:110px;top:120px;width:760px"><div class="eye">Quote cards · the post flow</div><h1 style="margin-top:26px;font-size:96px;white-space:nowrap">Every line,<br><i>beautifully shared.</i></h1></div>
+    <div style="position:absolute;left:110px;top:490px;width:700px;display:flex;flex-direction:column;gap:18px">
+      ${[['1', 'Pick a highlight', 'or type any line you loved.'], ['2', 'Design its card', '8 designs, 5 typefaces, an optional caption.'], ['3', 'Share it', 'to the feed, in a message, or as a public link.']].map(([n, h, d]) => `<div data-l="${n}" class="card" style="display:flex;align-items:center;gap:26px;padding:24px 30px"><span style="flex:none;width:58px;height:58px;border-radius:50%;background:#9B1C3A;color:#fff;display:grid;place-items:center;font:400 32px Serif">${n}</span><div><div style="font:400 38px Serif">${h}</div><div class="lede" style="font-size:22px;margin-top:2px">${d}</div></div></div>`).join('')}
+    </div>
+    ${qc('There is no charm equal to tenderness of heart.', 'wine', 'serif', 'Emma', 'Jane Austen', 'left:850px;top:200px;width:280px;transform:rotate(-8deg)')}
+    ${qc('It was the best of times, it was the worst of times.', 'midnight', 'classic', 'A Tale of Two Cities', 'Charles Dickens', 'left:1150px;top:280px;width:280px;transform:rotate(5deg);z-index:2')}
+    ${qc('I’m not afraid of storms, for I’m learning how to sail my ship.', 'sunset', 'hand', 'Little Women', 'Louisa May Alcott', 'left:960px;top:600px;width:280px;transform:rotate(-3deg);z-index:3')}
+    <div style="position:absolute;left:1470px;top:250px;width:340px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 6px #fff,0 40px 70px -30px rgba(90,20,40,.55)"><img src="${SC}composer_panel.jpg" style="width:100%;display:block"></div>
+    ${bw(1730, 150, 86)}
+  `, { run: 'Chapter two · A room of your own', pg: '9' }),
+
+  '10-barnaby': base(`
+    ${opener('three', 'Meet Barnaby')}
+    <div style="position:absolute;width:760px;height:760px;left:180px;top:200px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.0) 70%)"></div>
+    ${phone('barnaby_phone', 400, 'left:310px;top:190px;transform:rotate(-5deg)')}
+    ${bw(600, 140, 210)}
+    <div style="position:absolute;left:960px;top:250px;width:860px">
+      <h1 style="font-size:104px">The bookworm who<br>has <i>read everything.</i></h1>
+      <div class="lede" style="margin-top:34px;font-size:28px;width:760px">An AI reading friend that lives inside your book. It recommends, explains, and catches you up — without spoilers.</div>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-top:46px;align-items:flex-start">
+        <span data-l="1" class="chip">What should I read next?</span>
+        <span data-l="2" class="chip" style="background:#9B1C3A;color:#fff;border-color:transparent;margin-left:80px">Catch me up — no spoilers, please</span>
+        <span data-l="3" class="chip">Explain this passage</span>
+      </div>
+    </div>
+  `, { bg: 'blush', pg: '10' }),
+
+  '11-loop': base(`
+    <div style="position:absolute;left:110px;top:120px"><div class="eye">Retention</div><h1 style="margin-top:26px">A habit loop<br><i>people love.</i></h1></div>
+    <svg style="position:absolute;left:150px;top:470px" width="560" height="500" viewBox="0 0 560 500">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#C2416A"/></marker></defs>
+      <ellipse cx="280" cy="250" rx="200" ry="175" fill="none" stroke="rgba(160,33,63,.3)" stroke-width="2" stroke-dasharray="4 10"/>
+      ${[[280, 75, 'Read'], [480, 250, 'Earn acorns'], [280, 425, 'Decorate'], [80, 250, 'Come back']].map(([x, y, t], i) => `<g><circle cx="${x}" cy="${y}" r="${i === 0 ? 62 : 56}" fill="${i === 0 ? '#9B1C3A' : '#fff'}" stroke="rgba(160,33,63,.25)" stroke-width="2"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-family="Inter" font-weight="600" font-size="${t.length > 6 ? 19 : 22}" fill="${i === 0 ? '#fff' : '#2A1419'}">${t}</text></g>`).join('')}
+      <path d="M345 92 Q440 130 462 186" fill="none" stroke="#C2416A" stroke-width="2.5" marker-end="url(#a)"/><path d="M462 314 Q440 380 345 410" fill="none" stroke="#C2416A" stroke-width="2.5" marker-end="url(#a)"/><path d="M215 410 Q120 380 98 314" fill="none" stroke="#C2416A" stroke-width="2.5" marker-end="url(#a)"/><path d="M98 186 Q120 120 215 92" fill="none" stroke="#C2416A" stroke-width="2.5" marker-end="url(#a)"/>
+    </svg>
+    ${bw(373, 663, 114)}
+    ${phone('chall_phone', 330, 'left:900px;top:240px;transform:rotate(-6deg)')}
+    ${phone('year_phone', 360, 'left:1300px;top:170px;transform:rotate(4deg)')}
+    <div class="lede" style="position:absolute;left:880px;bottom:100px;width:900px;font-size:24px">Monthly challenges, streaks with freezes, a room to decorate — and a <span style="color:var(--ink);font-weight:500">“Year in books”</span> story readers share every December.</div>
+  `, { run: 'Chapter three · Meet Barnaby', pg: '11' }),
+
+  '12-together': base(`
+    ${opener('four', 'Better together')}
+    ${bw(110, 850, 96)}
+    <div style="position:absolute;left:110px;top:190px;width:800px"><h1 style="font-size:100px">Better with friends.<br><i>Calm by design.</i></h1>
+      <div class="lede" style="margin-top:34px;font-size:27px;width:700px">A feed about books, book clubs, buddy reads, live reading rooms and a wall of favourite lines.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:40px;width:720px">${['“About books only” filter', 'Muted words', 'Unsend anything', 'Fair moderation with appeals'].map(t => `<span class="chip" style="font-size:20px;padding:12px 22px">${t}</span>`).join('')}</div></div>
+    ${phone('feed_phone', 330, 'left:960px;top:250px;transform:rotate(-8deg)')}
+    ${phone('club_phone', 350, 'left:1230px;top:160px;z-index:2')}
+    ${phone('buddy_phone', 330, 'left:1520px;top:250px;transform:rotate(8deg)')}
+  `, { bg: 'blush', pg: '12' }),
+
+  '13-trust': base(`
+    <div style="position:absolute;left:40px;top:-120px;font:400 1180px/1 Serif;letter-spacing:-.04em;color:#FFF6F4">0</div>
+    <div style="position:absolute;left:140px;top:950px;font-size:22px" class="eye">ads. ever. on any plan.</div>
+    <div style="position:absolute;left:1110px;top:130px;width:720px">
+      <div class="eye">Chapter five ❦ Built on trust</div><h2 style="margin-top:22px;font-size:84px">Promises,<br><i>not policies.</i></h2>
+      <div style="margin-top:40px;display:flex;flex-direction:column">
+      ${['Every suspension comes with a reason and an appeal', 'Download everything, any time', 'Cancel in one click, inside the app', 'A real person answers every message', 'Unsend anything you sent'].map(t => `<div style="display:flex;gap:20px;align-items:center;padding:20px 0;border-top:1px solid var(--line);font:500 26px Inter;letter-spacing:-.015em"><span style="width:32px;height:32px;border-radius:50%;background:#FFF6F4;color:#C8324F;display:grid;place-items:center;font-size:17px;flex:none">✓</span>${t}</div>`).join('')}</div></div>
+    ${bw(1730, 900, 90)}
+  `, { bg: 'red' }),
+
+  '14-import': base(`
+    ${bw(1720, 110, 86)}
+    <div style="position:absolute;left:110px;top:120px;width:760px"><div class="eye">Switching is easy</div><h1 style="margin-top:26px;font-size:96px;white-space:nowrap">Bring your library.<br><i>Take it anywhere.</i></h1>
+      <div class="lede" style="margin-top:34px;font-size:26px">Move your shelves from another reading app or any spreadsheet — statuses, ratings, reviews and finish dates included.</div></div>
+    <div style="position:absolute;left:920px;top:300px;width:890px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 6px #fff,0 50px 90px -34px rgba(90,20,40,.55)"><img src="${SC}import_drop.jpg" style="width:100%;display:block"></div>
+    <div style="position:absolute;left:110px;right:110px;top:860px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+      ${[['⬆', 'Import in a minute', 'One file from your old app.'], ['👀', 'Preview first', 'Nothing changes until you confirm.'], ['⬇', 'Leave any time', 'Download everything you made.']].map(([ic, h, d], i) => `<div data-l="${i + 1}" style="display:flex;align-items:center;gap:20px"><span style="flex:none;width:64px;height:64px;border-radius:20px;background:#F8D9E1;display:grid;place-items:center;font-size:28px">${ic}</span><div><div style="font:400 36px Serif">${h}</div><div class="lede" style="font-size:21px">${d}</div></div></div>`).join('')}
+    </div>
+  `, { run: 'Chapter five · Built on trust', pg: '14' }),
+
+  '15-languages': base(`
+    ${bw(1730, 96, 86)}
+    <div style="position:absolute;left:110px;top:120px;right:260px;display:flex;justify-content:space-between;align-items:flex-end"><div><div class="eye">Local first</div><h1 style="margin-top:26px">Speaks your <i>language.</i></h1></div><div class="lede" style="width:480px;font-size:25px">Every page, button and email in Azerbaijani, Turkish, Russian and English.</div></div>
+    <div style="position:absolute;left:0;right:0;top:370px;display:flex;justify-content:center;gap:70px">
+    ${[['lang_az', 'Xoş gəldiniz'], ['lang_tr', 'Hoş geldin'], ['lang_ru', 'Добро пожаловать'], ['lang_en', 'Welcome']].map(([s, g], i) => `<div data-l="${i + 1}" style="position:relative;width:300px;height:600px"><div style="font:500 ${g.length > 12 ? 30 : 38}px Inter;letter-spacing:-.03em;text-align:center;margin-bottom:30px;white-space:nowrap;color:#9B1C3A">${g}</div>${phone(s, 300, `left:0;top:76px;transform:translateY(${[30, 0, 30, 0][i]}px)`)}</div>`).join('')}
+    </div>
+  `, { run: 'Chapter five · Built on trust', pg: '15' }),
+
+  '16-insights': base(`
+    ${bw(1720, 96, 86)}
+    <div style="position:absolute;left:110px;top:120px"><div class="eye">Pro · reading insights</div><h1 style="margin-top:26px">Your reading,<br><i>understood.</i></h1></div>
+    <div class="lede" style="position:absolute;left:110px;top:480px;width:430px;font-size:25px">Pages per month, your habits, the authors you return to, how you rate — and this year next to the last.</div>
+    ${win('insights_desk', 1180, 'left:800px;top:300px')}
+    ${phone('insights_phone', 280, 'left:560px;top:480px;transform:rotate(-5deg);z-index:3')}
+  `, { run: 'Chapter five · Built on trust' }),
+
+  '17-pricing': base(`
+    ${bw(110, 820, 90)}
+    <div style="position:absolute;left:110px;top:120px"><div class="eye">Business model</div><h1 style="margin-top:26px">Free is complete.<br><i>Pro is more.</i></h1></div>
+    <div style="position:absolute;left:240px;top:850px;width:520px" class="lede"><span style="color:var(--ink);font-weight:500">No ads on any plan.</span> 7-day free trial, cancel in one click.</div>
+    <div style="position:absolute;right:110px;top:150px;display:flex;gap:28px;align-items:flex-start">
+      <div data-l="1" class="card" style="width:440px;padding:48px"><div class="tag">Free</div><div style="font:400 120px/1 Serif;margin:18px 0 6px">$0</div><div style="font-size:22px;color:#8a7b7e">forever</div>
+        <div style="margin-top:40px;display:flex;flex-direction:column;gap:18px;font:400 23px Inter;color:#4a3a3e">${['Shelves, rooms & tracking', 'The full reader', 'Clubs, buddy reads, messages', 'Import & export everything', 'Barnaby — 40 questions a day'].map(t => `<div>— ${t}</div>`).join('')}</div></div>
+      <div data-l="2" class="card" style="width:480px;padding:48px;background:radial-gradient(500px 400px at 80% 0,#9B2D4D,transparent 70%),#6E1A33;color:#FFF3F5;border:none;box-shadow:0 50px 100px -40px rgba(110,26,51,.8);transform:translateY(-20px)"><div class="tag" style="color:#FFC2D0">Pro</div><div style="font:400 120px/1 Serif;margin:18px 0 6px">$2.99<span style="font:400 30px Inter;color:#F0C9D2"> /mo</span></div><div style="font-size:22px;color:#FFC2D0">or $19.99 a year — most choose this</div>
+        <div style="margin-top:40px;display:flex;flex-direction:column;gap:18px;font:400 23px Inter;color:#FBE9ED">${['Everything in Free', 'Full reading insights', 'Barnaby — 150 questions a day', '10 GB for your own books', 'Extra streak freezes'].map(t => `<div>— ${t}</div>`).join('')}</div></div>
+    </div>
+  `, { run: 'Chapter five · Built on trust', pg: '17' }),
+
+  '18-numbers': base(`
+    ${bw(1720, 330, 90)}
+    <div style="position:absolute;left:110px;top:120px"><div class="eye">Bookworm today</div><h1 style="margin-top:26px">Small app. <i>Big shelf.</i></h1></div>
+    <div class="lede" style="position:absolute;right:110px;top:180px;width:540px;font-size:26px">Live at bookworm.shamz.dev. Installs on any phone from the browser and works offline.</div>
+    <div style="position:absolute;left:110px;right:110px;bottom:140px;display:grid;grid-template-columns:repeat(4,1fr)">
+      ${[['4', 'languages'], ['8', 'quote-card designs'], ['4', 'shelf styles'], ['0', 'ads, ever']].map(([n, l], i) => `<div data-l="${i + 1}" style="padding:0 40px;border-left:1px solid ${i ? 'var(--line)' : 'transparent'};${i ? '' : 'padding-left:0'}"><div style="font:400 330px/.85 Serif;letter-spacing:-.03em;${i === 3 ? 'color:#C8324F' : ''}">${n}</div><div class="tag" style="margin-top:26px;font-size:17px">${l}</div></div>`).join('')}
+    </div>
+  `, { run: 'Chapter five · Built on trust', pg: '18' }),
+
+  '19-next': base(`
+    ${opener('six', 'The next chapters')}
+    <div style="position:absolute;left:110px;top:170px"><h1>The story <i>continues.</i></h1></div>
+    <div style="position:absolute;left:141px;right:250px;top:470px;height:2px;background:linear-gradient(90deg,#9B1C3A,rgba(155,28,58,.15))"></div>
+    ${[['Now', 'Live & installable', 'On the web, on any phone, offline, in four languages.'], ['Next', 'Play Store app', 'The same Bookworm, one tap from the Play Store.'], ['Then', 'Local bookshops', '“Find a copy” is already on every book page. Next: your neighbourhood bookshop, as a partner.'], ['Later', 'Schools & libraries', 'Reading challenges for classrooms and libraries, and clearly labeled publisher spotlights.']].map(([t, h, d], i) => `<div data-l="${i + 1}" style="position:absolute;left:${140 + i * 470 - 14}px;top:456px;width:350px">${i ? `<div style="width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #9B1C3A;box-shadow:0 0 0 8px rgba(255,255,255,.5)"></div>` : '<div style="width:30px;height:30px"></div>'}<div class="eye" style="margin-top:44px">${t}</div><div style="font:400 42px/1.05 Serif;margin-top:10px;white-space:nowrap">${h}</div><div class="lede" style="font-size:22px;margin-top:12px;width:330px">${d}</div></div>`).join('')}
+    <div data-l="3" style="position:absolute;left:110px;right:110px;top:820px">
+      <div class="eye" style="margin-bottom:18px">Find a copy — on every book page today</div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">${['📖 Open Library', '🏛 A library near you', '📦 Amazon', '🎧 Audible', '🔎 Google Books'].map(t => `<span class="chip" style="font-size:21px;padding:12px 22px">${t}</span>`).join('')}<span class="chip" style="font-size:21px;padding:12px 22px;background:transparent;border:2px dashed #9B1C3A;color:#9B1C3A;box-shadow:none">＋ Your neighbourhood bookshop</span></div>
+    </div>
+    ${bw(96, 427, 90)}
+  `, { bg: 'blush', pg: '19' }),
+
+  '20-close': base(`
+    ${bw(110, 110, 120)}
+    <div style="position:absolute;left:110px;top:290px;width:1080px">
+      <div class="eye" style="color:#FFD0DB">Thank you</div>
+      <div style="font:400 100px/1 Serif;letter-spacing:-.025em;color:#fff;margin-top:30px;white-space:nowrap">Let’s give every reader</div>
+      <div style="font:400 112px/1.05 Serif;font-style:italic;color:#FFD0DB;margin-top:6px;white-space:nowrap">a room of their own.</div>
+      <div style="display:flex;align-items:center;gap:30px;margin-top:70px">
+        <div style="background:#fff;border-radius:24px;padding:18px;box-shadow:0 30px 60px -24px rgba(40,5,15,.7)"><img src="${QR}" style="width:150px;height:150px;display:block"></div>
+        <div><div style="font:400 44px Serif;color:#fff">bookworm.shamz.dev</div><div style="font:400 24px Inter;color:#FFD0DB;margin-top:8px">Scan to open it — it installs on any phone.</div></div>
+      </div>
+    </div>
+    ${qc('It was the best of times, it was the worst of times.', 'midnight', 'classic', 'A Tale of Two Cities', 'Charles Dickens', 'left:1210px;top:110px;width:300px;transform:rotate(-6deg)')}
+    ${qc('There is no charm equal to tenderness of heart.', 'blush', 'serif', 'Emma', 'Jane Austen', 'left:1530px;top:180px;width:300px;transform:rotate(5deg)')}
+    ${qc('I’m not afraid of storms, for I’m learning how to sail my ship.', 'sunset', 'hand', 'Little Women', 'Louisa May Alcott', 'left:1260px;top:540px;width:300px;transform:rotate(4deg)')}
+    ${qc('I am no bird; and no net ensnares me.', 'paper', 'classic', 'Jane Eyre', 'Charlotte Brontë', 'left:1580px;top:600px;width:300px;transform:rotate(-5deg)')}
+  `, { bg: 'cover' }),
+};
+
+const LOUT = __dirname + '/layers4/';
+fs.mkdirSync(LOUT, { recursive: true });
+(async () => {
+  const b = await chromium.launch();
+  const pg = await b.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
+  const mf = __dirname + '/layers4.json';
+  const meta = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf)) : {};
+  for (const k of Object.keys(meta)) if (!SLIDES[k]) delete meta[k];
+  for (const [name, html] of Object.entries(SLIDES)) {
+    if (process.argv[2] && !name.startsWith(process.argv[2])) continue;
+    const f = TMP + 'X' + name + '.html';
+    fs.writeFileSync(f, '<html><head><meta charset="utf-8">' + CSS + QCSS + '<style id="mode"></style></head><body>' + html + '</body></html>');
+    await pg.goto('file://' + f); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
+    await pg.screenshot({ path: LOUT + name + '-full.jpg', type: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: 1920, height: 1080 } });
+    const groups = await pg.evaluate(() => {
+      const l = [...new Set([...document.querySelectorAll('[data-l]')].map(e => e.dataset.l))].sort((a, b) => a - b).map(v => ({ kind: 'l', v }));
+      const s = [...new Set([...document.querySelectorAll('[data-s]')].map(e => e.dataset.s))].map(v => ({ kind: 's', v }));
+      return [...s, ...l];
+    });
+    await pg.evaluate(() => document.getElementById('mode').textContent = '[data-l],[data-s]{visibility:hidden!important}[data-l] *,[data-s] *{visibility:hidden!important}');
+    await pg.screenshot({ path: LOUT + name + '-base.jpg', type: 'jpeg', quality: 92, clip: { x: 0, y: 0, width: 1920, height: 1080 } });
+    meta[name] = [];
+    for (const g of groups) {
+      const sel = `[data-${g.kind}="${g.v}"]`;
+      const box = await pg.evaluate((sel) => {
+        document.getElementById('mode').textContent = `.s{background:transparent!important}.grain,.run,.folio,.gutter{display:none!important}.s *{visibility:hidden}${sel},${sel} *{visibility:visible}`;
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const root of document.querySelectorAll(sel)) for (const e of [root, ...root.querySelectorAll('*')]) { const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); }
+        return { x0, y0, x1, y1 };
+      }, sel);
+      const P = 110, x = Math.max(0, Math.floor(box.x0 - P)), y = Math.max(0, Math.floor(box.y0 - P)), w = Math.min(1920, Math.ceil(box.x1 + P)) - x, h = Math.min(1080, Math.ceil(box.y1 + P)) - y;
+      const file = `${name}-${g.kind}${g.v}.png`;
+      await pg.screenshot({ path: LOUT + file, omitBackground: true, clip: { x, y, width: w, height: h } });
+      meta[name].push({ kind: g.kind, id: g.v, file, x, y, w, h });
+    }
+  }
+  fs.writeFileSync(mf, JSON.stringify(meta, null, 1));
+  await b.close();
+})();
