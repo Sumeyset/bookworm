@@ -54,3 +54,30 @@ test('alerts go to the admins when no alert email is set', function () {
 
     expect($to)->toBe(['boss@example.test']);
 });
+
+test('a flood of different errors sends only a few emails an hour', function () {
+    $sent = 0;
+    Mail::shouldReceive('raw')->andReturnUsing(function () use (&$sent) {
+        $sent++;
+    });
+
+    foreach (range(1, 20) as $i) {
+        Alerts::exception(new ErrorException("Broken thing {$i}", 0, 1, __FILE__, $i)); // a different place each time
+    }
+
+    expect($sent)->toBe(Alerts::MAX_PER_HOUR);
+});
+
+test('errors are still grouped when the file cache itself is broken', function () {
+    $sent = 0;
+    Mail::shouldReceive('raw')->andReturnUsing(function () use (&$sent) {
+        $sent++;
+    });
+    config(['cache.default' => 'file', 'cache.stores.file.path' => '/proc/bookworm-cannot-write-here']);
+
+    foreach (range(1, 5) as $ignored) {
+        Alerts::exception(new RuntimeException('fopen(storage/framework/cache/…): Failed to open stream'));
+    }
+
+    expect($sent)->toBe(1);
+});

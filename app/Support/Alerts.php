@@ -39,8 +39,8 @@ class Alerts
             return;
         }
         $key = 'alert:exception:' . md5(get_class($e) . '|' . $e->getFile() . '|' . $e->getLine());
-        if (! Cache::add($key, true, now()->addMinutes(30))) {
-            return; // already told someone about this one recently
+        if (! self::firstTime($key, now()->addMinutes(30))) {
+            return; // already told someone about this one recently (or too many alerts this hour)
         }
         $where = str_replace(base_path() . '/', '', $e->getFile()) . ':' . $e->getLine();
         $url = app()->runningInConsole() ? 'console' : request()->method() . ' ' . request()->fullUrl();
@@ -84,11 +84,40 @@ class Alerts
             // no failed_jobs table: nothing to check
         }
 
-        if ($problems && self::enabled() && Cache::add('alert:health:' . md5(implode('|', $problems)), true, now()->addHours(6))) {
+        if ($problems && self::enabled() && self::firstTime('alert:health:' . md5(implode('|', $problems)), now()->addHours(6))) {
             self::send('Bookworm needs attention', "The hourly check found:\n\n- " . implode("\n- ", $problems) . "\n\nThis repeats every 6 hours until fixed.");
         }
 
         return $problems;
+    }
+
+    /** At most this many alert emails go out in an hour, whatever happens. */
+    public const MAX_PER_HOUR = 6;
+
+    /**
+     * True the first time a key is seen in the window, and only while the hourly cap isn't reached.
+     * Kept in the database cache, not the file cache: when the file cache is what's broken
+     * (wrong folder owner, full disk), the grouping must still work, or every failure sends an email.
+     * If nothing can be remembered at all, stay quiet rather than flood the inbox.
+     */
+    private static function firstTime(string $key, \DateTimeInterface $until): bool
+    {
+        foreach (array_unique(['database', config('cache.default')]) as $store) {
+            try {
+                $cache = Cache::store($store);
+                if (! $cache->add($key, true, $until)) {
+                    return false;
+                }
+                $hour = 'alert:count:' . now()->format('YmdH');
+                $cache->add($hour, 0, now()->addHours(2));
+
+                return $cache->increment($hour) <= self::MAX_PER_HOUR;
+            } catch (Throwable) {
+                // try the next store
+            }
+        }
+
+        return false;
     }
 
     private static function worthAlerting(Throwable $e): bool
