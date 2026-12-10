@@ -129,14 +129,27 @@
                 </div>
             </section>
 
-            <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-                <div class="min-w-0 space-y-8">
-            <section class="bw-card p-6 sm:p-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Your review') }}</p>
-                <h2 class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">
-                    {{ $myReview ? __('Edit your review') : __('Rate this book') }}
-                </h2>
-                <form method="POST" action="{{ route('reviews.store', $book) }}" class="mt-4 space-y-4">
+            <div class="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div class="contents lg:block lg:min-w-0 lg:space-y-8">
+            <section class="bw-card min-w-0 p-5 sm:p-8" x-data="{ editing: @js(! $myReview || $errors->any()) }">
+                <div class="flex items-end justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Your review') }}</p>
+                        <h2 class="font-display mt-1 text-3xl text-ink dark:text-[#f4e9e2] font-bold">
+                            {{ $myReview ? __('Edit your review') : __('Rate this book') }}
+                        </h2>
+                    </div>
+                    @if ($myReview)
+                        <button type="button" x-show="!editing" x-cloak @click="editing = true" class="focus-ring shrink-0 rounded-full border border-burgundy/30 px-4 py-2 text-sm font-semibold text-burgundy hover:bg-rosetint dark:text-burgundy-dark">{{ __('Edit') }}</button>
+                    @endif
+                </div>
+                @if ($myReview)
+                    <div x-show="!editing" class="mt-3">
+                        <x-star-display :rating="$myReview->rating" />
+                        @if ($myReview->body)<p class="mt-2 line-clamp-3 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">{{ $myReview->body }}</p>@endif
+                    </div>
+                @endif
+                <form method="POST" action="{{ route('reviews.store', $book) }}" class="mt-4 space-y-4" x-show="editing" @if ($myReview && ! $errors->any()) x-cloak @endif>
                     @csrf
                     <div>
                         <x-input-label :value="__('Your rating')" />
@@ -175,14 +188,14 @@
                     <x-primary-button>{{ $myReview ? __('Update review') : __('Save review') }}</x-primary-button>
                 </form>
                 @if ($myReview)
-                    <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-3" data-confirm="{{ __('Delete your review?') }}">
+                    <form method="POST" action="{{ route('reviews.destroy', $myReview) }}" class="mt-3" x-show="editing" x-cloak data-confirm="{{ __('Delete your review?') }}">
                         @csrf
                         @method('DELETE')
                         <button class="text-sm text-red-600 underline">{{ __('Delete my review') }}</button>
                     </form>
                 @endif
             </section>
-            <section aria-labelledby="book-quotes-heading" class="bw-card p-6 sm:p-8">
+            <section aria-labelledby="book-quotes-heading" class="bw-card min-w-0 p-5 sm:p-8">
                 <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Passages worth keeping') }}</p>
@@ -232,7 +245,7 @@
                     </div>
                 @endif
             </section>
-            <section class="bw-card p-6 sm:p-8">
+            <section class="bw-card min-w-0 p-5 sm:p-8">
                 <div class="flex items-baseline justify-between gap-3">
                     <div>
                         <p class="text-xs font-semibold uppercase tracking-[0.18em] text-tan dark:text-[#c7a491]">{{ __('Reader conversation') }}</p>
@@ -266,8 +279,8 @@
                 @endif
             </section>
                 </div>
-                <aside class="space-y-8 lg:sticky lg:top-28 lg:self-start">
-            <section class="bw-card p-5" aria-labelledby="series-heading" x-data="{ edit: false }">
+                <aside class="contents lg:sticky lg:top-28 lg:block lg:space-y-8 lg:self-start">
+            <section class="bw-card min-w-0 p-5" aria-labelledby="series-heading" x-data="{ edit: false }">
                 <div class="flex items-start justify-between gap-2">
                     <h2 id="series-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ $book->series_name ?: __('Part of a series?') }}</h2>
                     @if ($myShelfItem || auth()->user()?->is_admin)
@@ -307,7 +320,7 @@
                 @endif
             </section>
             @if ($feel['voters'] > 0)
-                <section class="bw-card p-5" aria-labelledby="feel-heading">
+                <section class="bw-card min-w-0 p-5" aria-labelledby="feel-heading">
                     <h2 id="feel-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Readers say it’s…') }}</h2>
                     <div class="mt-3 flex flex-wrap gap-1.5">
                         @foreach ($feel['moods'] as $mood => $votes)
@@ -328,7 +341,7 @@
                     <p class="mt-3 text-xs text-tan">{{ trans_choice('From :count review.|From :count reviews.', $feel['voters']) }}</p>
                 </section>
             @endif
-            <section id="private-pdfs" aria-labelledby="private-pdfs-heading" class="bw-card scroll-mt-28 overflow-hidden">
+            <section id="private-pdfs" aria-labelledby="private-pdfs-heading" class="bw-card order-first min-w-0 scroll-mt-28 overflow-hidden lg:order-none">
                 <div class="p-5 pb-4">
                     <div class="flex items-start justify-between gap-3">
                         <div>
