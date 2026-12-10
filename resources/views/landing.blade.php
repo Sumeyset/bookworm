@@ -217,7 +217,7 @@
                         <h2 class="font-display mt-3 text-4xl font-bold">{{ __('Your first shelf is waiting.') }}</h2>
                         <p class="mt-2 text-sm text-[#F1D9C4]">{{ __('Make an account and place your first book today.') }}</p>
                     </div>
-                    <a href="{{ route('register') }}" class="relative inline-flex shrink-0 rounded-full bg-[#FFF8EF] px-7 py-3.5 text-sm font-semibold text-burgundy-deep shadow-lg transition hover:-translate-y-0.5">{{ __('Join Bookworm') }}</a>
+                    <a href="{{ route('register') }}" class="relative inline-flex shrink-0 rounded-full bg-[#FFF8EF] px-7 py-3.5 text-sm font-semibold text-burgundy-deep shadow-lg transition hover:-translate-y-0.5"><span>{{ __('Join Bookworm') }}</span></a>
                 </div>
             </section>
         </main>

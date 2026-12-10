@@ -6,11 +6,11 @@
         <span class="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" aria-hidden="true"></span>
 
         <div class="relative grid gap-4 px-5 py-5 sm:gap-5 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.6fr)_auto] lg:items-start lg:gap-10">
-            <div class="flex items-start justify-between gap-4 lg:block">
-                <div class="min-w-0">
+            <div class="flex items-start justify-center gap-4 text-center sm:justify-between sm:text-left lg:block">
+                <div class="flex min-w-0 flex-col items-center sm:block">
                     <x-logo variant="full" tone="light" size="md" />
                     @php $footerQuote = \App\Support\ReadingQuotes::random(); @endphp
-                    <blockquote class="mt-2.5 max-w-xs font-serif text-[0.95rem] italic leading-snug text-[#FFF8EF]/90 sm:text-base">“{{ $footerQuote['text'] }}” <span class="whitespace-nowrap font-hand text-base not-italic text-[#F2C38B]">— {{ $footerQuote['author'] }}</span></blockquote>
+                    <blockquote class="mt-3 max-w-[17rem] font-serif text-[0.9rem] italic leading-snug sm:mt-2.5 sm:max-w-xs text-[#FFF8EF]/90 sm:text-base">“{{ $footerQuote['text'] }}” <span class="mt-1 block whitespace-nowrap font-hand text-base not-italic text-[#F2C38B] sm:mt-0 sm:inline">— {{ $footerQuote['author'] }}</span></blockquote>
                 </div>
             </div>
 
@@ -50,7 +50,7 @@
                 @endphp
             @endauth
 
-            <div class="flex flex-wrap gap-x-4 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4">
+            <div class="hidden sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-4">
                 @foreach ($footerColumns as $heading => $links)
                     <nav aria-label="{{ $heading }}" class="contents sm:block">
                         <p class="hidden text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F2C38B]/80 sm:block">{{ $heading }}</p>
@@ -63,7 +63,7 @@
                 @endforeach
             </div>
 
-            <div class="flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
+            <div class="flex flex-wrap justify-center gap-2 sm:justify-start lg:flex-col lg:items-stretch">
                 <button type="button" data-theme-toggle aria-pressed="false" aria-label="{{ __('Switch to dark theme') }}" class="focus-ring inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-white/10 px-3.5 text-[13px] sm:min-h-10 sm:px-4 sm:text-sm font-semibold text-[#FFF8EF] ring-1 ring-inset ring-white/15 transition hover:bg-white/15">
                     <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.5 8.5 0 1 0 20.4 15.2Z"/></svg>
                     <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
@@ -75,9 +75,9 @@
             </div>
         </div>
 
-        <div class="relative flex flex-col gap-1.5 border-t border-white/10 px-5 py-3.5 text-xs text-[#F4E9E2]/60 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:pr-48">
+        <div class="relative flex flex-col items-center gap-1.5 border-t border-white/10 px-5 py-3.5 text-center text-xs text-[#F4E9E2]/60 sm:flex-row sm:text-left sm:items-center sm:justify-between sm:px-8 lg:pr-48">
             <p>&copy; {{ now()->year }} Bookworm<span class="hidden sm:inline"> · {{ __('For the love of stories, and the people who pass them along.') }}</span></p>
-            <p class="flex flex-wrap gap-x-4 gap-y-1">
+            <p class="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:justify-start">
                 <a href="{{ route('help.show') }}" class="tap-pad hover:text-[#FFF8EF] hover:underline">{{ __('Help') }}</a>
                 <a href="{{ route('privacy') }}" class="tap-pad hover:text-[#FFF8EF] hover:underline">{{ __('Privacy') }}</a>
                 <a href="{{ route('terms') }}" class="tap-pad hover:text-[#FFF8EF] hover:underline">{{ __('Terms') }}</a>
