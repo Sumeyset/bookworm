@@ -33,17 +33,18 @@ const SLIDES = {
     <div style="position:absolute;left:110px;top:150px"><div class="eye">Before we begin</div><div style="font:400 190px/.9 Serif;letter-spacing:-.03em;margin-top:30px">Contents</div>
       <div class="lede" style="margin-top:40px;width:560px">A short book about a reading app — and the readers it was made for. <i style="font-size:32px">Ten minutes to read.</i></div></div>
     <div style="position:absolute;left:900px;right:130px;top:190px">
-      ${[['One', 'It’s 11 pm', 3], ['Two', 'A room of your own', 5], ['Three', 'Meet Barnaby', 10], ['Four', 'Better together', 12], ['Five', 'Built on trust', 13], ['Six', 'The next chapters', 19]].map(([n, t, p], i) => `<div data-l="${i + 1}" style="display:flex;align-items:baseline;gap:22px;padding:22px 0;border-bottom:1px solid var(--line)"><span class="eye" style="width:110px;flex:none">${n}</span><span style="font:400 50px Serif;letter-spacing:-.01em;white-space:nowrap">${t}</span><span style="flex:1;border-bottom:3px dotted rgba(42,20,25,.22);transform:translateY(-10px)"></span><span style="font:400 44px Serif;font-style:italic;color:var(--acc)">${p}</span></div>`).join('')}
+      ${[['One', 'The last great book', 3], ['Two', 'A room of your own', 5], ['Three', 'Meet Barnaby', 10], ['Four', 'Better together', 12], ['Five', 'Built on trust', 13], ['Six', 'The next chapters', 19]].map(([n, t, p], i) => `<div data-l="${i + 1}" style="display:flex;align-items:baseline;gap:22px;padding:22px 0;border-bottom:1px solid var(--line)"><span class="eye" style="width:110px;flex:none">${n}</span><span style="font:400 50px Serif;letter-spacing:-.01em;white-space:nowrap">${t}</span><span style="flex:1;border-bottom:3px dotted rgba(42,20,25,.22);transform:translateY(-10px)"></span><span style="font:400 44px Serif;font-style:italic;color:var(--acc)">${p}</span></div>`).join('')}
     </div>
   `, { pg: '2' }),
 
   '03-hook': base(`
-    ${opener('one', 'The moment')}
+    ${opener('one', 'The last great book')}
     ${bw(1690, 80, 110)}
-    <div style="position:absolute;left:110px;right:110px;top:250px">
-      <div data-l="1" style="font:400 260px/.9 Serif;letter-spacing:-.035em">It’s 11 pm.</div>
-      <div data-l="2" class="lede" style="font-size:46px;margin-top:56px;color:var(--ink)">You just finished a book that changed something in you.</div>
-      <div data-l="3" style="font:400 130px/1.1 Serif;font-style:italic;color:var(--acc);margin-top:30px">Where does it go?</div>
+    <div style="position:absolute;left:110px;right:110px;top:230px">
+      <div data-l="1" style="font:400 150px/.98 Serif;letter-spacing:-.03em">Think of the last book<br>that <i>changed you.</i></div>
+      <div data-l="2" style="font:400 64px/1.2 Serif;margin-top:70px;color:var(--ink)">Where’s the line that stopped you?</div>
+      <div data-l="3" style="font:400 64px/1.2 Serif;margin-top:14px;color:var(--ink)">Who did you tell about it?</div>
+      <div data-l="4" style="font:400 64px/1.2 Serif;font-style:italic;color:var(--acc);margin-top:14px">Most reading apps can’t help you answer.</div>
     </div>
   `, { bg: 'blush', pg: '3' }),
 
@@ -57,7 +58,7 @@ const SLIDES = {
       ${[['i.', 'Cold', 'Trackers feel like spreadsheets.'], ['ii.', 'Noisy', 'Feeds drift into ads and drama.'], ['iii.', 'Scattered', 'Books, PDFs, quotes and friends live in five different places.']].map(([n, h, t], i) => `<div data-l="${i + 1}" class="card" style="padding:40px 44px 44px;height:290px"><div style="font:400 40px Serif;font-style:italic;color:var(--acc)">${n}</div><div style="font:400 64px Serif;letter-spacing:-.01em;margin:10px 0 12px">${h}</div><div class="lede" style="font-size:25px">${t}</div></div>`).join('')}
     </div>
     <div data-l="4" class="lede" style="position:absolute;left:110px;bottom:100px;font-size:26px">And readers don’t trust them — <span style="color:var(--ink);font-weight:500">locked accounts, silent support, charges after cancelling.</span></div>
-  `, { run: 'Chapter one · The moment', pg: '4' }),
+  `, { run: 'Chapter one · The last great book', pg: '4' }),
 
   '05-solution': base(`
     ${opener('two', 'A room of your own')}
