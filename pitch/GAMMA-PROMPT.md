@@ -162,3 +162,52 @@ IMAGE: 09-mobile.png
 Use these if Gamma gives you extra cards or you want to swap an image:
 - `07-insights.png`: Pro reading insights (good for the business-model card)
 - `screens/`: plain phone and desktop screenshots (`room_desk_crop.jpg`, `reader_medieval_desk.jpg`, `barnaby_phone.jpg`, `year_phone.jpg` and more)
+
+---
+
+## Extra cards (add them to Part B, between `---` lines, wherever they fit)
+
+```
+THE USUAL READING APP VS BOOKWORM
+# Readers told us what they hate. We built the opposite.
+IMAGE: 10-vs.png
+
+---
+
+A DAY WITH BOOKWORM
+# From 8 am to midnight.
+08:12 a friend finished the book you lent them · 13:30 a line worth keeping · 21:00 reading by candlelight · 23:04 the book finds its place
+IMAGE: 11-day.png
+
+---
+
+BUILT ON TRUST
+# Promises, not policies.
+No ads, ever · Reasons, not silence · Your data is yours · One-click cancel · Unsend anything · A human answers
+IMAGE: 12-trust.png
+
+---
+
+SPEAKS YOUR LANGUAGE
+# Xoş gəldiniz. Hoş geldin. Добро пожаловать. Welcome.
+IMAGE: 13-languages.png
+
+---
+
+BOOKWORM IN NUMBERS
+# Small app. Big shelf.
+4 languages · 6 reading places · 11 monthly challenges · 9 milestone badges · 2 book formats · 0 ads
+IMAGE: 14-numbers.png
+
+---
+
+EVERYTHING A READER NEEDS
+# One home for your whole reading life.
+IMAGE: 15-everything.png
+
+---
+
+HIGHLIGHT. KEEP. SHARE.
+# The lines that stay with you.
+IMAGE: 16-highlights.png
+```

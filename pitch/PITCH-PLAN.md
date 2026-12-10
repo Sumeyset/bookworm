@@ -117,3 +117,17 @@ Closing line in big handwriting: *"Let's give every reader a room of their own."
 - **Words on slides:** under 25 per slide. The talking is your job.
 - **Practise the hook:** say slide 2 from memory, slowly.
 - **Before you present:** take the real numbers from Admin → Dashboard, and check the prices on the Pro page match the deck.
+
+---
+
+## Extra slides (pick the ones that fit your talk)
+
+| Image | Where it fits | What to say |
+|---|---|---|
+| `10-vs.png` (The usual reading app vs Bookworm) | After slide 3, or in place of slide 13 | "Readers told us what they hate. We built the opposite." A grey, faded left side against a warm right side, with a big "vs" in the middle. |
+| `11-day.png` (A day with Bookworm, 08:12 → 23:04) | After slide 4 | Tell it like a story: a friend finishes the book you lent them; a line worth keeping at lunch; reading by candlelight at night; the book takes its place on the shelf. |
+| `12-trust.png` (Promises, not policies) | Before the business model | The six promises: no ads, reasons instead of silence, your data is yours, one-click cancel, unsend anything, a human answers. |
+| `13-languages.png` (Speaks your language) | In place of slide 9 | Four phones with the same screen in Azerbaijani, Turkish, Russian and English. Read the four greetings out loud. |
+| `14-numbers.png` (Small app. Big shelf.) | Before traction | 4 languages · 6 reading places · 11 monthly challenges · 9 milestone badges · 2 book formats · **0 ads**. Pause on the zero. |
+| `15-everything.png` (One home for your whole reading life) | Right before the ask | 16 features at a glance: "everything you just saw, plus more." |
+| `16-highlights.png` (The lines that stay with you) | After slide 5 | Highlight → keep as a quote → turn into a card → share. |
