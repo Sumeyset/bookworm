@@ -739,3 +739,7 @@ html.no-snow .festive-snow { display: none; }
 
 /* The Christmas banner lives on the signed-in home page only, so it doesn't sit atop every page. */
 .festive-banner--not-here { display: none !important; }
+
+/* Account menu: never taller than the screen; scrolls inside on small phones. */
+.bw-account-menu { max-height: calc(100dvh - 6rem); }
+@media (min-width: 640px) { .bw-account-menu { max-height: calc(100dvh - 11rem); } }

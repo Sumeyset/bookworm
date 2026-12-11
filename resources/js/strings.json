@@ -188,5 +188,12 @@
  "Loading…",
  "You follow",
  "Couldn’t load the likes. Please try again.",
- "You"
+ "You",
+ "Relaxed",
+ "Steady",
+ "Quick",
+ "a part every 2 weeks",
+ "a part a week",
+ "a part every 3 days",
+ ":count part of about :pages pages. You’ll finish in about :days days.|:count parts of about :pages pages each. You’ll finish in about :days days."
 ]

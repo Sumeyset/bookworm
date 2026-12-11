@@ -3,6 +3,7 @@
     <x-slot name="header">
         <x-page-header :eyebrow="__('Your account')" :title="__('Settings')" :subtitle="__('Your photo, bio and sign-in details.')">
             <x-slot name="actions">
+                <a href="{{ route('onboarding.show') }}" class="btn-ghost">{{ __('Reading preferences') }}</a>
                 <a href="{{ route('users.show', $user->username) }}" class="btn-ghost">{{ __('View my profile') }} <span aria-hidden="true">&rarr;</span></a>
             </x-slot>
         </x-page-header>

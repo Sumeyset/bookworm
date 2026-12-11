@@ -38,6 +38,28 @@ themePreference.addEventListener('change', (event) => {
 
 setTheme(document.documentElement.classList.contains('dark'));
 
+// Header menus (account, notifications): one open at a time; a tap outside or Esc closes them.
+const headerMenus = () => document.querySelectorAll('details[data-menu]');
+headerMenus().forEach((menu) => {
+    menu.addEventListener('toggle', () => {
+        if (menu.open) headerMenus().forEach((other) => other !== menu && (other.open = false));
+    });
+});
+document.addEventListener('click', (event) => {
+    headerMenus().forEach((menu) => {
+        if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    headerMenus().forEach((menu) => {
+        if (menu.open) {
+            menu.open = false;
+            menu.querySelector('summary')?.focus();
+        }
+    });
+});
+
 // Small toast helper used by the bookshelf tree and flash messages.
 window.bookwormToast = (message, tone = 'success') => {
     let stack = document.querySelector('.toast-stack');
@@ -714,6 +736,97 @@ Alpine.data('buddyWizard', ({ books = [], friends = [], preselect = 0, old = nul
     open() {
         this.isOpen = true;
         if (!this.bookId) this.step = 1;
+    },
+
+    matches(text, query) {
+        return String(text || '').toLowerCase().includes(query.trim().toLowerCase());
+    },
+
+    filteredBooks() {
+        return this.books.filter((book) => !this.bookSearch.trim() || this.matches(book.title, this.bookSearch) || this.matches(book.author, this.bookSearch));
+    },
+
+    filteredFriends() {
+        return this.friends.filter((friend) => !this.friendSearch.trim() || this.matches(friend.name, this.friendSearch) || this.matches(friend.username, this.friendSearch));
+    },
+
+    toggle(id) {
+        this.invitees = this.invitees.includes(id) ? this.invitees.filter((entry) => entry !== id) : [...this.invitees, id];
+    },
+
+    selectedBook() {
+        return this.books.find((book) => book.id === this.bookId) || null;
+    },
+
+    selectedFriends() {
+        return this.friends.filter((friend) => this.invitees.includes(friend.id));
+    },
+}));
+
+// Book clubs: start one in four small steps (name, first book, pace, friends).
+Alpine.data('clubWizard', ({ books = [], friends = [], old = null } = {}) => ({
+    books,
+    friends,
+    isOpen: false,
+    step: 1,
+    name: '',
+    emoji: '📚',
+    description: '',
+    isPrivate: false,
+    bookId: null,
+    pages: 300,
+    sections: 4,
+    every: 7,
+    invitees: [],
+    bookSearch: '',
+    friendSearch: '',
+    paces: [
+        { days: 14, label: t('Relaxed'), hint: t('a part every 2 weeks') },
+        { days: 7, label: t('Steady'), hint: t('a part a week') },
+        { days: 3, label: t('Quick'), hint: t('a part every 3 days') },
+    ],
+
+    init() {
+        if (old) {
+            Object.assign(this, { name: old.name, emoji: old.emoji, description: old.description, isPrivate: old.private, invitees: old.invitees });
+            const book = this.books.find((entry) => entry.id === old.book);
+            if (book) this.pick(book, false);
+            this.isOpen = true;
+        }
+        this.$watch('isOpen', (open) => document.documentElement.classList.toggle('overflow-hidden', open));
+    },
+
+    open() {
+        this.isOpen = true;
+        this.step = 1;
+        this.$nextTick(() => document.getElementById('club-name')?.focus());
+    },
+
+    next() {
+        // No book chosen: skip the pace step.
+        this.step = this.step === 2 && !this.bookId ? 4 : Math.min(4, this.step + 1);
+    },
+
+    back() {
+        if (this.step === 1) {
+            this.isOpen = false;
+        } else {
+            this.step = this.step === 4 && !this.bookId ? 2 : this.step - 1;
+        }
+    },
+
+    pick(book, advance = true) {
+        this.bookId = book.id;
+        this.pages = book.pages || 300;
+        // About 50–80 pages a part reads well in a week.
+        this.sections = Math.min(12, Math.max(1, Math.round(this.pages / 70)));
+        if (advance) this.step = 3;
+    },
+
+    summary() {
+        const per = Math.round(this.pages / Math.max(1, this.sections));
+        const days = this.sections * this.every;
+        return tn(':count part of about :pages pages. You’ll finish in about :days days.|:count parts of about :pages pages each. You’ll finish in about :days days.', this.sections, { pages: per, days });
     },
 
     matches(text, query) {

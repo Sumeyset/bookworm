@@ -50,6 +50,26 @@ class BookClubController extends Controller
             'discover' => $discover,
             'search' => $search,
             'emojis' => self::EMOJIS,
+            // For the "Start a club" steps: books you're reading first, then the ones you want to read.
+            'shelfBooks' => $user->shelfItems()->with('book')->latest('updated_at')->get()
+                ->filter(fn ($item) => $item->book)
+                ->sortBy(fn ($item) => ['reading' => 0, 'want_to_read' => 1, 'read' => 2][$item->status] ?? 3)
+                ->map(fn ($item) => [
+                    'id' => $item->book->id,
+                    'title' => $item->book->title,
+                    'author' => $item->book->author_name,
+                    'cover' => $item->book->cover_url ? $item->book->cover_src : null,
+                    'pages' => (int) ($item->total_pages ?: $item->book->page_count),
+                    'status' => UserBookShelf::STATUSES[$item->status] ?? '',
+                ])
+                ->unique('id')
+                ->values(),
+            'friends' => $user->following()->orderBy('name')->get()->map(fn (User $friend) => [
+                'id' => $friend->id,
+                'name' => $friend->name,
+                'username' => $friend->username,
+                'photo' => $friend->profile_photo_url,
+            ]),
         ]);
     }
 
@@ -60,6 +80,13 @@ class BookClubController extends Controller
             'emoji' => ['nullable', Rule::in(self::EMOJIS)],
             'description' => ['nullable', 'string', 'max:500'],
             'is_private' => ['nullable', 'boolean'],
+            // Optional: the first book and its pace, and friends to invite, all in one go.
+            'book_id' => ['nullable', 'integer', 'exists:books,id'],
+            'pages' => ['required_with:book_id', 'nullable', 'integer', 'min:10', 'max:5000'],
+            'sections' => ['required_with:book_id', 'nullable', 'integer', 'min:1', 'max:20'],
+            'every_days' => ['required_with:book_id', 'nullable', 'integer', 'min:1', 'max:30'],
+            'invitees' => ['nullable', 'array', 'max:20'],
+            'invitees.*' => ['integer', Rule::exists('user_follows', 'followed_id')->where('follower_id', $request->user()->id)],
         ]);
 
         $club = BookClub::create([
@@ -70,9 +97,15 @@ class BookClubController extends Controller
             'is_private' => $request->boolean('is_private'),
         ]);
         $club->members()->attach($request->user()->id, ['role' => 'owner', 'joined_at' => now()]);
+        if (! empty($validated['book_id'])) {
+            $this->beginRound($club, Book::findOrFail($validated['book_id']), (int) $validated['pages'], (int) $validated['sections'], (int) $validated['every_days'], today(), $request->user());
+        }
+        $this->sendInvites($club, $request->user(), $validated['invitees'] ?? []);
         Challenges::check($request->user());
 
-        return to_route('clubs.show', $club)->with('status', __('Your club is ready! Pick the first book.'));
+        return to_route('clubs.show', $club)->with('status', empty($validated['book_id'])
+            ? __('Your club is ready! Pick the first book when you like.')
+            : __('Your club is ready and reading has begun!'));
     }
 
     public function show(Request $request, BookClub $club): View
@@ -180,11 +213,7 @@ class BookClubController extends Controller
             'invitees.*' => ['integer', Rule::exists('user_follows', 'followed_id')->where('follower_id', $user->id)],
         ]);
 
-        $existing = $club->members()->pluck('users.id');
-        User::whereIn('id', collect($validated['invitees'])->diff($existing))->get()->each(function (User $friend) use ($club, $user) {
-            $club->members()->attach($friend->id, ['role' => 'member']);
-            BookwormNotification::send($friend, 'club', fn () => __(':name invited you to the book club :club.', ['name' => $user->name, 'club' => $club->name]), route('clubs.show', $club), $user);
-        });
+        $this->sendInvites($club, $user, $validated['invitees']);
 
         return back()->with('status', __('Invitations sent.'));
     }
@@ -201,22 +230,7 @@ class BookClubController extends Controller
             'starts_on' => ['required', 'date'],
         ]);
 
-        $book = Book::findOrFail($validated['book_id']);
-        DB::transaction(function () use ($club, $book, $validated) {
-            $club->rounds()->whereNull('finished_at')->update(['finished_at' => now()]);
-            $round = $club->rounds()->create(['book_id' => $book->id, 'starts_on' => $validated['starts_on']]);
-            foreach (self::schedule((int) $validated['pages'], (int) $validated['sections'], (int) $validated['every_days'], Carbon::parse($validated['starts_on'])) as $section) {
-                $round->sections()->create($section);
-            }
-            if (! $book->page_count) {
-                $book->update(['page_count' => (int) $validated['pages']]);
-            }
-        });
-
-        $club->joinedMembers()->get()->each(function (User $member) use ($club, $book, $request) {
-            $this->ensureOnShelf($member, $book->id);
-            BookwormNotification::send($member, 'club', fn () => __(':club is reading “:title” next — the schedule is up!', ['club' => $club->name, 'title' => $book->title]), route('clubs.show', $club), $request->user());
-        });
+        $this->beginRound($club, Book::findOrFail($validated['book_id']), (int) $validated['pages'], (int) $validated['sections'], (int) $validated['every_days'], Carbon::parse($validated['starts_on']), $request->user());
 
         return back()->with('status', __('New book and schedule set.'));
     }
@@ -281,6 +295,38 @@ class BookClubController extends Controller
         }
 
         return $out;
+    }
+
+    /** Start reading a book: split it into parts and tell the members. */
+    private function beginRound(BookClub $club, Book $book, int $pages, int $sections, int $everyDays, Carbon $start, User $by): void
+    {
+        DB::transaction(function () use ($club, $book, $pages, $sections, $everyDays, $start) {
+            $club->rounds()->whereNull('finished_at')->update(['finished_at' => now()]);
+            $round = $club->rounds()->create(['book_id' => $book->id, 'starts_on' => $start->toDateString()]);
+            foreach (self::schedule($pages, $sections, $everyDays, $start) as $section) {
+                $round->sections()->create($section);
+            }
+            if (! $book->page_count) {
+                $book->update(['page_count' => $pages]);
+            }
+        });
+
+        $club->joinedMembers()->get()->each(function (User $member) use ($club, $book, $by) {
+            $this->ensureOnShelf($member, $book->id);
+            if ($member->id !== $by->id) {
+                BookwormNotification::send($member, 'club', fn () => __(':club is reading “:title” next — the schedule is up!', ['club' => $club->name, 'title' => $book->title]), route('clubs.show', $club), $by);
+            }
+        });
+    }
+
+    /** @param  array<int, int>  $ids */
+    private function sendInvites(BookClub $club, User $by, array $ids): void
+    {
+        $existing = $club->members()->pluck('users.id');
+        User::whereIn('id', collect($ids)->diff($existing))->get()->each(function (User $friend) use ($club, $by) {
+            $club->members()->attach($friend->id, ['role' => 'member']);
+            BookwormNotification::send($friend, 'club', fn () => __(':name invited you to the book club :club.', ['name' => $by->name, 'club' => $club->name]), route('clubs.show', $club), $by);
+        });
     }
 
     private function ensureOnShelf(User $user, int $bookId): void
