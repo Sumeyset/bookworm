@@ -41,20 +41,22 @@ Four posts over about 10 days. The first one carries the most weight; the rest k
 
 ---
 
-## Post 2 · Behind the scenes (2–3 days later)
+## Post 2 · Meet Barnaby (2–3 days later)
 
-**Media:** a single image, `04-room-of-their-own.jpg`.
+**Media:** a single image, `04-barnaby.jpg`.
 
-> The hardest slide to write was the last one.
+> Ever put a book down for a week and come back with no idea what was happening?
 >
-> I wanted the whole pitch to end on one sentence anyone could remember:
-> **"Let's give every reader a room of their own."**
+> That's why I built Barnaby, the bookworm who has read everything. 🐛
 >
-> Every feature in Bookworm comes back to that idea. Your shelf is your room. Your quotes hang on its walls. Your friends can visit.
+> Ask him "Catch me up, no spoilers, please" and he tells you where you stopped and what matters, and never goes past your page.
+> He can also explain a hard passage or tell you what to read next.
 >
-> What's one sentence that sums up what you're building?
+> An AI that feels like a reading friend, not a chatbot.
 >
-> #Storytelling #Pitching #Startup
+> What would you ask Barnaby first?
+>
+> #AI #ProductDesign #Reading
 
 ---
 

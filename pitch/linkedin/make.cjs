@@ -49,12 +49,12 @@ const N = 7;
 const top = (n, dark) => `<div class="top"><div class="brand"><img src="${P}bookworm-mark.png">Bookworm</div><div class="pg">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}</div></div>`;
 const S = (bg, inner) => `<div id="f" class="s ${bg}">${inner}<div class="grain"></div></div>`;
 const phone = (src, w, style) => `<div class="phone" style="--w:${w}px;${style}"><img src="${SC + src}.jpg"></div>`;
-const photo = (src, style, pos = 'center') => `<div class="photo" style="${style}"><img src="${P + src}.jpg" style="object-position:${pos}"></div>`;
+const photo = (src, style, pos = 'center', zoom = 1) => `<div class="photo" style="${style}"><img src="${P + src}.jpg" style="object-position:${pos};transform:scale(${zoom});transform-origin:${pos}"></div>`;
 
 const slides = {
   '01-pitch-day': S('cover', `
     ${top(1)}
-    ${photo('hero', 'left:80px;top:170px;width:920px;height:700px;transform:rotate(-1.5deg)', '62% 55%')}
+    ${photo('best', 'left:80px;top:170px;width:920px;height:720px;transform:rotate(-1.5deg)', '18% 60%', 1.3)}
     <div style="position:absolute;left:80px;right:80px;top:930px">
       <div class="eye">Pitch day · a story in six chapters</div>
       <h1 style="margin-top:22px">I pitched <i>Bookworm.</i></h1>
@@ -68,7 +68,11 @@ const slides = {
       <div class="eye">Chapter one · The problem</div>
       <h2 style="margin-top:22px">Reading is personal.<br><i>Reading apps aren’t.</i></h2>
     </div>
-    ${photo('wide', 'left:80px;top:450px;width:920px;height:450px', '30% 50%')}
+    <div class="card" style="position:absolute;left:80px;right:80px;top:450px;height:450px;padding:52px 56px;background:#F8D9E1;border:none">
+      <div class="eye">The question I asked the room</div>
+      <div style="font:400 50px/1.15 Serif;margin-top:26px">Think of the last book that <i>changed you.</i></div>
+      <div style="font:400 34px/1.35 Serif;margin-top:26px;color:var(--lede)">Where’s the line that stopped you?<br>Who did you tell about it?</div>
+    </div>
     <div style="position:absolute;left:80px;right:80px;top:960px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px">
       ${[['i.', 'Cold', 'Trackers feel like spreadsheets.'], ['ii.', 'Noisy', 'Feeds drift into ads and drama.'], ['iii.', 'Scattered', 'Books, quotes and friends live in five places.']].map(([n, h, t]) => `<div class="card" style="padding:28px 28px 32px;height:250px"><div style="font:400 30px Serif;font-style:italic;color:var(--acc)">${n}</div><div style="font:400 46px Serif;margin-top:6px">${h}</div><div style="font:400 21px/1.35 Inter;color:var(--lede);margin-top:12px">${t}</div></div>`).join('')}
     </div>`),
@@ -85,25 +89,30 @@ const slides = {
     ${phone('room_phone', 330, 'left:375px;top:610px;z-index:3')}
     <div style="position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:center;gap:14px;z-index:5">${['📖 Reader', '🐛 Barnaby', '🌰 Acorns', '💬 Clubs'].map(t => `<span class="chip">${t}</span>`).join('')}</div>`),
 
-  '04-room-of-their-own': S('cover', `
+  '04-barnaby': S('cover', `
     ${top(4)}
-    ${photo('speak', 'left:80px;top:170px;width:920px;height:740px', '28% 50%')}
-    <div style="position:absolute;left:80px;right:80px;top:960px">
-      <div class="eye">The idea in one line</div>
-      <h2 style="margin-top:22px">Let’s give every reader<br><i>a room of their own.</i></h2>
+    <div style="position:absolute;left:80px;right:80px;top:170px">
+      <div class="eye">Chapter three · Meet Barnaby</div>
+      <h2 style="margin-top:22px">The bookworm who<br><i>has read everything.</i></h2>
+      <div class="lede" style="margin-top:22px;width:880px">An AI reading friend that lives inside your book. It recommends, explains and catches you up — without spoilers.</div>
+    </div>
+    ${phone('barnaby_phone', 360, 'left:80px;top:640px;transform:rotate(-4deg)')}
+    <div style="position:absolute;left:500px;right:70px;top:720px;display:flex;flex-direction:column;gap:18px;align-items:flex-start">
+      ${['What should I read next?', 'Catch me up — no spoilers, please', 'Explain this passage'].map((t, i) => `<span class="gchip" style="font-size:24px;padding:18px 26px;margin-left:${i * 24}px;background:${i === 1 ? '#fff' : 'rgba(255,255,255,.12)'};color:${i === 1 ? '#7A1F3A' : '#fff'}">${t}</span>`).join('')}
+      <div style="margin-top:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:24px 26px;font:400 22px/1.45 Inter;color:#FFE1E7">“You stopped at chapter 12. Jane is ill at Netherfield, and Mr Darcy is starting to notice Elizabeth. Nothing past your page — promise.” 🐛</div>
     </div>`),
 
   '05-trust': S('red', `
     ${top(5)}
     <div style="position:absolute;left:60px;top:110px;font:400 820px/1 Serif;letter-spacing:-.04em;color:#FFF6F4">0</div>
     <div class="eye" style="position:absolute;left:90px;top:1010px;font-size:20px">irrelevant ads. on any plan.</div>
-    ${photo('zero', 'right:70px;top:190px;width:330px;height:470px;transform:rotate(4deg)', '50% 40%')}
+    
     <div style="position:absolute;left:80px;right:80px;bottom:70px">
       <div class="eye">Chapter five · Built on trust</div>
       <div style="font:400 58px/1 Serif;margin-top:16px">Promises, <i>not policies.</i></div>
     </div>
-    <div style="position:absolute;right:70px;top:720px;width:440px;display:flex;flex-direction:column">
-      ${['A reason and an appeal for every suspension', 'Download everything, any time', 'Cancel in one click', 'A real person answers'].map(t => `<div style="display:flex;gap:16px;align-items:center;padding:15px 0;border-top:1px solid var(--line);font:500 22px/1.25 Inter"><span style="width:30px;height:30px;border-radius:50%;background:#FFF6F4;color:#C8324F;display:grid;place-items:center;font-size:16px;flex:none">✓</span>${t}</div>`).join('')}
+    <div style="position:absolute;right:70px;top:330px;width:440px;display:flex;flex-direction:column">
+      ${['A reason and an appeal for every suspension', 'Download everything, any time', 'Cancel in one click, inside the app', 'A real person answers every message', 'Unsend anything you sent'].map(t => `<div style="display:flex;gap:16px;align-items:center;padding:15px 0;border-top:1px solid var(--line);font:500 22px/1.25 Inter"><span style="width:30px;height:30px;border-radius:50%;background:#FFF6F4;color:#C8324F;display:grid;place-items:center;font-size:16px;flex:none">✓</span>${t}</div>`).join('')}
     </div>`),
 
   '06-together': S('paper', `
@@ -112,9 +121,9 @@ const slides = {
       <div class="eye">Chapter four · Better together</div>
       <h2 style="margin-top:22px">Better with friends.<br><i>Calm by design.</i></h2>
     </div>
-    ${photo('together', 'left:80px;top:470px;width:520px;height:720px', '50% 45%')}
-    ${phone('feed_phone', 300, 'left:650px;top:500px;transform:rotate(5deg)')}
-    <div style="position:absolute;left:640px;right:60px;top:1080px;display:flex;flex-wrap:wrap;gap:10px">${['Book clubs', 'Buddy reads', 'Live rooms'].map(t => `<span class="chip" style="font-size:19px;padding:10px 18px">${t}</span>`).join('')}</div>`),
+    ${phone('club_phone', 330, 'left:110px;top:500px;transform:rotate(-5deg)')}
+    ${phone('feed_phone', 330, 'left:520px;top:470px;transform:rotate(4deg)')}
+    <div style="position:absolute;left:80px;right:80px;bottom:40px;display:flex;justify-content:center;gap:12px;z-index:5">${['Book clubs', 'Buddy reads', 'Live rooms', '“About books only” filter'].map(t => `<span class="chip" style="font-size:21px">${t}</span>`).join('')}</div>`),
 
   '07-try-it': S('cover', `
     ${top(7)}
