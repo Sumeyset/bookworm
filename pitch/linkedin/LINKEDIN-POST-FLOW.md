@@ -62,7 +62,7 @@ Four posts over about 10 days. The first one carries the most weight; the rest k
 
 ## Post 3 · Trust (about 5 days after Post 1)
 
-**Media:** a single image, `05-trust.jpg`.
+**Media:** a single image, `06-trust.jpg`.
 
 > When I asked readers what they disliked about reading apps, I didn't hear about missing features.
 >
@@ -83,7 +83,7 @@ Four posts over about 10 days. The first one carries the most weight; the rest k
 
 ## Post 4 · The invitation (about a week after Post 1)
 
-**Media:** `07-try-it.jpg`, or `03-solution.jpg` with a short screen recording of the app.
+**Media:** `08-try-it.jpg`, or `03-solution.jpg` with a short screen recording of the app.
 
 > A week ago I pitched Bookworm. Today I'm inviting you in.
 >
@@ -103,13 +103,13 @@ Four posts over about 10 days. The first one carries the most weight; the rest k
 
 - **Headline:** add "Building Bookworm 📚: a cosy home for your reading life".
 - **Featured section:** pin Post 1 and add bookworm.shamz.dev as a link.
-- **Banner (optional):** `01-pitch-day.jpg` or `07-try-it.jpg` works as a visual. Note that LinkedIn crops banners to a wide strip, so check the preview.
+- **Banner (optional):** `01-pitch-day.jpg` or `08-try-it.jpg` works as a visual. Note that LinkedIn crops banners to a wide strip, so check the preview.
 
 ## What's in this folder
 
 | File | Use it for |
 |---|---|
-| `Bookworm-pitch-carousel.pdf` | Post 1, as a document carousel (all 7 images) |
-| `01-pitch-day.jpg` … `07-try-it.jpg` | Single-image posts, stories, or an image-carousel post |
+| `Bookworm-pitch-carousel.pdf` | Post 1, as a document carousel (all 8 images) |
+| `01-pitch-day.jpg` … `08-try-it.jpg` | Single-image posts, stories, or an image-carousel post |
 
 All images are 2160 × 2700 (4:5 portrait), the size that takes up the most space in the LinkedIn feed.

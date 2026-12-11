@@ -45,7 +45,7 @@ i{font-family:Serif;font-style:italic;font-weight:400;color:var(--acc)}
 .qc small{position:absolute;left:26px;bottom:26px;font:600 13px Inter;opacity:.8}
 .qc:before{content:'\\201C';position:absolute;left:22px;top:-4px;font:400 80px Serif;opacity:.25}
 </style>`;
-const N = 7;
+const N = 8;
 const top = (n, dark) => `<div class="top"><div class="brand"><img src="${P}bookworm-mark.png">Bookworm</div><div class="pg">${String(n).padStart(2, '0')} / ${String(N).padStart(2, '0')}</div></div>`;
 const S = (bg, inner) => `<div id="f" class="s ${bg}">${inner}<div class="grain"></div></div>`;
 const phone = (src, w, style) => `<div class="phone" style="--w:${w}px;${style}"><img src="${SC + src}.jpg"></div>`;
@@ -54,12 +54,13 @@ const photo = (src, style, pos = 'center', zoom = 1) => `<div class="photo" styl
 const slides = {
   '01-pitch-day': S('cover', `
     ${top(1)}
-    ${photo('best', 'left:80px;top:170px;width:920px;height:720px;transform:rotate(-1.5deg)', '18% 60%', 1.3)}
-    <div style="position:absolute;left:80px;right:80px;top:930px">
-      <div class="eye">Pitch day · a story in six chapters</div>
-      <h1 style="margin-top:22px">I pitched <i>Bookworm.</i></h1>
-      <div class="lede" style="margin-top:22px;width:820px">A cosy home for your reading life — here’s what I showed the room.</div>
+    ${photo('stand', 'right:70px;top:170px;width:470px;height:900px;transform:rotate(2deg)', '96% 62%', 1.75)}
+    <div style="position:absolute;left:80px;width:440px;top:280px">
+      <div class="eye">Pitch day</div>
+      <h1 style="margin-top:26px;font-size:96px">I pitched<br><i>Bookworm.</i></h1>
+      <div class="lede" style="margin-top:30px">A cosy home for your reading life, in six short chapters.</div>
     </div>
+    <div style="position:absolute;left:80px;bottom:150px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">${['4 languages', 'An AI reading friend', 'No irrelevant ads'].map(t => `<span class="gchip">${t}</span>`).join('')}</div>
     <div class="swipe">Swipe →</div>`),
 
   '02-problem': S('paper', `
@@ -102,8 +103,17 @@ const slides = {
       <div style="margin-top:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:24px 26px;font:400 22px/1.45 Inter;color:#FFE1E7">“You stopped at chapter 12. Jane is ill at Netherfield, and Mr Darcy is starting to notice Elizabeth. Nothing past your page — promise.” 🐛</div>
     </div>`),
 
-  '05-trust': S('red', `
+  '05-import': S('paper', `
     ${top(5)}
+    <div style="position:absolute;left:80px;right:80px;top:170px">
+      <div class="eye">Switching is easy</div>
+      <h2 style="margin-top:22px">Bring your library.<br><i>Take it anywhere.</i></h2>
+      <div class="lede" style="margin-top:22px;width:900px">Move your shelves from another reading app or any spreadsheet — and download everything whenever you like.</div>
+    </div>
+    ${photo('import', 'left:80px;top:600px;width:920px;height:640px', '30% 72%', 1.25)}`),
+
+  '06-trust': S('red', `
+    ${top(6)}
     <div style="position:absolute;left:60px;top:110px;font:400 820px/1 Serif;letter-spacing:-.04em;color:#FFF6F4">0</div>
     <div class="eye" style="position:absolute;left:90px;top:1010px;font-size:20px">irrelevant ads. on any plan.</div>
     
@@ -115,8 +125,8 @@ const slides = {
       ${['A reason and an appeal for every suspension', 'Download everything, any time', 'Cancel in one click, inside the app', 'A real person answers every message', 'Unsend anything you sent'].map(t => `<div style="display:flex;gap:16px;align-items:center;padding:15px 0;border-top:1px solid var(--line);font:500 22px/1.25 Inter"><span style="width:30px;height:30px;border-radius:50%;background:#FFF6F4;color:#C8324F;display:grid;place-items:center;font-size:16px;flex:none">✓</span>${t}</div>`).join('')}
     </div>`),
 
-  '06-together': S('paper', `
-    ${top(6)}
+  '07-together': S('paper', `
+    ${top(7)}
     <div style="position:absolute;left:80px;right:80px;top:170px">
       <div class="eye">Chapter four · Better together</div>
       <h2 style="margin-top:22px">Better with friends.<br><i>Calm by design.</i></h2>
@@ -125,22 +135,19 @@ const slides = {
     ${phone('feed_phone', 330, 'left:520px;top:470px;transform:rotate(4deg)')}
     <div style="position:absolute;left:80px;right:80px;bottom:40px;display:flex;justify-content:center;gap:12px;z-index:5">${['Book clubs', 'Buddy reads', 'Live rooms', '“About books only” filter'].map(t => `<span class="chip" style="font-size:21px">${t}</span>`).join('')}</div>`),
 
-  '07-try-it': S('cover', `
-    ${top(7)}
-    <div class="qc" style="right:290px;top:300px;background:#15101a;color:#fff;transform:rotate(-6deg)"><p>It was the best of times, it was the worst of times.</p><small>A Tale of Two Cities</small></div>
-    <div class="qc" style="right:60px;top:330px;background:#fff;color:#2A1419;transform:rotate(5deg)"><p style="font-style:normal">There is no charm equal to tenderness of heart.</p><small>Emma</small></div>
-    <div class="qc" style="right:170px;top:600px;background:linear-gradient(160deg,#F7B7A3,#E0409A 60%,#9B2DCA);color:#fff;transform:rotate(-2deg);z-index:2"><p>I’m not afraid of storms, for I’m learning how to sail my ship.</p><small>Little Women</small></div>
-    <div style="position:absolute;left:80px;top:200px;width:440px">
+  '08-try-it': S('cover', `
+    ${top(8)}
+    ${photo('best', 'left:80px;top:170px;width:920px;height:640px;transform:rotate(-1.5deg)', '16% 55%', 1.25)}
+    <div style="position:absolute;left:80px;right:80px;top:860px">
       <div class="eye">Thank you</div>
-      <h2 style="margin-top:22px;font-size:70px">Every line you love, <i>beautifully shared.</i></h2>
+      <h2 style="margin-top:18px;font-size:70px">Let’s give every reader<br><i>a room of their own.</i></h2>
     </div>
-    <div style="position:absolute;left:80px;right:80px;bottom:90px;display:flex;align-items:center;gap:40px">
-      <div style="background:#fff;padding:18px;border-radius:24px;box-shadow:0 30px 60px -20px rgba(30,0,10,.6)"><img src="${P}qr.png" style="width:220px;height:220px;display:block"></div>
+    <div style="position:absolute;left:80px;right:80px;bottom:70px;display:flex;align-items:center;gap:34px">
+      <div style="background:#fff;padding:14px;border-radius:20px;box-shadow:0 30px 60px -20px rgba(30,0,10,.6)"><img src="${P}qr.png" style="width:150px;height:150px;display:block"></div>
       <div>
-        <div style="font:400 64px Serif">Try it <i>now.</i></div>
-        <div style="font:500 32px Inter;margin-top:10px">bookworm.shamz.dev</div>
-        <div class="lede" style="font-size:22px;margin-top:8px">Scan to open — it installs on any phone.</div>
-        <div style="display:flex;gap:10px;margin-top:22px">${['4 languages', 'Free forever', 'No irrelevant ads'].map(t => `<span class="gchip">${t}</span>`).join('')}</div>
+        <div style="font:400 50px Serif">Try it <i>now.</i></div>
+        <div style="font:500 28px Inter;margin-top:6px">bookworm.shamz.dev</div>
+        <div class="lede" style="font-size:20px;margin-top:6px">Scan to open — it installs on any phone.</div>
       </div>
     </div>`),
 };
