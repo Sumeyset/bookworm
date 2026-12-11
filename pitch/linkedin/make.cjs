@@ -1,7 +1,7 @@
 // LinkedIn carousel (1080x1350) in the Bookworm pitch-deck style
 const { chromium } = require('playwright');
 const fs = require('fs');
-// Photos and fonts live outside the repo: put the chosen photos in ./ph and run npm i @fontsource/{inter-tight,instrument-serif,jetbrains-mono}
+// Photos and fonts live outside the repo: put the chosen photos (and their background-removed *-cut.png versions, made with rembg birefnet-portrait) in ./ph and run npm i @fontsource/{inter-tight,instrument-serif,jetbrains-mono}
 const D = __dirname, OUT = D + '/out/';
 fs.mkdirSync(OUT, { recursive: true });
 const F = 'file://' + D + '/node_modules/@fontsource/';
@@ -54,13 +54,16 @@ const photo = (src, style, pos = 'center', zoom = 1) => `<div class="photo" styl
 const slides = {
   '01-pitch-day': S('cover', `
     ${top(1)}
-    ${photo('cover', 'left:80px;top:170px;width:920px;height:720px;transform:rotate(-1.5deg)', '0% 50%', 1.1)}
-    <div style="position:absolute;left:80px;right:80px;top:930px">
-      <div class="eye">Pitch day · a story in six chapters</div>
-      <h1 style="margin-top:22px">I pitched <i>Bookworm.</i></h1>
-      <div class="lede" style="margin-top:22px;width:820px">A cosy home for your reading life — here’s what I showed the room.</div>
+    <div style="position:absolute;left:-180px;top:420px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,195,.55),rgba(255,140,170,.15) 55%,transparent 70%)"></div>
+    <img src="${P}cover-cut.png" style="position:absolute;left:0;bottom:0;height:1040px;filter:drop-shadow(0 30px 50px rgba(40,5,15,.45));z-index:4">
+    <div style="position:absolute;left:560px;right:70px;top:190px">
+      <div class="eye">Pitch day</div>
+      <h1 style="margin-top:24px;font-size:100px">I pitched<br><i>Bookworm.</i></h1>
+      <div class="lede" style="margin-top:24px;font-size:27px">A cosy home for your reading life, in six short chapters.</div>
     </div>
-    <div class="swipe">Swipe →</div>`),
+    ${phone('room_phone', 260, 'left:600px;top:700px;transform:rotate(-5deg);z-index:2')}
+    <div class="qc" style="left:790px;top:860px;width:220px;height:270px;background:#fff;color:#2A1419;transform:rotate(6deg);z-index:3"><p style="font-size:25px">I am no bird; and no net ensnares me.</p><small>Jane Eyre</small></div>
+    <div class="swipe" style="z-index:6">Swipe →</div>`),
 
   '02-problem': S('paper', `
     ${top(2)}
@@ -102,14 +105,17 @@ const slides = {
       <div style="margin-top:22px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:24px 26px;font:400 22px/1.45 Inter;color:#FFE1E7">“You stopped at chapter 12. Jane is ill at Netherfield, and Mr Darcy is starting to notice Elizabeth. Nothing past your page — promise.” 🐛</div>
     </div>`),
 
-  '05-import': S('paper', `
+  '05-import': S('blush', `
     ${top(5)}
     <div style="position:absolute;left:80px;right:80px;top:170px">
       <div class="eye">Switching is easy</div>
       <h2 style="margin-top:22px">Bring your library.<br><i>Take it anywhere.</i></h2>
       <div class="lede" style="margin-top:22px;width:900px">Move your shelves from another reading app or any spreadsheet — and download everything whenever you like.</div>
     </div>
-    ${photo('import', 'left:80px;top:560px;width:920px;height:690px', '20% 60%', 1)}`),
+    <div style="position:absolute;left:-120px;top:620px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.8),rgba(255,255,255,.2) 55%,transparent 70%)"></div>
+    <img src="${P}import-cut.png" style="position:absolute;left:20px;bottom:0;height:740px;filter:drop-shadow(0 30px 50px rgba(40,5,15,.45));z-index:4">
+    <div class="card" style="position:absolute;right:70px;top:640px;width:560px;overflow:hidden;transform:rotate(2deg);z-index:2"><img src="${SC}import_drop.jpg" style="width:100%;display:block"></div>
+    <div style="position:absolute;right:70px;top:1030px;width:560px;display:flex;flex-wrap:wrap;gap:12px;z-index:3">${['Any reading app', 'Any spreadsheet', 'Preview first', 'Export anytime'].map(t => `<span class="chip" style="font-size:21px">${t}</span>`).join('')}</div>`),
 
   '06-trust': S('red', `
     ${top(6)}
