@@ -54,13 +54,12 @@ const photo = (src, style, pos = 'center', zoom = 1) => `<div class="photo" styl
 const slides = {
   '01-pitch-day': S('cover', `
     ${top(1)}
-    ${photo('stand', 'right:70px;top:170px;width:470px;height:900px;transform:rotate(2deg)', '96% 62%', 1.75)}
-    <div style="position:absolute;left:80px;width:440px;top:280px">
-      <div class="eye">Pitch day</div>
-      <h1 style="margin-top:26px;font-size:96px">I pitched<br><i>Bookworm.</i></h1>
-      <div class="lede" style="margin-top:30px">A cosy home for your reading life, in six short chapters.</div>
+    ${photo('best', 'left:80px;top:170px;width:920px;height:720px;transform:rotate(-1.5deg)', '16% 58%', 1.3)}
+    <div style="position:absolute;left:80px;right:80px;top:930px">
+      <div class="eye">Pitch day · a story in six chapters</div>
+      <h1 style="margin-top:22px">I pitched <i>Bookworm.</i></h1>
+      <div class="lede" style="margin-top:22px;width:820px">A cosy home for your reading life — here’s what I showed the room.</div>
     </div>
-    <div style="position:absolute;left:80px;bottom:150px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">${['4 languages', 'An AI reading friend', 'No irrelevant ads'].map(t => `<span class="gchip">${t}</span>`).join('')}</div>
     <div class="swipe">Swipe →</div>`),
 
   '02-problem': S('paper', `
@@ -137,17 +136,20 @@ const slides = {
 
   '08-try-it': S('cover', `
     ${top(8)}
-    ${photo('best', 'left:80px;top:170px;width:920px;height:640px;transform:rotate(-1.5deg)', '16% 55%', 1.25)}
-    <div style="position:absolute;left:80px;right:80px;top:860px">
+    <div class="qc" style="right:290px;top:300px;background:#15101a;color:#fff;transform:rotate(-6deg)"><p>It was the best of times, it was the worst of times.</p><small>A Tale of Two Cities</small></div>
+    <div class="qc" style="right:60px;top:330px;background:#fff;color:#2A1419;transform:rotate(5deg)"><p style="font-style:normal">There is no charm equal to tenderness of heart.</p><small>Emma</small></div>
+    <div class="qc" style="right:170px;top:600px;background:linear-gradient(160deg,#F7B7A3,#E0409A 60%,#9B2DCA);color:#fff;transform:rotate(-2deg);z-index:2"><p>I’m not afraid of storms, for I’m learning how to sail my ship.</p><small>Little Women</small></div>
+    <div style="position:absolute;left:80px;top:200px;width:440px">
       <div class="eye">Thank you</div>
-      <h2 style="margin-top:18px;font-size:70px">Let’s give every reader<br><i>a room of their own.</i></h2>
+      <h2 style="margin-top:22px;font-size:62px">Let’s give every<br>reader <i>a room<br>of their own.</i></h2>
     </div>
-    <div style="position:absolute;left:80px;right:80px;bottom:70px;display:flex;align-items:center;gap:34px">
-      <div style="background:#fff;padding:14px;border-radius:20px;box-shadow:0 30px 60px -20px rgba(30,0,10,.6)"><img src="${P}qr.png" style="width:150px;height:150px;display:block"></div>
+    <div style="position:absolute;left:80px;right:80px;bottom:90px;display:flex;align-items:center;gap:40px">
+      <div style="background:#fff;padding:18px;border-radius:24px;box-shadow:0 30px 60px -20px rgba(30,0,10,.6)"><img src="${P}qr.png" style="width:220px;height:220px;display:block"></div>
       <div>
-        <div style="font:400 50px Serif">Try it <i>now.</i></div>
-        <div style="font:500 28px Inter;margin-top:6px">bookworm.shamz.dev</div>
-        <div class="lede" style="font-size:20px;margin-top:6px">Scan to open — it installs on any phone.</div>
+        <div style="font:400 64px Serif">Try it <i>now.</i></div>
+        <div style="font:500 32px Inter;margin-top:10px">bookworm.shamz.dev</div>
+        <div class="lede" style="font-size:22px;margin-top:8px">Scan to open — it installs on any phone.</div>
+        <div style="display:flex;gap:10px;margin-top:22px">${['4 languages', 'Free forever', 'No irrelevant ads'].map(t => `<span class="gchip">${t}</span>`).join('')}</div>
       </div>
     </div>`),
 };
