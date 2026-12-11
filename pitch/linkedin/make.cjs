@@ -54,7 +54,7 @@ const photo = (src, style, pos = 'center', zoom = 1) => `<div class="photo" styl
 const slides = {
   '01-pitch-day': S('cover', `
     ${top(1)}
-    ${photo('best', 'left:80px;top:170px;width:920px;height:720px;transform:rotate(-1.5deg)', '16% 58%', 1.3)}
+    ${photo('cover', 'left:80px;top:170px;width:920px;height:720px;transform:rotate(-1.5deg)', '0% 50%', 1.1)}
     <div style="position:absolute;left:80px;right:80px;top:930px">
       <div class="eye">Pitch day · a story in six chapters</div>
       <h1 style="margin-top:22px">I pitched <i>Bookworm.</i></h1>
@@ -109,7 +109,7 @@ const slides = {
       <h2 style="margin-top:22px">Bring your library.<br><i>Take it anywhere.</i></h2>
       <div class="lede" style="margin-top:22px;width:900px">Move your shelves from another reading app or any spreadsheet — and download everything whenever you like.</div>
     </div>
-    ${photo('import', 'left:80px;top:600px;width:920px;height:640px', '30% 72%', 1.25)}`),
+    ${photo('import', 'left:80px;top:560px;width:920px;height:690px', '20% 60%', 1)}`),
 
   '06-trust': S('red', `
     ${top(6)}
