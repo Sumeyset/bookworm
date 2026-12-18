@@ -5,6 +5,8 @@
         <p class="mt-2 text-sm leading-6 text-walnut dark:text-[#d4c2b9]">{{ __('Join readers sharing the books they love.') }}</p>
     </div>
 
+    @include('auth.partials.google')
+
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
 

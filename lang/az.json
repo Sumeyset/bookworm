@@ -2366,5 +2366,10 @@
     "Didn’t ask for this? Ignore this email and your password stays the same.": "Bunu siz istəməmisiniz? Bu məktubu nəzərə almayın, şifrəniz dəyişməyəcək.",
     "Payments are handled by Paddle.com, our online reseller and Merchant of Record, who also takes care of tax and receipts. You can also buy acorn packs and gift Pro to a friend; these are one-time payments and never renew.": "Ödənişləri onlayn satıcımız və Merchant of Record olan Paddle.com həyata keçirir; vergi və qəbzlərlə də o məşğul olur. Palıd qozası paketləri ala və dostunuza Pro hədiyyə edə bilərsiniz; bunlar birdəfəlik ödənişlərdir və heç vaxt yenilənmir.",
     "Refunds": "Geri qaytarma",
-    "Changed your mind? Ask for a full refund within 14 days of any payment — no questions asked. Write to us or reply to your Paddle receipt. After 14 days you can still cancel any time, and you won’t be charged again.": "Fikrinizi dəyişdiniz? İstənilən ödənişdən sonra 14 gün ərzində heç bir sual verilmədən pulunuzu tam geri ala bilərsiniz. Bizə yazın və ya Paddle qəbzinə cavab verin. 14 gündən sonra da istənilən vaxt ləğv edə bilərsiniz və sizdən bir daha ödəniş alınmayacaq."
+    "Changed your mind? Ask for a full refund within 14 days of any payment — no questions asked. Write to us or reply to your Paddle receipt. After 14 days you can still cancel any time, and you won’t be charged again.": "Fikrinizi dəyişdiniz? İstənilən ödənişdən sonra 14 gün ərzində heç bir sual verilmədən pulunuzu tam geri ala bilərsiniz. Bizə yazın və ya Paddle qəbzinə cavab verin. 14 gündən sonra da istənilən vaxt ləğv edə bilərsiniz və sizdən bir daha ödəniş alınmayacaq.",
+    "Google sign-in didn’t work. Please try again.": "Google ilə giriş alınmadı. Yenidən cəhd edin.",
+    "Your Google account needs a confirmed email address.": "Google hesabınızın təsdiqlənmiş e-poçt ünvanı olmalıdır.",
+    "Continue with Google": "Google ilə davam et",
+    "Show password": "Şifrəni göstər",
+    "Hide password": "Şifrəni gizlət"
 }

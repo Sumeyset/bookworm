@@ -2366,5 +2366,10 @@
     "Didn’t ask for this? Ignore this email and your password stays the same.": "Не запрашивали? Проигнорируйте письмо — пароль останется прежним.",
     "Payments are handled by Paddle.com, our online reseller and Merchant of Record, who also takes care of tax and receipts. You can also buy acorn packs and gift Pro to a friend; these are one-time payments and never renew.": "Платежи обрабатывает Paddle.com — наш онлайн-реселлер и Merchant of Record, который также занимается налогами и чеками. Можно купить наборы желудей и подарить Pro другу — это разовые платежи, они никогда не продлеваются.",
     "Refunds": "Возврат средств",
-    "Changed your mind? Ask for a full refund within 14 days of any payment — no questions asked. Write to us or reply to your Paddle receipt. After 14 days you can still cancel any time, and you won’t be charged again.": "Передумали? Запросите полный возврат в течение 14 дней после любого платежа — без лишних вопросов. Напишите нам или ответьте на чек Paddle. После 14 дней вы всё равно можете отменить подписку в любое время, и списаний больше не будет."
+    "Changed your mind? Ask for a full refund within 14 days of any payment — no questions asked. Write to us or reply to your Paddle receipt. After 14 days you can still cancel any time, and you won’t be charged again.": "Передумали? Запросите полный возврат в течение 14 дней после любого платежа — без лишних вопросов. Напишите нам или ответьте на чек Paddle. После 14 дней вы всё равно можете отменить подписку в любое время, и списаний больше не будет.",
+    "Google sign-in didn’t work. Please try again.": "Не удалось войти через Google. Попробуйте ещё раз.",
+    "Your Google account needs a confirmed email address.": "В вашем аккаунте Google должна быть подтверждённая почта.",
+    "Continue with Google": "Продолжить с Google",
+    "Show password": "Показать пароль",
+    "Hide password": "Скрыть пароль"
 }

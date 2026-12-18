@@ -4,6 +4,7 @@ import './page-actions.js';
 import './festive.js';
 import './mentions.js';
 import './likers.js';
+import './password-reveal.js';
 import { t, tn } from './i18n.js';
 
 window.Alpine = Alpine;

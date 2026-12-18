@@ -30,6 +30,13 @@ return [
 
     // Bookworm Pro payments (see App\Support\Pro). Keys only in .env.
     // Paddle: a "merchant of record" that also handles VAT/sales tax, and pays out to Azerbaijan and most countries.
+    // "Continue with Google" (console.cloud.google.com → APIs & Services → Credentials → OAuth client ID).
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => rtrim(env('APP_URL', 'http://localhost'), '/') . '/auth/google/callback',
+    ],
+
     'paddle' => [
         'environment' => env('PADDLE_ENV', 'sandbox'), // "sandbox" for testing, "production" when live
         'api_key' => env('PADDLE_API_KEY'),
