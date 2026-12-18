@@ -12,7 +12,8 @@
     $decorations = $decorations ?? [];
     $snow = in_array('snow', $decorations, true);
     // Shop themes change the window nook's view: evening brings the night, snow winter, autumn autumn.
-    $fixedTime = in_array('evening', $decorations, true) ? 'night' : null;
+    $fixedTime = in_array('evening', $decorations, true) || in_array('aurora', $decorations, true) ? 'night' : null;
+    $weather = array_values(array_intersect(['aurora', 'rain'], $decorations));
     $fixedSeason = $snow ? 'winter' : (in_array('autumn', $decorations, true) ? 'autumn' : null);
     $firstEmptySlot = $treeShelves->first(fn ($s) => $s['items']->isEmpty())['slot'] ?? null;
     $season = \App\Support\ShelfStyle::season(now());
@@ -20,6 +21,10 @@
     $part = match (true) { $hour >= 5 && $hour < 8 => 'dawn', $hour >= 8 && $hour < 17 => 'day', $hour >= 17 && $hour < 20 => 'dusk', default => 'night' };
     $part = $fixedTime ?? $part;
     $season = $fixedSeason ?? $season;
+    // Rain over a snowy garden looks wrong: a rainy day in winter shows late autumn.
+    if ($season === 'winter' && ! $snow && in_array('rain', $decorations, true)) {
+        $season = $fixedSeason = 'autumn';
+    }
 @endphp
 <div class="book-tree photo-shelf photo-shelf--{{ $sceneKey }} photo-shelf--{{ $scene['view'] }} {{ collect($decorations)->map(fn ($item) => 'decor-' . $item)->implode(' ') }}" role="region" aria-label="{{ __(\App\Support\ShelfStyle::STYLES[$sceneKey][0]) }}"
      data-book-tree
@@ -42,6 +47,12 @@
                 <div class="photo-shelf__view photo-shelf__outside-snow" style="left: {{ $scene['glass']['left'] }}%; top: {{ $scene['glass']['top'] }}%; width: {{ $scene['glass']['width'] }}%; height: {{ $scene['glass']['height'] }}%;" aria-hidden="true">
                     <span class="tree-fx__snow"></span>
                     <span class="tree-fx__snow tree-fx__snow--far"></span>
+                </div>
+            @endif
+            @if ($scene['glass'] && $weather)
+                {{-- the northern lights and rain, outside the window --}}
+                <div class="photo-shelf__view photo-shelf__outside-weather" style="left: {{ $scene['glass']['left'] }}%; top: {{ $scene['glass']['top'] }}%; width: {{ $scene['glass']['width'] }}%; height: {{ $scene['glass']['height'] }}%;" aria-hidden="true">
+                    @include('decor.parts.weather', ['weather' => $weather])
                 </div>
             @endif
             @if ($scene['pieces'])
