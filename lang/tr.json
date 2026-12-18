@@ -2350,5 +2350,18 @@
     "Gilded": "Yaldızlı",
     "Marble": "Mermer",
     "Aurora": "Aurora",
-    "Old letter": "Eski mektup"
+    "Old letter": "Eski mektup",
+    "Bookworm — a cosy place for readers. 📚": "Bookworm — okurlar için sıcacık bir köşe. 📚",
+    "Welcome to Bookworm! Confirm your email 📚": "Bookworm’e hoş geldin! E-postanı onayla 📚",
+    "Hello :name!": "Merhaba :name!",
+    "Welcome to Bookworm — we’re so glad you’re here. One tap to confirm this is your email, and your shelves are ready.": "Bookworm’e hoş geldin — burada olmana çok sevindik. Bu e-postanın senin olduğunu tek dokunuşla onayla, rafların hazır.",
+    "Confirm my email": "E-postamı onayla",
+    "Didn’t sign up? You can ignore this email; nothing will happen.": "Kaydolmadın mı? Bu e-postayı yok sayabilirsin, hiçbir şey olmayacak.",
+    "Happy reading,": "Keyifli okumalar,",
+    "Barnaby and the Bookworm team 🪱": "Barnaby ve Bookworm ekibi 🪱",
+    "Reset your Bookworm password": "Bookworm şifreni sıfırla",
+    "Someone (hopefully you) asked to reset the password for your Bookworm account.": "Biri (umarız sensin) Bookworm hesabının şifresini sıfırlamak istedi.",
+    "Choose a new password": "Yeni şifre seç",
+    "This link works for :count minutes.": "Bu bağlantı :count dakika geçerli.",
+    "Didn’t ask for this? Ignore this email and your password stays the same.": "Bunu sen istemedin mi? Bu e-postayı yok say, şifren aynı kalır."
 }
