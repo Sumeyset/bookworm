@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasReactions;
 use App\Support\Challenges;
+use App\Support\Pro;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,7 +16,16 @@ class Post extends Model
     public const TYPES = ['post', 'quote'];
 
     /** Card designs a quote (or a thought) can be shown on. Keep in sync with resources/css/quote-cards.css. */
-    public const CARD_STYLES = ['wine', 'paper', 'midnight', 'sage', 'sunset', 'noir', 'blush', 'ocean'];
+    public const CARD_STYLES = ['wine', 'paper', 'midnight', 'sage', 'sunset', 'noir', 'blush', 'ocean', 'gilded', 'marble', 'aurora', 'letter'];
+
+    /** Designs for Bookworm Pro members (cards already made with them keep them). */
+    public const PRO_CARD_STYLES = ['gilded', 'marble', 'aurora', 'letter'];
+
+    /** The designs this reader can pick right now. */
+    public static function cardStylesFor(?User $user): array
+    {
+        return Pro::locked($user) ? array_values(array_diff(self::CARD_STYLES, self::PRO_CARD_STYLES)) : self::CARD_STYLES;
+    }
 
     public const CARD_FONTS = ['serif', 'classic', 'hand', 'sans', 'mono'];
 

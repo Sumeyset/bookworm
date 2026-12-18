@@ -45,7 +45,9 @@ TXT;
             return [false, 'Barnaby needs a moment to turn the page — try again in a few seconds.'];
         }
         if (RateLimiter::tooManyAttempts($day, $this->perDay($user))) {
-            return [false, 'Barnaby has read himself sleepy today 😴 He’ll be back tomorrow.'];
+            return [false, $user->isPro() || ! Pro::configured()
+                ? __('Barnaby has read himself sleepy today 😴 He’ll be back tomorrow.')
+                : __('Barnaby needs a nap 😴 He’ll be back tomorrow with :free fresh questions. With Bookworm Pro he answers up to :pro a day.', ['free' => (int) config('barnaby.per_day'), 'pro' => Pro::BARNABY_PER_DAY])];
         }
         RateLimiter::hit($minute, 60);
         RateLimiter::hit($day, 86400);

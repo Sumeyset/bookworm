@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\User;
+use App\Notifications\BookwormNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -21,7 +22,93 @@ class Pro
 
     public static function active(?User $user): bool
     {
-        return (bool) $user?->pro_until?->isFuture();
+        return (bool) ($user?->pro_until?->isFuture() || $user?->pro_gifted_until?->isFuture());
+    }
+
+    /** When the reader's Pro ends (their subscription or a gift, whichever lasts longer). */
+    public static function until(User $user): ?Carbon
+    {
+        $dates = array_filter([$user->pro_until, $user->pro_gifted_until]);
+
+        return $dates ? max($dates) : null;
+    }
+
+    /* ---------------- one-time purchases (Paddle) ---------------- */
+
+    /** @return array<string, array{price: string, acorns: int, label: string}> acorn packs ready to sell */
+    public static function acornPacks(): array
+    {
+        return self::oneTime('acorn_packs', 'acorns');
+    }
+
+    /** @return array<string, array{price: string, months: int, label: string}> Pro gifts ready to sell */
+    public static function gifts(): array
+    {
+        return self::oneTime('gifts', 'months');
+    }
+
+    private static function oneTime(string $kind, string $amountKey): array
+    {
+        if (self::provider() !== 'paddle') {
+            return [];
+        }
+
+        return collect(config('services.paddle.' . $kind, []))
+            ->filter(fn ($row) => filled($row[0] ?? null))
+            ->map(fn ($row) => ['price' => (string) $row[0], $amountKey => (int) $row[1], 'label' => (string) $row[2]])
+            ->all();
+    }
+
+    /**
+     * A completed Paddle transaction for a one-time purchase. What was bought is read from the
+     * price IDs Paddle charged for (never from custom data, which the browser could change);
+     * custom data only says who it's for.
+     */
+    public static function fulfil(array $transaction): void
+    {
+        $custom = $transaction['custom_data'] ?? [];
+        $buyer = User::find((int) ($custom['user_id'] ?? 0));
+        if (! $buyer) {
+            return;
+        }
+        $prices = collect($transaction['items'] ?? [])->map(fn ($item) => [(string) ($item['price']['id'] ?? $item['price_id'] ?? ''), max(1, (int) ($item['quantity'] ?? 1))]);
+        $packs = collect(self::acornPacks());
+        $gifts = collect(self::gifts());
+        $id = (string) ($transaction['id'] ?? '');
+
+        foreach ($prices as $index => [$price, $quantity]) {
+            if ($pack = $packs->firstWhere('price', $price)) {
+                Acorns::purchased($buyer, $pack['acorns'] * $quantity, 'buy:' . $id . ':' . $index);
+            } elseif ($gift = $gifts->firstWhere('price', $price)) {
+                $friend = User::find((int) ($custom['gift_to'] ?? 0)) ?? $buyer;
+                self::giftPro($buyer, $friend, $gift['months'] * $quantity);
+            }
+        }
+    }
+
+    /** Add months of Pro to a reader (on top of any gift they already have). */
+    public static function giftPro(User $giver, User $friend, int $months): void
+    {
+        $from = $friend->pro_gifted_until?->isFuture() ? $friend->pro_gifted_until : now();
+        $friend->forceFill(['pro_gifted_until' => $from->copy()->addMonthsNoOverflow($months)])->save();
+
+        $what = $months >= 12 ? trans_choice(':count year|:count years', intdiv($months, 12)) : trans_choice(':count month|:count months', $months);
+        if ($giver->is($friend)) {
+            BookwormNotification::send($friend, 'badge', fn () => __('✦ :what of Bookworm Pro added. Thank you for supporting Bookworm!', ['what' => $what]), route('pro.show'));
+
+            return;
+        }
+        BookwormNotification::send($friend, 'gift', fn () => __('🎁 :name gave you :what of Bookworm Pro! ✦', ['name' => $giver->name, 'what' => $what]), route('pro.show'), $giver);
+        BookwormNotification::send($giver, 'badge', fn () => __('🎁 Your gift of Bookworm Pro reached :name. Thank you!', ['name' => $friend->name]), route('users.show', $friend->username));
+    }
+
+    /**
+     * Is a Pro-only extra closed to this reader? Only once Pro can actually be bought:
+     * without payment keys nothing is locked, so nobody is shut out of something they can't get.
+     */
+    public static function locked(?User $user): bool
+    {
+        return self::configured() && ! self::active($user);
     }
 
     /** "paddle", "stripe", or null when payments aren't set up. */

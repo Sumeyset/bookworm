@@ -64,7 +64,18 @@ class Acorns
         'evening' => ['Starry evening', '🌙', 300, 'Evening light, a moon in the window and fireflies.', null],
         'autumn' => ['Autumn colours', '🍂', 250, 'Golden leaves, drifting leaves and pumpkins.', ['0901', '1130']],
         'snow' => ['Christmas set', '❄️', 400, 'Snow on the branches, baubles, a star, presents and falling snow.', 'christmas'],
+        'blossom' => ['Cherry blossom', '🌸', 250, 'Pink petals drifting down through your shelves.', null],
+        'aurora' => ['Northern lights', '🌌', 350, 'Green and violet lights dancing slowly across the sky.', null],
+        'rain' => ['Rainy day', '🌧️', 250, 'Soft rain outside and a cosy glow inside. Perfect reading weather.', null],
     ];
+
+    /** Decorations for Bookworm Pro members. If Pro ends they stay owned, just packed away until it's back. */
+    public const PRO = ['blossom', 'aurora', 'rain'];
+
+    public static function isPro(string $item): bool
+    {
+        return in_array($item, self::PRO, true);
+    }
 
     /* ---------------- earning ---------------- */
 
@@ -151,6 +162,18 @@ class Acorns
         };
     }
 
+    /** Acorns bought with money: given exactly once per purchase, with no Pro bonus. */
+    public static function purchased(User $user, int $amount, string $key): void
+    {
+        $quiet = self::$quiet;
+        self::$quiet = false;
+        try {
+            self::award($user, $amount, 'gift', $key, __('from the acorn pack you bought. Thank you!'));
+        } finally {
+            self::$quiet = $quiet;
+        }
+    }
+
     public static function welcome(User $user): void
     {
         self::award($user, self::WELCOME, 'welcome', 'welcome', 'as a welcome gift — visit the Tree shop!');
@@ -192,6 +215,9 @@ class Acorns
         if (! self::onSale($item)) {
             return "The {$name} aren’t in the shop right now — they come back in season.";
         }
+        if (self::isPro($item) && Pro::locked($user)) {
+            return __('The :item is a Bookworm Pro decoration ✦', ['item' => __($name)]);
+        }
 
         return DB::transaction(function () use ($user, $item, $name, $price) {
             // Re-read the balance inside the transaction so it can't go below zero.
@@ -224,6 +250,9 @@ class Acorns
         if (! self::onSale($item)) {
             return "The {$name} aren’t in the shop right now — they come back in season.";
         }
+        if (self::isPro($item) && Pro::locked($friend)) {
+            return __('The :item is a Pro decoration, and :name isn’t on Pro. Gift them Pro instead? ✦', ['item' => __($name), 'name' => $friend->name]);
+        }
 
         $error = DB::transaction(function () use ($giver, $friend, $item, $name, $price) {
             $balance = (int) User::whereKey($giver->id)->lockForUpdate()->value('acorns');
@@ -254,8 +283,10 @@ class Acorns
     /** @return list<string> decoration keys switched on (and in season) for this reader */
     public static function enabled(User $user): array
     {
+        $proLocked = Pro::locked($user);
+
         return $user->decorations()->where('enabled', true)->pluck('item')
-            ->filter(fn ($item) => array_key_exists($item, self::ITEMS) && ! self::packedAway($item))
+            ->filter(fn ($item) => array_key_exists($item, self::ITEMS) && ! self::packedAway($item) && ! ($proLocked && self::isPro($item)))
             ->values()
             ->all();
     }

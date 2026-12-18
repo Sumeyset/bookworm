@@ -130,7 +130,7 @@ test('Paddle: signed webhooks turn Pro on, an in-app cancel keeps Pro until the 
     $this->call('POST', route('paddle.webhook'), [], [], [], ['HTTP_PADDLE_SIGNATURE' => $sig, 'CONTENT_TYPE' => 'application/json'], $body)->assertSee('Already handled');
 
     // Pro page uses Paddle's checkout; cancelling in Bookworm asks Paddle to stop at the period end.
-    $this->actingAs(User::factory()->create())->get(route('pro.show'))->assertSee('data-paddle-checkout="pri_m"', false)->assertSee('No ads. Ever.');
+    $this->actingAs(User::factory()->create())->get(route('pro.show'))->assertSee('data-paddle-checkout="pri_m"', false)->assertSee('no tracking ads. Ever.');
     Http::fake(['sandbox-api.paddle.com/subscriptions/sub_p1/cancel' => Http::response(['data' => ['id' => 'sub_p1', 'scheduled_change' => ['action' => 'cancel', 'effective_at' => $ends->toIso8601String()]]])]);
     $this->actingAs($user)->post(route('pro.cancel'))->assertSessionHas('status', fn ($s) => str_contains($s, 'won’t be charged again'));
     Http::assertSent(fn ($r) => $r['effective_from'] === 'next_billing_period');

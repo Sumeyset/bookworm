@@ -164,6 +164,21 @@
             <span class="tree-firefly" style="left: {{ round(22 + $spread($i, 5) * 56, 2) }}%; top: {{ round(6 + $spread($i, 6) * 70, 2) }}%; --dur: {{ round(5 + $spread($i, 7) * 6, 1) }}s; --delay: -{{ round($spread($i, 8) * 9, 1) }}s;"></span>
         @endforeach
     @endif
+    @if ($on('aurora'))
+        <span class="tree-fx__aurora"></span>
+        <span class="tree-fx__aurora tree-fx__aurora--violet"></span>
+    @endif
+    @if ($on('rain'))
+        <span class="tree-fx__rain"></span>
+        <span class="tree-fx__rain tree-fx__rain--far"></span>
+    @endif
+    @if ($on('blossom'))
+        @foreach (range(0, 13) as $i)
+            <span class="tree-fall tree-fall--petal" style="left: {{ round(18 + $spread($i, 9) * 64, 2) }}%; --dur: {{ round(10 + $spread($i, 10) * 9, 1) }}s; --delay: -{{ round($spread($i, 11) * 18, 1) }}s; --drift: {{ round(-50 + $spread($i, 12) * 100) }}px;">
+                <svg class="tree-petal" viewBox="0 0 12 12"><path d="M6 1c2.6 1.6 4 4 3 6.6C8.2 9.6 7 11 6 11S3.8 9.6 3 7.6C2 5 3.4 2.6 6 1z" fill="#F9C4D2" stroke="#C66B85" stroke-width=".6"/></svg>
+            </span>
+        @endforeach
+    @endif
     @if ($on('butterflies'))
         @foreach ($spots['butterflies'] as $i => $point)
             <span class="tree-butterfly" data-decor-piece="butterfly-{{ $i }}" style="{{ $style($point, 'butterfly-' . $i) }} --hue: {{ [0, 190, 300, 40][$i % 4] }}deg; --dur: {{ 9 + $i * 2 }}s; --delay: -{{ $i * 2.3 }}s;">

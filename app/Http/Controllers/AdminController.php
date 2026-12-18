@@ -47,7 +47,7 @@ class AdminController extends Controller
                 [__('Books'), Book::count(), __(':count without spine colour', ['count' => Book::whereNull('spine_color')->count()])],
                 [__('Posts'), Post::count(), __('+:count this week', ['count' => Post::where('created_at', '>=', now()->subWeek())->count()])],
                 [__('Open reports'), Report::where('status', 'open')->count(), __('waiting for review')],
-                [__('Pro readers'), User::where('pro_until', '>', now())->count(), Pro::configured() ? __(':provider connected', ['provider' => ucfirst(Pro::provider())]) : __('payments not set up')],
+                [__('Pro readers'), User::where(fn ($q) => $q->where('pro_until', '>', now())->orWhere('pro_gifted_until', '>', now()))->count(), Pro::configured() ? __(':provider connected', ['provider' => ucfirst(Pro::provider())]) : __('payments not set up')],
             ],
             'chart' => $chart,
             'chartMax' => max(1, $chart->max('signups'), $chart->max('readers')),

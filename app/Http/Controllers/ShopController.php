@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\Acorns;
+use App\Support\Pro;
 use App\Support\Streak;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,8 @@ class ShopController extends Controller
             'friends' => $user->following()->orderBy('name')->get(['users.id', 'users.name', 'users.username']),
             'history' => $user->acornEvents()->latest('id')->take(12)->get(),
             'streak' => Acorns::streak($user),
+            'packs' => Pro::acornPacks(),
+            'bought' => $request->boolean('bought'),
         ]);
     }
 

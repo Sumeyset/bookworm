@@ -24,7 +24,7 @@
         </a>
         <div class="min-w-0 flex-1 leading-tight">
             <p class="truncate text-sm">
-                <a href="{{ route('users.show', $item->user->username) }}" class="font-semibold text-ink hover:underline dark:text-[#F4E9E2]">{{ $item->user->username ?? $item->user->name }}</a>
+                <a href="{{ route('users.show', $item->user->username) }}" class="font-semibold text-ink hover:underline dark:text-[#F4E9E2]">{{ $item->user->username ?? $item->user->name }}</a>@if ($item->user->isPro())<span class="pro-badge pro-badge--sm ml-1" title="{{ __('Bookworm Pro member') }}">✦</span>@endif
                 @if ($verb)<span class="text-tan"> {{ $verb }}</span>@endif
                 <span class="text-tan"> · <time datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->diffForHumans(short: true) }}</time></span>
                 @if ($item->is_spoiler)<span class="bw-spoiler-tag ml-1">🙈 {{ __('Spoiler') }}</span>@endif

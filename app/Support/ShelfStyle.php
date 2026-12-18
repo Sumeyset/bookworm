@@ -23,9 +23,15 @@ class ShelfStyle
     public const SEASONAL = ['christmas' => 'christmas'];
 
     /**
-     * Styles that will need Bookworm Pro later. Empty for now: every style is free.
+     * Styles for Bookworm Pro members. Readers who already picked one keep it;
+     * only new picks need Pro (and only once Pro can be bought, see Pro::locked).
      */
-    public const PRO = [];
+    public const PRO = ['window'];
+
+    public static function isPro(string $key): bool
+    {
+        return in_array($key, self::PRO, true);
+    }
 
     public static function keys(): array
     {

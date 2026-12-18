@@ -120,5 +120,40 @@
                 @endforeach
             </g>
             @break
+
+        @case('blossom')
+            {!! $branch !!}
+            @foreach ([[30, 22, 1], [52, 12, .8], [96, 18, 1.1], [126, 10, .9], [70, 46, .8], [112, 58, 1], [40, 66, .7], [138, 74, .9], [86, 82, .8], [20, 86, .7]] as $i => [$x, $y, $k])
+                <g transform="translate({{ $x }} {{ $y }}) scale({{ $k }}) rotate({{ $i * 37 }})" class="decor-scene__petal" style="animation-delay: -{{ $i * .4 }}s">
+                    @foreach ([0, 72, 144, 216, 288] as $r)
+                        <ellipse cx="0" cy="-4.4" rx="3" ry="4.6" transform="rotate({{ $r }})" fill="#F9C4D2" stroke="#C66B85" stroke-width=".7"/>
+                    @endforeach
+                    <circle r="1.6" fill="#F4D27A"/>
+                </g>
+            @endforeach
+            @break
+
+        @case('aurora')
+            <rect width="160" height="100" fill="url(#{{ $u }}night)"/>
+            <path d="M-10 40C20 10 50 50 80 26s60 10 90-14v30c-30 20-60-6-90 18S20 50-10 70z" fill="#5BE3A8" opacity=".55" class="decor-scene__aurora"/>
+            <path d="M-10 30C30 6 60 36 90 18s50 8 80-6v16c-30 16-50-2-80 14S30 40-10 52z" fill="#A98BFF" opacity=".45" class="decor-scene__aurora" style="animation-delay: -2s"/>
+            @foreach ([[14, 10], [40, 6], [70, 12], [104, 6], [136, 14], [150, 40], [24, 52]] as [$x, $y])
+                <circle cx="{{ $x }}" cy="{{ $y }}" r="1" fill="#fff"/>
+            @endforeach
+            <path d="M0 84l22-18 18 12 24-22 26 20 22-14 24 16 24-12v34H0z" fill="#0E1228"/>
+            @break
+
+        @case('rain')
+            <rect x="30" y="8" width="100" height="70" rx="4" fill="#5E7590" stroke="#3E1A1C" stroke-width="2"/>
+            <g stroke="#DCE8F5" stroke-width="1.1" stroke-linecap="round" opacity=".8">
+                @foreach ([[40, 14], [56, 30], [72, 12], [88, 36], [104, 18], [120, 34], [48, 50], [80, 56], [112, 52], [64, 40]] as [$x, $y])
+                    <path d="M{{ $x }} {{ $y }}l-3 9"/>
+                @endforeach
+            </g>
+            <path d="M80 8v70M30 43h100" stroke="#3E1A1C" stroke-width="2"/>
+            <rect x="8" y="78" width="144" height="10" rx="2.5" fill="#9C6B3F" stroke="#3E1A1C" stroke-width="1.4"/>
+            <circle cx="132" cy="70" r="18" fill="url(#{{ $u }}glow)"/>
+            @include('decor.parts.candle', ['attrs' => $at(122, 50, 20, 30)])
+            @break
     @endswitch
 </svg>

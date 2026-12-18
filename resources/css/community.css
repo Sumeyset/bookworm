@@ -515,7 +515,10 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 .decor-scene__twinkle { animation: decor-twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes decor-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 .shop-item:hover .tree-owl__eyes { animation: tree-blink 1.2s ease-in-out 1; }
-@media (prefers-reduced-motion: reduce) { .decor-scene__twinkle { animation: none; } }
+.decor-scene__petal { animation: decor-twinkle 3s ease-in-out infinite; }
+.decor-scene__aurora { animation: decor-aurora 6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes decor-aurora { from { transform: translateX(-4px) scaleY(.92); opacity: .35; } to { transform: translateX(4px) scaleY(1.08); opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .decor-scene__twinkle, .decor-scene__petal, .decor-scene__aurora { animation: none; } }
 
 .decor-arrange-bar {
     position: sticky;
@@ -607,6 +610,12 @@ a.shelf-hub__action:hover, button.shelf-hub__action:hover { background: #fbf3e8;
 
 /* ---- Pro ---- */
 .pro-hero { border-radius: 2rem; background: radial-gradient(60% 120% at 50% 0%, rgb(242 195 139 / 35%), transparent 60%), linear-gradient(135deg, #2a0d15, #4a1220 50%, #8b2a3d); padding: 3rem 1.5rem; text-align: center; color: #fff8ef; }
+.acorn-pack { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem; border-radius: 1rem; border: 1px solid #e8c98f; background: #fff8ea; padding: .6rem .9rem; color: #5a3a1e; transition: transform .15s ease, box-shadow .15s ease; }
+.acorn-pack:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgb(90 58 30 / 60%); }
+.dark .acorn-pack { border-color: rgb(255 255 255 / 12%); background: rgb(255 255 255 / 6%); color: #f2c38b; }
+.pro-badge--sm { padding: 0 .45rem; font-size: .62rem; }
+.barnaby-pro-link { display: inline-flex; align-items: center; border-radius: 999px; background: linear-gradient(135deg, #f5d58a, #c99a45); padding: .3rem .8rem; font-size: .8rem; font-weight: 800; color: #4a1220; text-decoration: none; }
+.barnaby-pro-link:hover { filter: brightness(1.05); }
 .pro-badge { display: inline-flex; align-items: center; gap: .2rem; border-radius: 999px; background: linear-gradient(135deg, #f5d58a, #c99a45); padding: .1rem .55rem; font-size: .72rem; font-weight: 800; letter-spacing: .06em; color: #4a1220; vertical-align: middle; }
 
 /* ---------- Admin dashboard ---------- */

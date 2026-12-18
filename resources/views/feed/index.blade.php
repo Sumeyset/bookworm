@@ -68,6 +68,7 @@
         </div>
 
         <aside class="space-y-5 lg:sticky lg:top-28 lg:self-start">
+            @include('feed.partials.sponsored')
             <div class="bw-card p-5" data-weekly-pick="{{ route('barnaby.weekly') }}" hidden>
                 <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-tan"><x-barnaby-avatar class="h-6 w-6" /> {{ __('Barnaby’s pick this week') }}</p>
                 <a data-weekly-link class="mt-3 flex gap-3">

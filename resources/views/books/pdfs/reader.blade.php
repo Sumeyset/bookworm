@@ -14,6 +14,8 @@
               data-initial-page="{{ $initialPage }}"
               data-book-title="{{ $book->title }}"
               data-book-id="{{ $book->id }}"
+              data-pro-locked="{{ \App\Support\Pro::locked(auth()->user()) ? '1' : '0' }}"
+              data-pro-url="{{ route('pro.show') }}"
               data-barnaby-explain-url="{{ route('barnaby.explain') }}"
               data-barnaby-recap-url="{{ route('barnaby.recap', $book) }}"
               data-barnaby-who-url="{{ route('barnaby.who') }}"

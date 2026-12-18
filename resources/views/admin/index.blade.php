@@ -108,6 +108,7 @@
                     <a href="{{ route('admin.reports') }}" class="btn-ghost min-h-0 py-2">{{ __('Reports →') }}</a>
                     @if (config('bookworm.bookshop_links'))
                     <a href="{{ route('admin.bookshops') }}" class="btn-ghost min-h-0 py-2">{{ __('Bookshops →') }}</a>
+                    <a href="{{ route('admin.sponsored') }}" class="btn-ghost min-h-0 py-2">{{ __('Sponsored books →') }}</a>
                     @endif
                     <a href="{{ route('admin.help') }}" class="btn-ghost min-h-0 py-2">{{ __('Help inbox') }}{{ ($openHelp = \App\Models\SupportTicket::where('status', 'open')->count()) ? ' · ' . $openHelp : '' }} →</a>
                 </div>

@@ -17,7 +17,7 @@ export async function askBarnaby(url, body = {}) {
             const message = payload.reply
                 || (payload.errors ? Object.values(payload.errors).flat().join(' ') : null)
                 || t('Barnaby couldn’t answer just now. Please try again.');
-            return { reply: message, failed: true };
+            return { reply: message, failed: true, upgrade: payload.upgrade || null };
         }
         return payload;
     } catch {
@@ -26,6 +26,14 @@ export async function askBarnaby(url, body = {}) {
 }
 
 const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+
+/** A "See Bookworm Pro" link under Barnaby's answer, when the answer is about a Pro extra. */
+export function upgradeLink(result) {
+    if (!result?.upgrade) return '';
+    const url = String(result.upgrade);
+    if (!/^(https?:)?\/\//.test(url) && !url.startsWith('/')) return '';
+    return `<p class="mt-2"><a class="barnaby-pro-link" href="${url.replace(/"/g, '&quot;')}">${escapeHtml(t('✦ See Bookworm Pro'))}</a></p>`;
+}
 
 /** Barnaby writes a little Markdown (bold, italics, lists); turn it into safe HTML. */
 export function renderBarnaby(text) {
@@ -150,7 +158,7 @@ function initChat(root) {
 
     const toBottom = () => { scroller.scrollTop = scroller.scrollHeight; };
 
-    const addMessage = (role, text, books = [], muted = false) => {
+    const addMessage = (role, text, books = [], muted = false, upgrade = null) => {
         const row = document.createElement('div');
         row.className = `barnaby-msg barnaby-msg--${role === 'user' ? 'me' : 'bot'}${muted ? ' barnaby-msg--muted' : ''}`;
         const bubble = document.createElement('div');
@@ -159,7 +167,7 @@ function initChat(root) {
             bubble.textContent = text;
         } else {
             row.append(avatar('barnaby-msg__avatar'));
-            bubble.innerHTML = renderBarnaby(text);
+            bubble.innerHTML = renderBarnaby(text) + upgradeLink({ upgrade });
         }
         row.append(bubble);
         log.append(row);
@@ -169,7 +177,7 @@ function initChat(root) {
 
     const render = () => {
         log.replaceChildren();
-        history.forEach((turn) => addMessage(turn.role, turn.text, turn.books || [], turn.muted));
+        history.forEach((turn) => addMessage(turn.role, turn.text, turn.books || [], turn.muted, turn.upgrade));
         chips.hidden = history.length > 0;
         toBottom();
     };
@@ -215,10 +223,10 @@ function initChat(root) {
         });
         waiting.remove();
 
-        const turn = { role: 'assistant', text: result.reply, books: result.books || [], muted: Boolean(result.failed) };
+        const turn = { role: 'assistant', text: result.reply, books: result.books || [], muted: Boolean(result.failed), upgrade: result.upgrade || null };
         history.push(turn);
         save();
-        addMessage('assistant', turn.text, turn.books, turn.muted);
+        addMessage('assistant', turn.text, turn.books, turn.muted, turn.upgrade);
         if (typeof result.remaining === 'number') remaining.textContent = t(':count questions left today', { count: result.remaining });
         busy = false;
         autosize();
@@ -298,7 +306,7 @@ function initDiscussion(button) {
         text.replaceChildren(typingIndicator(t('Barnaby is thinking of good questions…')));
         note.textContent = '';
         const result = await askBarnaby(button.dataset.barnabyDiscussion);
-        text.innerHTML = renderBarnaby(result.reply || '');
+        text.innerHTML = renderBarnaby(result.reply || '') + upgradeLink(result);
         button.disabled = false;
         if (result.failed) return;
         note.textContent = result.page
@@ -335,7 +343,7 @@ function initQuestionButtons() {
             text.replaceChildren(typingIndicator(t('Barnaby is thinking of good questions…')));
             if (note) note.textContent = '';
             const result = await askBarnaby(button.dataset.barnabyQuestions);
-            text.innerHTML = renderBarnaby(result.reply || '');
+            text.innerHTML = renderBarnaby(result.reply || '') + upgradeLink(result);
             button.disabled = false;
             if (result.failed) return;
             const input = button.dataset.input ? document.querySelector(button.dataset.input) : null;

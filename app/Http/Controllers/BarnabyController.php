@@ -10,6 +10,7 @@ use App\Models\UserBookShelf;
 use App\Support\Barnaby\Barnaby;
 use App\Support\Barnaby\BarnabyClient;
 use App\Support\Barnaby\BarnabyUnavailable;
+use App\Support\Pro;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,10 @@ class BarnabyController extends Controller
         $item = $request->user()->shelfItems()->where('book_id', $book->id)->first();
         $page = (int) ($validated['page'] ?? $item?->current_page ?? 0);
 
+        if (Pro::locked($request->user())) {
+            return $this->proOnly(__('“Where was I?” recaps are a Bookworm Pro extra ✦ Barnaby rereads everything up to your bookmark and catches you up, without a single spoiler.'));
+        }
+
         if ($page < 1) {
             return response()->json(['reply' => __('Move your bookmark first (or read a few pages), and Barnaby will catch you up on everything up to there. 🔖')], 200);
         }
@@ -83,6 +88,10 @@ class BarnabyController extends Controller
             'book_id' => ['required', 'integer', 'exists:books,id'],
             'page' => ['required', 'integer', 'min:1', 'max:100000'],
         ]);
+
+        if (Pro::locked($request->user())) {
+            return $this->proOnly(__('“Who is this?” is a Bookworm Pro extra ✦ Barnaby reminds you who a character is, using only the pages you’ve read.'));
+        }
 
         return $this->answer($request, fn () => ['reply' => $this->barnaby->who(Book::findOrFail($validated['book_id']), $validated['name'], (int) $validated['page'])]);
     }
@@ -120,7 +129,7 @@ class BarnabyController extends Controller
 
         [$allowed, $reason] = $this->barnaby->allow($request->user());
         if (! $allowed) {
-            return response()->json(['reply' => $reason, 'limited' => true], 429);
+            return response()->json(['reply' => $reason, 'limited' => true] + ($request->user()->isPro() || ! Pro::configured() ? [] : ['upgrade' => route('pro.show')]), 429);
         }
 
         try {
@@ -130,5 +139,11 @@ class BarnabyController extends Controller
         }
 
         return response()->json($result + ['remaining' => $this->barnaby->remainingToday($request->user())]);
+    }
+
+    /** A friendly "this is a Pro extra" answer (it doesn't use up a question). */
+    private function proOnly(string $message): JsonResponse
+    {
+        return response()->json(['reply' => $message, 'pro' => true, 'upgrade' => route('pro.show')]);
     }
 }

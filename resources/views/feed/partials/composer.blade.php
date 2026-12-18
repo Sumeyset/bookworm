@@ -264,12 +264,23 @@
                     <div x-show="kind === 'quote' || onCard">
                         <p class="eyebrow">{{ __('Design') }}</p>
                         <div class="mt-2 flex flex-wrap gap-2.5" role="radiogroup" aria-label="{{ __('Card design') }}">
+                            @php($openStyles = \App\Models\Post::cardStylesFor(auth()->user()))
                             @foreach (\App\Models\Post::CARD_STYLES as $style)
-                                <button type="button" role="radio" class="qcard-swatch focus-ring" :aria-checked="design === '{{ $style }}'" @click="design = '{{ $style }}'" aria-label="{{ __(ucfirst($style)) }}" title="{{ __(ucfirst($style)) }}">
-                                    <span class="qcard qcard--{{ $style }}" aria-hidden="true"></span>
-                                </button>
+                                @php($isPro = in_array($style, \App\Models\Post::PRO_CARD_STYLES, true))
+                                @if (in_array($style, $openStyles, true))
+                                    <button type="button" role="radio" class="qcard-swatch focus-ring {{ $isPro ? 'qcard-swatch--pro' : '' }}" :aria-checked="design === '{{ $style }}'" @click="design = '{{ $style }}'" aria-label="{{ __(ucfirst($style)) }}" title="{{ __(ucfirst($style)) }}">
+                                        <span class="qcard qcard--{{ $style }}" aria-hidden="true"></span>
+                                    </button>
+                                @else
+                                    <a href="{{ route('pro.show') }}" target="_blank" rel="noopener" class="qcard-swatch qcard-swatch--pro focus-ring" aria-disabled="true" aria-label="{{ __(':design is a Bookworm Pro design ✦', ['design' => __(ucfirst($style))]) }}" title="{{ __(':design is a Bookworm Pro design ✦', ['design' => __(ucfirst($style))]) }}">
+                                        <span class="qcard qcard--{{ $style }}" aria-hidden="true"></span>
+                                    </a>
+                                @endif
                             @endforeach
                         </div>
+                        @if (count($openStyles) < count(\App\Models\Post::CARD_STYLES))
+                            <p class="mt-2 text-xs text-tan">{{ __('✦ designs come with Bookworm Pro.') }} <a href="{{ route('pro.show') }}" target="_blank" rel="noopener" class="font-semibold text-burgundy underline dark:text-[#E9A2AE]">{{ __('See Pro') }}</a></p>
+                        @endif
                     </div>
 
                     <div x-show="kind === 'quote' || onCard">

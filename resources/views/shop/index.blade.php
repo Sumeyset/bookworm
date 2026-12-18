@@ -20,12 +20,16 @@
                         $on = $has && $owned[$key];
                         $sale = \App\Support\Acorns::onSale($key);
                         $short = max(0, $price - $balance);
+                        $proItem = \App\Support\Acorns::isPro($key);
+                        $proLocked = $proItem && \App\Support\Pro::locked(auth()->user());
                     @endphp
                     <article class="shop-item {{ $has ? 'is-owned' : '' }} {{ $on ? 'is-on' : '' }}">
                         <div class="shop-item__art" aria-hidden="true">@include('decor.scene', ['item' => $key])</div>
                         <div class="flex items-start justify-between gap-2">
                             <h2 class="font-serif text-lg font-semibold text-ink dark:text-[#f4e9e2]">{{ __($name) }}</h2>
-                            @if ($window && $window !== 'christmas')
+                            @if ($proItem)
+                                <span class="pro-badge pro-badge--sm shrink-0">{{ __('✦ PRO') }}</span>
+                            @elseif ($window && $window !== 'christmas')
                                 <span class="shrink-0 rounded-full bg-[#fff1d6] px-2 py-0.5 text-[11px] font-semibold text-[#8a5a12] dark:bg-white/10 dark:text-[#f2c38b]">{{ $sale ? __('Seasonal') : __('Out of season') }}</span>
                             @endif
                         </div>
@@ -34,6 +38,8 @@
 
                         @if ($has && \App\Support\Acorns::packedAway($key))
                             <p class="mt-4 text-sm font-semibold text-tan">{{ __('Yours · packed away until Christmas') }}</p>
+                        @elseif ($proLocked)
+                            <a href="{{ route('pro.show') }}" class="btn-ghost mt-4 w-full min-h-0 justify-center py-2">{{ $has ? __('Yours · back on with Pro ✦') : __('Unlock with Pro ✦') }}</a>
                         @elseif ($has)
                             <form method="POST" action="{{ route('shop.toggle', $key) }}" class="mt-4">
                                 @csrf
@@ -82,6 +88,25 @@
                 <p class="mt-1 font-display text-6xl font-bold leading-none">🌰 {{ number_format($balance) }}</p>
                 <p class="mt-2 text-sm text-[#f1d9c4]">{{ $streak > 0 ? '🔥 ' . __(':count-day reading streak', ['count' => $streak]) : __('Read today to start a streak.') }}</p>
             </div>
+
+            @if ($packs)
+                @include('pro.partials.paddle')
+                <div id="acorn-packs" class="bw-card scroll-mt-28 p-5">
+                    <h2 class="font-serif text-xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Need a few more acorns?') }}</h2>
+                    <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('Reading always earns them for free. A pack just gets you there sooner, and helps keep Bookworm running.') }}</p>
+                    @if ($bought)
+                        <p class="mt-3 rounded-2xl bg-[#7f9a6a]/15 px-3 py-2 text-sm font-semibold text-[#4f6b3f] dark:text-[#b9d3a6]" role="status">{{ __('Thank you! 🌰 Your acorns arrive as soon as the payment goes through (refresh in a minute).') }}</p>
+                    @endif
+                    <div class="mt-3 space-y-2">
+                        @foreach ($packs as $key => $pack)
+                            <button type="button" class="acorn-pack" data-paddle-checkout="{{ $pack['price'] }}" data-paddle-success="{{ route('shop.index') }}?bought=1#acorn-packs">
+                                <span class="font-semibold">🌰 {{ number_format($pack['acorns']) }}</span>
+                                <span class="text-sm font-bold">{{ $pack['label'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
 
             <div id="streak-freeze" class="bw-card scroll-mt-28 p-5">
                 <div class="flex items-start gap-3">
