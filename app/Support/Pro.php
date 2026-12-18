@@ -14,7 +14,7 @@ use RuntimeException;
  */
 class Pro
 {
-    public const BARNABY_PER_DAY = 150;
+    public const BARNABY_PER_DAY = 40;
 
     public const FREEZES = 4;
 
