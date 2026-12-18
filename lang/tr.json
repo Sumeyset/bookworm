@@ -2363,5 +2363,8 @@
     "Someone (hopefully you) asked to reset the password for your Bookworm account.": "Biri (umarız sensin) Bookworm hesabının şifresini sıfırlamak istedi.",
     "Choose a new password": "Yeni şifre seç",
     "This link works for :count minutes.": "Bu bağlantı :count dakika geçerli.",
-    "Didn’t ask for this? Ignore this email and your password stays the same.": "Bunu sen istemedin mi? Bu e-postayı yok say, şifren aynı kalır."
+    "Didn’t ask for this? Ignore this email and your password stays the same.": "Bunu sen istemedin mi? Bu e-postayı yok say, şifren aynı kalır.",
+    "Payments are handled by Paddle.com, our online reseller and Merchant of Record, who also takes care of tax and receipts. You can also buy acorn packs and gift Pro to a friend; these are one-time payments and never renew.": "Ödemeler, çevrimiçi satıcımız ve Merchant of Record olan Paddle.com tarafından yapılır; vergi ve faturalarla da o ilgilenir. Palamut paketleri alabilir ve bir arkadaşına Pro hediye edebilirsin; bunlar tek seferlik ödemelerdir ve asla yenilenmez.",
+    "Refunds": "İadeler",
+    "Changed your mind? Ask for a full refund within 14 days of any payment — no questions asked. Write to us or reply to your Paddle receipt. After 14 days you can still cancel any time, and you won’t be charged again.": "Fikrini mi değiştirdin? Her ödemeden sonraki 14 gün içinde, soru sorulmadan tam iade isteyebilirsin. Bize yaz veya Paddle faturana yanıt ver. 14 günden sonra da istediğin zaman iptal edebilirsin ve tekrar ücret alınmaz."
 }
