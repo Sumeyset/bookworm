@@ -27,6 +27,9 @@ class ProController extends Controller
             'subscribed' => Pro::subscribed($request->user()),
             'prices' => config('services.pro_prices'),
             'welcome' => $request->boolean('welcome'),
+            'gifts' => Pro::gifts(),
+            'friends' => $request->user()->following()->orderBy('name')->get(['users.id', 'users.name', 'users.username']),
+            'gifted' => $request->boolean('gifted'),
         ]);
     }
 
@@ -104,6 +107,8 @@ class ProController extends Controller
             }
             if (str_starts_with($event['event_type'] ?? '', 'subscription.')) {
                 $this->paddleSubscription($event['data'] ?? [], isset($event['occurred_at']) ? Carbon::parse($event['occurred_at']) : null);
+            } elseif (($event['event_type'] ?? '') === 'transaction.completed' && empty($event['data']['subscription_id'])) {
+                Pro::fulfil($event['data'] ?? []);
             }
 
             return true;

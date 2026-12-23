@@ -1,7 +1,7 @@
 // EPUB reader (epub.js): paginated pages, themes, fonts, text size, contents,
 // progress saved to the shelf (as a page of the book), and Barnaby's recap.
 import ePub from 'epubjs';
-import { askBarnaby, renderBarnaby, typingIndicator } from './barnaby.js';
+import { askBarnaby, renderBarnaby, typingIndicator, upgradeLink } from './barnaby.js';
 import { playPageSound } from './page-flip.js';
 import { createInkLayer } from './reader-ink.js';
 import { t } from './i18n.js';
@@ -255,6 +255,6 @@ if (root) {
         bubble.replaceChildren(typingIndicator(t('Barnaby is flipping back through the pages…')));
         const page = Math.max(1, Math.round(totalPages * percent / 100));
         const result = await askBarnaby(root.dataset.barnabyRecapUrl, { page });
-        bubble.innerHTML = renderBarnaby(result.reply || '');
+        bubble.innerHTML = renderBarnaby(result.reply || '') + upgradeLink(result);
     });
 }

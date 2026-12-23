@@ -30,6 +30,13 @@ return [
 
     // Bookworm Pro payments (see App\Support\Pro). Keys only in .env.
     // Paddle: a "merchant of record" that also handles VAT/sales tax, and pays out to Azerbaijan and most countries.
+    // "Continue with Google" (console.cloud.google.com → APIs & Services → Credentials → OAuth client ID).
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => rtrim(env('APP_URL', 'http://localhost'), '/') . '/auth/google/callback',
+    ],
+
     'paddle' => [
         'environment' => env('PADDLE_ENV', 'sandbox'), // "sandbox" for testing, "production" when live
         'api_key' => env('PADDLE_API_KEY'),
@@ -37,6 +44,19 @@ return [
         'webhook_secret' => env('PADDLE_WEBHOOK_SECRET'),
         'price_monthly' => env('PADDLE_PRICE_MONTHLY'),
         'price_yearly' => env('PADDLE_PRICE_YEARLY'),
+
+        // One-time prices (optional). Each one only shows up once its Paddle price ID is set.
+        // key => [Paddle price ID, acorns, label]
+        'acorn_packs' => [
+            'handful' => [env('PADDLE_PRICE_ACORNS_SMALL'), 500, env('ACORNS_SMALL_LABEL', '$0.99')],
+            'basket' => [env('PADDLE_PRICE_ACORNS_MEDIUM'), 1500, env('ACORNS_MEDIUM_LABEL', '$2.49')],
+            'sack' => [env('PADDLE_PRICE_ACORNS_LARGE'), 4000, env('ACORNS_LARGE_LABEL', '$4.99')],
+        ],
+        // Pro as a gift: key => [Paddle price ID, months, label]
+        'gifts' => [
+            'month' => [env('PADDLE_PRICE_GIFT_MONTH'), 1, env('GIFT_MONTH_LABEL', '$2.99')],
+            'year' => [env('PADDLE_PRICE_GIFT_YEAR'), 12, env('GIFT_YEAR_LABEL', '$19.99')],
+        ],
     ],
 
     // What the Pro page shows for each plan (set these to match your Paddle/Stripe prices).

@@ -7,6 +7,8 @@
 
     <x-auth-session-status class="mb-5" :status="session('status')" />
 
+    @include('auth.partials.google')
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
         <div>

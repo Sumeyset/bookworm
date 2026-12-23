@@ -14,7 +14,7 @@ import '@fontsource/atkinson-hyperlegible/400.css';
 import '@fontsource/atkinson-hyperlegible/400-italic.css';
 import '@fontsource/atkinson-hyperlegible/700.css';
 import { CARD_FONTS, CARD_STYLES, buildQuoteCard } from './quote-card.js';
-import { askBarnaby, renderBarnaby, typingIndicator } from './barnaby.js';
+import { askBarnaby, renderBarnaby, typingIndicator, upgradeLink } from './barnaby.js';
 import { createPageFlip, playPageSound } from './page-flip.js';
 import { createInkLayer } from './reader-ink.js';
 import { t } from './i18n.js';
@@ -1560,7 +1560,7 @@ function initializeReader(reader) {
         const ticket = ++barnabyRequest;
         const result = await askBarnaby(url, body);
         if (ticket !== barnabyRequest) return;
-        bubble.innerHTML = renderBarnaby(result.reply || '');
+        bubble.innerHTML = renderBarnaby(result.reply || '') + upgradeLink(result);
         bubble.classList.toggle('opacity-75', Boolean(result.failed));
     }
 
@@ -1633,19 +1633,26 @@ function initializeReader(reader) {
         });
     }
 
-    CARD_STYLES.forEach(({ value, label }) => {
+    const proLocked = reader.dataset.proLocked === '1';
+    CARD_STYLES.forEach(({ value, label, pro }) => {
+        const locked = pro && proLocked;
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = 'qcard-swatch';
+        button.className = `qcard-swatch${pro ? ' qcard-swatch--pro' : ''}`;
         button.setAttribute('role', 'radio');
-        button.setAttribute('aria-label', label);
-        button.title = label;
+        button.setAttribute('aria-label', locked ? `${label} · ${t('Bookworm Pro')}` : label);
+        button.title = locked ? t(':design is a Bookworm Pro design ✦', { design: label }) : label;
+        if (locked) button.setAttribute('aria-disabled', 'true');
         button.dataset.design = value;
         const sample = document.createElement('span');
         sample.className = `qcard qcard--${value}`;
         sample.setAttribute('aria-hidden', 'true');
         button.append(sample);
         button.addEventListener('click', () => {
+            if (locked) {
+                window.open(reader.dataset.proUrl, '_blank', 'noopener');
+                return;
+            }
             share.design = value;
             storeShareChoice();
             renderSharePreview();
@@ -1677,6 +1684,7 @@ function initializeReader(reader) {
 
     function openShare(target) {
         share = { ...lastShareChoice(), ...target };
+        if (proLocked && CARD_STYLES.some((style) => style.pro && style.value === share.design)) share.design = 'wine';
         shareReturnFocus = document.activeElement;
         shareCaption.value = '';
         shareForm.hidden = false;

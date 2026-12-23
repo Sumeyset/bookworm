@@ -41,7 +41,7 @@ class PostController extends Controller
             'quote_card_id' => ['nullable', 'integer', Rule::exists('quote_cards', 'id')->where('user_id', $user->id)],
             'quote_text' => ['nullable', 'string', 'max:1000'],
             'quote_page' => ['nullable', 'integer', 'min:1', 'max:100000'],
-            'card_style' => ['nullable', 'string', Rule::in(Post::CARD_STYLES)],
+            'card_style' => ['nullable', 'string', Rule::in(Post::cardStylesFor($user))],
             'card_font' => ['nullable', 'string', Rule::in(Post::CARD_FONTS)],
             'photos' => ['nullable', 'array', 'max:' . Post::MAX_PHOTOS, 'prohibited_if:type,quote'],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp,gif', 'max:10240'],
@@ -55,6 +55,7 @@ class PostController extends Controller
             'photos.*.image' => __('Each photo must be an image (JPG, PNG, WebP or GIF).'),
             'photos.*.mimes' => __('Each photo must be an image (JPG, PNG, WebP or GIF).'),
             'photos.*.max' => __('Each photo must be smaller than 10 MB.'),
+            'card_style.in' => __('That card design is a Bookworm Pro extra ✦'),
         ]);
 
         $photos = $request->file('photos', []);

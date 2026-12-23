@@ -44,7 +44,15 @@
         return 'left: ' . $p['left'] . '%; top: ' . $p['top'] . '%;';
     };
     $piece = fn (string $key) => ' data-decor-piece="' . $key . '"';
-    $windowTheme = empty($spots['window']) ? null : ($on('evening') ? 'night' : ($on('snow') ? 'christmas' : ($on('autumn') ? 'autumn' : null)));
+    $windowTheme = empty($spots['window']) ? null : match (true) {
+        $on('evening'), $on('aurora') => 'night',
+        $on('snow') => 'christmas',
+        $on('autumn') => 'autumn',
+        $on('rain') => 'rain',
+        default => null,
+    };
+    // Weather happens outside: rain and the northern lights show through a window, never in the room.
+    $weather = array_values(array_filter(['aurora', 'rain'], $on));
     $tones = ['orange', 'red', 'gold'];
     // A steady pseudo-random spread for falling things and fireflies.
     $spread = fn (int $i, int $salt) => (($i * 37 + $salt * 53) % 97) / 97;
@@ -78,11 +86,19 @@
 </svg>
 
 <div class="tree-decor" aria-hidden="true">
+    {{-- the room's light: grey and cosy for rain, a cool green glow for the northern lights --}}
+    @foreach ($weather as $w)
+        <span class="tree-decor__mood tree-decor__mood--{{ $w }}"></span>
+    @endforeach
+
     @if ($windowTheme)
         <span class="tree-decor__window tree-decor__window--{{ $windowTheme }}" style="{{ $spots['window'] }}">
             @if ($windowTheme === 'night')
+                <span class="tree-decor__stars"></span>
+                <span class="tree-decor__stars tree-decor__stars--far"></span>
                 <svg class="tree-decor__moon" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#FFF6D8"/><circle cx="26" cy="15" r="12" fill="#1B2448"/></svg>
             @endif
+            @include('decor.parts.weather', ['weather' => $weather])
         </span>
     @endif
 
@@ -162,6 +178,13 @@
     @if ($on('evening'))
         @foreach (range(0, 15) as $i)
             <span class="tree-firefly" style="left: {{ round(22 + $spread($i, 5) * 56, 2) }}%; top: {{ round(6 + $spread($i, 6) * 70, 2) }}%; --dur: {{ round(5 + $spread($i, 7) * 6, 1) }}s; --delay: -{{ round($spread($i, 8) * 9, 1) }}s;"></span>
+        @endforeach
+    @endif
+    @if ($on('blossom'))
+        @foreach (range(0, 13) as $i)
+            <span class="tree-fall tree-fall--petal" style="left: {{ round(18 + $spread($i, 9) * 64, 2) }}%; --dur: {{ round(10 + $spread($i, 10) * 9, 1) }}s; --delay: -{{ round($spread($i, 11) * 18, 1) }}s; --drift: {{ round(-50 + $spread($i, 12) * 100) }}px;">
+                <svg class="tree-petal" viewBox="0 0 12 12"><path d="M6 1c2.6 1.6 4 4 3 6.6C8.2 9.6 7 11 6 11S3.8 9.6 3 7.6C2 5 3.4 2.6 6 1z" fill="#F9C4D2" stroke="#C66B85" stroke-width=".6"/></svg>
+            </span>
         @endforeach
     @endif
     @if ($on('butterflies'))

@@ -23,15 +23,18 @@
                 @php
                     $seasonal = isset(\App\Support\ShelfStyle::SEASONAL[$key]);
                     $away = ! \App\Support\ShelfStyle::available($key);
+                    $proOnly = \App\Support\ShelfStyle::isPro($key);
+                    $proLocked = $proOnly && $current !== $key && \App\Support\Pro::locked(auth()->user());
                 @endphp
                 <form method="POST" action="{{ route('shelf.style') }}" data-scroll-top>
                     @csrf
                     <input type="hidden" name="style" value="{{ $key }}">
                     <button type="submit" class="shelf-style-card {{ $current === $key ? 'is-current' : '' }} {{ $away ? 'is-away' : '' }}" @if ($current === $key) aria-current="true" @endif @disabled($away)>
                         <span class="shelf-style-thumb" style="--thumb: url('{{ $thumbs[$key][0] }}'); --thumb-pos: {{ $thumbs[$key][1] }}; " aria-hidden="true"></span>
-                        <span class="mt-2 block font-semibold text-ink dark:text-[#f4e9e2]">{{ __($name) }} @if ($current === $key)<span class="text-xs font-semibold text-burgundy dark:text-[#E9A2AE]">{{ __('· Current') }}</span>@endif</span>
+                        <span class="mt-2 block font-semibold text-ink dark:text-[#f4e9e2]">{{ __($name) }} @if ($proOnly)<span class="pro-badge pro-badge--sm">{{ __('✦ PRO') }}</span>@endif @if ($current === $key)<span class="text-xs font-semibold text-burgundy dark:text-[#E9A2AE]">{{ __('· Current') }}</span>@endif</span>
                         <span class="mt-0.5 block text-xs leading-snug text-tan">{{ __($description) }}</span>
                         @if ($seasonal)<x-season-countdown class="mt-1.5" />@endif
+                        @if ($proLocked)<span class="mt-1.5 block text-xs font-semibold text-burgundy dark:text-[#E9A2AE]">{{ __('Unlock with Pro →') }}</span>@endif
                     </button>
                 </form>
             @endforeach

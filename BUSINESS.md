@@ -35,7 +35,7 @@ messages, import/export, streaks — and no ads. People only pay for *more*, nev
 | | Free | Pro |
 |---|---|---|
 | Reading insights (pace, habits, authors, ratings, year vs year) | preview | full |
-| Barnaby questions a day | 40 | 150 |
+| Barnaby questions a day | 10 | 40 |
 | Storage for own PDFs/EPUBs | 500 MB | 10 GB |
 | Streak freezes you can hold | 2 | 4 |
 | Acorns | 1× | 1.25× |

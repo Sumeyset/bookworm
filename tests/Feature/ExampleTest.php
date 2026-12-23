@@ -84,7 +84,7 @@ it('shows the books and profile menu to signed-in readers', function () {
         ->assertOk()
         ->assertSee('Books')
         ->assertSee($user->name)
-        ->assertSee('Profile settings')
+        ->assertSee('Settings')
         ->assertSee('Log out')
         ->assertSee('z-[100]')
         ->assertSee('A reader lives a thousand lives.')

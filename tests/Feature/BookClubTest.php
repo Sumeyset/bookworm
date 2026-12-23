@@ -84,3 +84,29 @@ test('joining a club counts for the reading together challenge', function () {
     $together = (new ReflectionMethod(Challenges::class, 'joinedTogether'));
     expect($together->invoke(null, $reader, now()->startOfMonth(), now()->endOfMonth()))->toBe(1);
 });
+
+test('a club can start with its first book, pace and invitations in one step', function () {
+    $owner = User::factory()->create();
+    $friend = User::factory()->create();
+    $stranger = User::factory()->create();
+    $book = clubBook();
+    $owner->shelfItems()->create(['book_id' => $book->id, 'status' => 'want_to_read']);
+    $owner->following()->attach($friend->id);
+
+    $this->actingAs($owner)->get(route('clubs.index'))->assertOk()->assertSee('Name your club')->assertSee('The Club Book');
+
+    $this->actingAs($owner)->post(route('clubs.store'), [
+        'name' => 'Tea and Mysteries', 'emoji' => '☕', 'is_private' => 1,
+        'book_id' => $book->id, 'pages' => 300, 'sections' => 4, 'every_days' => 7,
+        'invitees' => [$friend->id],
+    ])->assertRedirect();
+
+    $club = BookClub::firstWhere('name', 'Tea and Mysteries');
+    expect($club->is_private)->toBeTrue()
+        ->and($club->currentRound->sections)->toHaveCount(4)
+        ->and($owner->shelfItems()->where('book_id', $book->id)->value('status'))->toBe('reading')
+        ->and($club->hasMember($friend, joinedOnly: false))->toBeTrue();
+
+    // Only readers you follow can be invited.
+    $this->actingAs($owner)->post(route('clubs.store'), ['name' => 'Nope', 'invitees' => [$stranger->id]])->assertSessionHasErrors('invitees.0');
+});

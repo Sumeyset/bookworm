@@ -10,6 +10,10 @@ export const CARD_STYLES = [
     { value: 'noir', label: t('Noir') },
     { value: 'blush', label: t('Blush') },
     { value: 'ocean', label: t('Ocean') },
+    { value: 'gilded', label: t('Gilded'), pro: true },
+    { value: 'marble', label: t('Marble'), pro: true },
+    { value: 'aurora', label: t('Aurora'), pro: true },
+    { value: 'letter', label: t('Old letter'), pro: true },
 ];
 
 export const CARD_FONTS = [

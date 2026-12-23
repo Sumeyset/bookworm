@@ -24,7 +24,7 @@ return [
 
     // Free tiers are small: keep any one reader from using them all up.
     'per_minute' => (int) env('BARNABY_PER_MINUTE', 6),
-    'per_day' => (int) env('BARNABY_PER_DAY', 40),
+    'per_day' => (int) env('BARNABY_PER_DAY', 10),
 
     'timeout' => (int) env('BARNABY_TIMEOUT', 25),
 ];

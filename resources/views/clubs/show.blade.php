@@ -151,7 +151,10 @@
                     <section class="bw-card p-8 text-center">
                         <p class="text-4xl" aria-hidden="true">📖</p>
                         <h2 class="mt-2 font-display text-3xl font-bold text-ink dark:text-[#F4E9E2]">{{ __('No book yet') }}</h2>
-                        <p class="mt-1 text-walnut dark:text-[#d4c2b9]">{{ $isOwner ? __('Pick the club’s first book and a reading schedule on the right.') : __('The club is choosing its next book.') }}</p>
+                        <p class="mt-1 text-walnut dark:text-[#d4c2b9]">{{ $isOwner ? __('Pick the club’s first book and a reading schedule.') : __('The club is choosing its next book.') }}</p>
+                        @if ($isOwner)
+                            <a href="#owner-heading" class="btn-primary mt-4">{{ __('Pick the first book') }}</a>
+                        @endif
                     </section>
                 @endif
 
@@ -237,7 +240,7 @@
 
                 @if ($isOwner)
                     <section class="bw-card p-5" aria-labelledby="owner-heading" x-data="{ book: '{{ $shelfBooks->first()?->id }}', pages: {{ (int) ($shelfBooks->first()?->page_count ?: 300) }}, sections: 4, every: 7, counts: @js($shelfBooks->pluck('page_count', 'id')) }">
-                        <h2 id="owner-heading" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">{{ $round ? __('Next book') : __('Pick the first book') }}</h2>
+                        <h2 id="owner-heading" class="scroll-mt-28 font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">{{ $round ? __('Next book') : __('Pick the first book') }}</h2>
                         @if ($shelfBooks->isEmpty())
                             <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('Add the book to your shelf first, then pick it here.') }} <a href="{{ route('books.index') }}" class="font-semibold text-burgundy underline dark:text-[#F0A8B4]">{{ __('Find a book') }}</a></p>
                         @else

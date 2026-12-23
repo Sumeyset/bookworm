@@ -6,7 +6,7 @@
         <linearGradient id="{{ $u }}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A2E18"/><stop offset=".5" stop-color="#9C6A37"/><stop offset="1" stop-color="#4A2E18"/></linearGradient>
         <linearGradient id="{{ $u }}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF7DA"/><stop offset=".6" stop-color="#FFCB66"/><stop offset="1" stop-color="#EC9235"/></linearGradient>
     </defs>
-    <path d="M20 0v7" stroke="#6B4A2A" stroke-width="1.2"/>
+    <path d="M20 -46v53" stroke="#6B4A2A" stroke-width="1.2"/>
     <circle cx="20" cy="9.5" r="3" fill="none" stroke="#3E1A1C" stroke-width="2"/>
     <ellipse cx="20" cy="42" rx="20" ry="24" fill="url(#{{ $u }}g)"/>
     <path d="M8 21h24l-4-7.5H12z" fill="url(#{{ $u }}b)" stroke="#3E1A1C" stroke-width="1.3" stroke-linejoin="round"/>

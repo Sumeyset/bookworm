@@ -3,10 +3,8 @@
 @php($quota = \App\Support\Storage\Quota::class)
 <x-app-layout>
     <x-slot name="title">{{ __('Bookworm Pro') }}</x-slot>
-    @if ($provider === 'paddle' && ! $pro)
-        @push('scripts')
-            <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-        @endpush
+    @if ($provider === 'paddle' && (! $pro || $gifts))
+        @include('pro.partials.paddle')
     @endif
 
     <div class="page-section space-y-8">
@@ -14,7 +12,10 @@
             <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[#F2C38B]">{{ __('✦ Bookworm Pro') }}</p>
             <h1 class="mt-2 font-display text-5xl font-bold leading-none sm:text-7xl">{{ __('More of the good stuff') }}</h1>
             <p class="mx-auto mt-4 max-w-xl text-[#F1D9C4]">{{ __('Pro keeps Bookworm running for everyone — and gives you deeper insights, more Barnaby and room for your own books.') }}</p>
-            <p class="mx-auto mt-3 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold">{{ __('🚫 No ads. Ever. Not on Pro, not on free.') }}</p>
+            <p class="mx-auto mt-3 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold">{{ __('🚫 No pop-ups, no tracking ads. Ever. Not on Pro, not on free.') }}</p>
+            @if ($gifted)
+                <p class="mx-auto mt-6 max-w-md rounded-2xl bg-white/10 px-4 py-3 font-semibold">{{ __('🎁 Thank you! Your gift is on its way — your friend will get a notification as soon as the payment goes through.') }}</p>
+            @endif
             @if ($welcome && $pro)
                 <p class="mx-auto mt-6 max-w-md rounded-2xl bg-white/10 px-4 py-3 font-semibold">{{ __('Welcome to Pro! Thank you for supporting Bookworm. 💛') }}</p>
             @endif
@@ -37,7 +38,7 @@
                     @elseif ($subscribed)
                         <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('Renews on') }} <b>{{ $user->pro_until->translatedFormat('j F Y') }}</b>{{ __('. Cancel any time — you keep Pro until then.') }}</p>
                     @else
-                        <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('Until') }} <b>{{ $user->pro_until->translatedFormat('j F Y') }}</b>{{ __('. Nothing renews automatically.') }}</p>
+                        <p class="mt-2 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('Until') }} <b>{{ \App\Support\Pro::until($user)->translatedFormat('j F Y') }}</b>{{ __('. Nothing renews automatically.') }}</p>
                     @endif
                     @if ($subscribed)
                         <div class="mt-4 flex flex-wrap justify-center gap-3">
@@ -79,6 +80,37 @@
             @endif
         </section>
 
+        {{-- Gift Pro to a friend --}}
+        @if ($gifts)
+            <section class="bw-card mx-auto max-w-3xl p-6" aria-labelledby="gift-title">
+                <div class="flex items-start gap-3">
+                    <span class="text-3xl" aria-hidden="true">🎁</span>
+                    <div class="min-w-0 flex-1">
+                        <h2 id="gift-title" class="font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Gift Pro to a friend') }}</h2>
+                        <p class="mt-1 text-sm text-walnut dark:text-[#d4c2b9]">{{ __('A one-time gift: nothing renews, and it adds to any Pro they already have. They get a notification from you straight away.') }}</p>
+                        @if ($friends->isEmpty())
+                            <p class="mt-3 text-sm text-tan">{{ __('Follow a friend first, then you can gift them Pro from here.') }}</p>
+                        @else
+                            <label for="gift-friend" class="mt-4 block text-sm font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Who is it for?') }}</label>
+                            <select id="gift-friend" required class="bw-input mt-1 w-full sm:max-w-xs">
+                                <option value="">{{ __('Choose a friend…') }}</option>
+                                @foreach ($friends as $friend)
+                                    <option value="{{ $friend->id }}">{{ $friend->name }} ({{ '@' . $friend->username }})</option>
+                                @endforeach
+                            </select>
+                            <div class="mt-4 flex flex-wrap gap-3">
+                                @foreach ($gifts as $key => $gift)
+                                    <button type="button" class="{{ $key === 'year' ? 'btn-primary' : 'btn-ghost' }}" data-paddle-checkout="{{ $gift['price'] }}" data-paddle-gift="gift-friend" data-paddle-success="{{ route('pro.show') }}?gifted=1">
+                                        {{ $gift['months'] >= 12 ? __('Gift a year · :price', ['price' => $gift['label']]) : __('Gift a month · :price', ['price' => $gift['label']]) }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </section>
+        @endif
+
         {{-- Free vs Pro --}}
         <section class="bw-card mx-auto max-w-3xl overflow-hidden" aria-labelledby="compare-title">
             <h2 id="compare-title" class="px-6 pt-6 font-serif text-2xl font-semibold text-ink dark:text-[#f4e9e2]">{{ __('Free vs Pro') }}</h2>
@@ -90,13 +122,17 @@
                             [__('Shelves, rooms, decorations, reading tracker, reader'), '✓', '✓'],
                             [__('Clubs, buddy reads, reading rooms, messages'), '✓', '✓'],
                             [__('Import and download all your data'), '✓', '✓'],
-                            [__('No ads'), '✓', '✓'],
+                            [__('No pop-ups, no tracking ads'), '✓', '✓'],
+                            [__('Sponsored book picks in the feed'), __('Now and then, labelled'), __('None')],
                             [__('Reading insights: pace, habits, authors, ratings, year vs year'), __('A preview'), __('✓ Full')],
                             [__('Questions to Barnaby a day'), $freeBarnaby, \App\Support\Pro::BARNABY_PER_DAY],
+                            [__('Barnaby’s “Where was I?” recaps and “Who is this?”'), '—', '✓'],
+                            [__('Pro shelf style and Pro tree decorations'), '—', '✓'],
+                            [__('Extra quote card designs'), '—', '✓'],
                             [__('Storage for your own PDFs & EPUBs'), $quota::label(false), $quota::label(true)],
                             [__('Streak freezes you can hold'), \App\Support\Streak::MAX_FREEZES, \App\Support\Pro::FREEZES],
                             [__('Acorns for reading'), '1×', '1.25×'],
-                            [__('Pro badge on your profile'), '—', '✦'],
+                            [__('Pro badge on your profile and posts'), '—', '✦'],
                         ] as [$feature, $free, $proValue])
                             <tr><th scope="row">{{ $feature }}</th><td>{{ $free }}</td><td>{{ $proValue }}</td></tr>
                         @endforeach
@@ -106,21 +142,4 @@
         </section>
     </div>
 
-    @if ($provider === 'paddle' && ! $pro)
-        <script nonce="{{ Vite::cspNonce() }}">
-            document.addEventListener('DOMContentLoaded', () => {
-                if (!window.Paddle) return;
-                @if (config('services.paddle.environment') !== 'production') Paddle.Environment.set('sandbox'); @endif
-                Paddle.Initialize({ token: @js(config('services.paddle.client_token')) });
-                document.querySelectorAll('[data-paddle-checkout]').forEach((button) => button.addEventListener('click', () => {
-                    Paddle.Checkout.open({
-                        items: [{ priceId: button.dataset.paddleCheckout, quantity: 1 }],
-                        customer: { email: @js($user->email) },
-                        customData: { user_id: @js((string) $user->id) },
-                        settings: { successUrl: @js(route('pro.show') . '?welcome=1'), displayMode: 'overlay', theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light' },
-                    });
-                }));
-            });
-        </script>
-    @endif
 </x-app-layout>
