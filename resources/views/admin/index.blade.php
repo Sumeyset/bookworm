@@ -99,12 +99,13 @@
 
         <section class="bw-card p-5" aria-labelledby="users-title">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <h2 id="users-title" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">{{ $search !== '' ? __('Readers matching “:search”', ['search' => $search]) : __('Newest readers') }}</h2>
+                <h2 id="users-title" class="font-serif text-xl font-semibold text-ink dark:text-[#F4E9E2]">{{ $search !== '' ? __('Readers matching “:search”', ['search' => $search]) : __('All readers') }} <span class="text-base font-normal text-tan">· {{ number_format($users->total()) }}</span></h2>
                 <div class="flex flex-wrap items-center gap-2">
                     <form method="GET" action="{{ route('admin.index') }}" role="search">
                         <label for="admin-q" class="sr-only">{{ __('Find a reader') }}</label>
                         <input id="admin-q" name="q" value="{{ $search }}" placeholder="{{ __('Name, username or email') }}" class="bw-input min-h-0 py-2 text-sm">
                     </form>
+                    <a href="{{ route('admin.users.export', $search !== '' ? ['q' => $search] : []) }}" class="btn-ghost min-h-0 py-2">{{ __('Download CSV') }}</a>
                     <a href="{{ route('admin.reports') }}" class="btn-ghost min-h-0 py-2">{{ __('Reports →') }}</a>
                     @if (config('bookworm.bookshop_links'))
                     <a href="{{ route('admin.bookshops') }}" class="btn-ghost min-h-0 py-2">{{ __('Bookshops →') }}</a>
@@ -121,7 +122,7 @@
                             <tr>
                                 <td><a href="{{ route('users.show', $u->username) }}" class="font-semibold text-burgundy dark:text-[#F0A8B4]">{{ $u->name }}</a> <span class="text-tan">{{ '@' . $u->username }}</span></td>
                                 <td>{{ $u->email }}@if (! $u->email_verified_at) <span class="text-tan">{{ __('(unverified)') }}</span>@endif</td>
-                                <td>{{ $u->created_at?->diffForHumans() }}</td>
+                                <td title="{{ $u->created_at?->toDayDateTimeString() }}">{{ $u->created_at?->toFormattedDateString() }}</td>
                                 <td>
                                     @if ($u->is_admin) <span class="bw-chip">{{ __('Admin') }}</span> @endif
                                     @if ($u->isPro()) <span class="pro-badge">Pro</span> @endif
@@ -141,6 +142,9 @@
                     </tbody>
                 </table>
             </div>
+            @if ($users->hasPages())
+                <div class="mt-4">{{ $users->links() }}</div>
+            @endif
         </section>
     </div>
 </x-app-layout>
