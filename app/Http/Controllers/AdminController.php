@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** One page for whoever runs Bookworm: growth, activity, reports and server health. */
 class AdminController extends Controller
@@ -56,10 +57,39 @@ class AdminController extends Controller
             'adminActions' => DB::table('admin_actions')->leftJoin('users', 'users.id', '=', 'admin_actions.admin_id')->orderByDesc('admin_actions.id')->limit(12)->get(['admin_actions.*', 'users.username']),
             'recentErrors' => RecentErrors::lastDay(),
             'search' => $search,
-            'users' => User::query()
-                ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('username', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
-                ->latest()->take(15)->get(),
+            'users' => $this->readers($search)->paginate(50)->withQueryString()->fragment('users-title'),
         ]);
+    }
+
+    /** Every reader, newest first, optionally narrowed by name, username or email. */
+    private function readers(string $search)
+    {
+        return User::query()
+            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('username', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
+            ->latest()->orderByDesc('id');
+    }
+
+    /** Download every reader (or the current search) as a spreadsheet. */
+    public function exportUsers(Request $request): StreamedResponse
+    {
+        $search = trim((string) $request->query('q'));
+        $query = $this->readers($search);
+        AdminLog::record('export readers', $search !== '' ? '“' . $search . '”' : 'all', $query->count() . ' rows');
+        // A cell that starts with = + - @ could run as a formula in Excel or Sheets: keep it as text.
+        $cell = fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v;
+
+        return response()->streamDownload(function () use ($query, $cell) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // so Excel reads Azerbaijani, Turkish and Russian names correctly
+            fputcsv($out, ['id', 'name', 'username', 'email', 'email_verified', 'joined', 'pro', 'suspended', 'admin']);
+            $query->chunk(500, function ($users) use ($out, $cell) {
+                foreach ($users as $u) {
+                    fputcsv($out, [$u->id, $cell($u->name), $cell($u->username), $cell($u->email), $u->email_verified_at ? 'yes' : 'no',
+                        $u->created_at?->toDateTimeString(), $u->isPro() ? 'yes' : 'no', $u->suspended_at ? 'yes' : 'no', $u->is_admin ? 'yes' : 'no']);
+                }
+            });
+            fclose($out);
+        }, 'bookworm-readers-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /** Remove a book a reader added (fake, spam, or rude). Open Library books can't be removed here. */

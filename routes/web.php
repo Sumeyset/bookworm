@@ -98,6 +98,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/reports', [ReportController::class, 'store'])->middleware('throttle:20,1')->name('reports.store');
     Route::middleware(EnsureAdmin::class)->group(function () {
         Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
+        Route::get('/admin/users.csv', [AdminController::class, 'exportUsers'])->middleware('throttle:6,1')->name('admin.users.export');
         Route::post('/admin/users/{user}/suspend', [AdminController::class, 'suspend'])->name('admin.users.suspend');
         Route::delete('/admin/books/{book}', [AdminController::class, 'destroyBook'])->name('admin.books.destroy');
         Route::get('/admin/help', [SupportController::class, 'index'])->name('admin.help');

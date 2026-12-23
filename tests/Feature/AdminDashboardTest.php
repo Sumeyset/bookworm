@@ -37,3 +37,22 @@ test('the dashboard shows recent errors from the log and when backups last ran',
     unlink($log);
     RecentErrors::$glob = null;
 });
+
+test('admins can page through every reader and download them all as a CSV', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
+    User::factory()->count(55)->create();
+    $sneaky = User::factory()->create(['name' => '=HYPERLINK("http://evil.test")']);
+    $reader = User::factory()->create();
+
+    $this->actingAs($admin)->get(route('admin.index'))->assertOk()
+        ->assertSee('All readers')->assertSee('58')->assertSee('page=2', false);
+    $this->actingAs($admin)->get(route('admin.index', ['page' => 2]))->assertOk();
+
+    $csv = $this->actingAs($admin)->get(route('admin.users.export'))->assertOk()->streamedContent();
+    expect(substr_count($csv, "\n"))->toBe(59) // header + 58 readers
+        ->and($csv)->toContain($reader->email)
+        ->and($csv)->toContain("'=HYPERLINK")
+        ->and($csv)->not->toContain(',=HYPERLINK');
+
+    $this->actingAs($reader)->get(route('admin.users.export'))->assertForbidden();
+});
